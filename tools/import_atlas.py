@@ -23,7 +23,18 @@ SCRIPTS = ['motion-core', 'map-layers', 'charts', 'pixel-field', 'agent-guide', 
 SKELETON = ('<!doctype html>\n<html lang="en">\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '<meta name="author" content="Armen G. Kaprelian">\n'
-            '<link rel="icon" href="../favicon.svg" type="image/svg+xml">\n')
+            '<link rel="icon" href="../favicon.svg" type="image/svg+xml">\n'
+            '<link rel="apple-touch-icon" href="../apple-touch-icon.png">\n'
+            '<meta name="theme-color" content="#03060E">\n'
+            '<meta property="og:type" content="website">\n'
+            '<meta property="og:site_name" content="Armen G. Kaprelian">\n'
+            '<meta property="og:title" content="Visibility Atlas">\n'
+            '<meta property="og:url" content="https://armenkaprelian.com/atlas/">\n'
+            '<meta property="og:image" content="https://armenkaprelian.com/img/card.jpg">\n'
+            '<meta property="og:image:width" content="1200">\n'
+            '<meta property="og:image:height" content="630">\n'
+            '<meta property="og:image:alt" content="Armen Kaprelian beside a photograph of pipeline construction in 1982.">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n')
 
 
 class PageAssets(HTMLParser):
@@ -92,10 +103,9 @@ def asset_plan(root, page, site):
                 continue
             text = path.read_text(encoding='utf-8')
         for ref in references(name, text):
-            # Root navigation is not copied. The skeleton's one site-level asset
-            # is validated against the destination site, never against an archive.
-            if ref == '../favicon.svg' and name == 'index.html':
-                within(site, 'favicon.svg')
+            # The website supplies these two icons outside the Atlas directory.
+            if name == 'index.html' and ref in ('../favicon.svg', '../apple-touch-icon.png'):
+                within(site, ref[3:])
                 continue
             base = Path(name).parent if name.endswith('.css') else Path('.')
             path = within(root, str(base / ref))
@@ -123,6 +133,9 @@ def import_atlas(source, site=SITE, write=False, backup_dir=None):
     page = (source / 'explorer.html').read_text(encoding='utf-8')
     if page.lstrip().lower().startswith('<!doctype'):
         raise ValueError('publish-set page already has a document skeleton')
+    description = re.search(r'<meta name="description"[^>]*>', page)
+    if description:
+        page = description.group().replace('name="description"', 'property="og:description"', 1) + '\n' + page
     page = SKELETON + page
     files = asset_plan(source, page, site)
     result = {'files': len(files) + 1, 'bytes': len(page.encode()) + sum((source / name).stat().st_size for name in files), 'backup': None}

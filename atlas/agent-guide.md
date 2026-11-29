@@ -1,6 +1,6 @@
 # Visibility Atlas: a guide for AI agents
 
-Rebuilt from the atlas’s data when the atlas was published on 21 November 2026.
+Rebuilt from the atlas’s data when the atlas was published on 29 November 2026.
 
 You are helping someone who is looking at the Visibility Atlas, at https://armenkaprelian.com/atlas/ on the author's site. This guide describes everything the atlas shows: its data and terms, each view and layer, every panel and control, the findings it states and the limits it sets. Its paragraphs are numbered so you can cite them (for example, "guide 5.3").
 
@@ -20,7 +20,7 @@ You are helping someone who is looking at the Visibility Atlas, at https://armen
 
 ## 2. The data and its terms
 
-2.1. The atlas maps Russian firms and shows which of them stay visible in the public archive of financial statements, and which do not. Its header gives its subtitle, "Which Russian firms stay visible under sanctions, and which do not," its author, Armen G. Kaprelian, PhD candidate at Claremont Graduate University, and the dissertation it accompanies, Opacity and Adaptation under Sanctions: Geoeconomics in the Universe of Russian Firms. The panels restate chapter 2 of that dissertation, and their texts cite its tables and figures by number (13.2).
+2.1. The atlas maps Russian firms and shows which of them stay visible in the public archive of financial statements, and which do not. Its header gives its subtitle, "Which Russian firms stay visible under sanctions, and which do not," its author, Armen G. Kaprelian, PhD, and the dissertation it accompanies, Opacity and Adaptation under Sanctions: Geoeconomics in the Universe of Russian Firms. The panels restate chapter 2 of that dissertation, and their texts cite its tables and figures by number (13.2).
 
 2.2. The data. The statements come from the Russian Financial Statements Database (RFSD), release v3.1.0 of 2 September 2026 (Bondarkov, Ledenev and Skougarevskiy 2025, Scientific Data, CC BY 4.0). The release holds 63,308,662 annual records for the financial years 2011 to 2025. Region boundaries come from geoBoundaries (gbOpen, CC BY 4.0) and OpenStreetMap through Wambacher 2017 (ODbL 1.0).
 
@@ -135,7 +135,7 @@ The atlas computes this comparison from its address files. The chapter does not 
 
 6.1. The tile. Hovering the map opens a tile at the cursor. Its first line names the region and, in the Cells view on every layer but Change: state-related, ends with a red number: the firms on the five lists present in the layer's year at coordinates inside the hovered cell, counted at the cell's own size. A cell without them shows 0. The next lines give the layer's values for the cell, square, pixel, pair or region, with counts of firms. Then come the coordinates and the pixel size ("1 px = 7.4 km"). The tile gives the values of the cell, square or pixel. The region's own figures appear on the context line (7.4).
 
-6.2. UNDER THE CURSOR repeats the tile's values as labelled rows and adds a chart and the profile. In the Firms view it also lists the firms on the five lists nearby. Every share comes with its count of firms. The chart plots the share of located eligible firms with a statement in that cell by financial year, leaving out years with fewer than 50 firms. On a 1 km square it plots the surrounding 25 km cell. The 1 km city cells plot 2019 to 2024. The 250 m cells and the 5 km density cells carry 2021 only and have no chart. On the shared-pairs layer it plots the firms at shared pairs against those elsewhere. The state-related layer shows a note in place of a chart.
+6.2. UNDER THE CURSOR repeats the tile's values as labelled rows and adds a chart and the profile. With a mouse, pause over a place, then move directly to the card to read the profile or select a name. In the Firms view it also lists the firms on the five lists nearby. Every share comes with its count of firms. The chart plots the share of located eligible firms with a statement in that cell by financial year, leaving out years with fewer than 50 firms. On a 1 km square it plots the surrounding 25 km cell. The 1 km city cells plot 2019 to 2024. The 250 m cells and the 5 km density cells carry 2021 only and have no chart. On the shared-pairs layer it plots the firms at shared pairs against those elsewhere. The state-related layer shows a note in place of a chart.
 
 6.3. In the Firms view the tile describes the pixel or pair at the cursor: its firms on no list and their coordinate pairs, how many have a statement that year, on the industry layer the leading division's share of revenue there, and the firms on the five lists nearby, split into red (with a statement), hollow (without) and "List: later" (the map’s list year is later than the slider year). A line gives the firms in view. Under the cursor gives their count and the radius it searched.
 
@@ -166,7 +166,7 @@ Display names come from the list files, in Latin letters, with the legal form ab
 
 ## 8. The LAYER and GO TO cards
 
-8.1. LAYER holds VIEW (4.1), the layer buttons in their groups (section 5), the Firms view's PAIRS SHARED BY 100+ toggle (4.7) and the year row. Its i button opens the METHOD text: a summary of the data and its counts, the current layer's source line, and "Reading the atlas", the reading rules restated in 12.1. MORE expands it.
+8.1. LAYER holds VIEW (4.1), the layer buttons in their groups (section 5), the Firms view's PAIRS SHARED BY 100+ toggle (4.7) and the year row. Its i button shows the first two lines about the current layer or, in the Firms view, about the firms and addresses shown. MORE opens the full explanation, a summary of the data and counts, and "Reading the atlas", the rules restated in 12.1.
 
 8.2. The year row appears for the layers that follow the slider (5.2, 5.7, 5.9) and in the Firms view. The slider runs from 2014 to 2025*. The play button steps the years forward one a second from the year shown to 2025, starting from 2014 if the year shown is 2025, and pauses on a second press. Its tooltip reads "Run the years from 2014 to 2025, one a second."
 
@@ -245,7 +245,7 @@ The ending _fit in place of the coordinates fits the country, as in #cells_share
 
 13.4. INSIGHTS lists the sources of each region's and city window's profile sentence (6.4) by publisher, type and date: government press releases and notices, sanctions list entries, news reports and analyses.
 
-13.5. LINKS gives the author's email address, website and X account, a share-on-X link, and a video: James K. Galbraith, "Sanctions: To Russia with Love", Institute for New Economic Thinking, 2024.
+13.5. LINKS includes the walkthrough film Who stays visible?, the Research edition of the dissertation, the author's email address, website and X account, a share-on-X link, and a video: James K. Galbraith, "Sanctions: To Russia with Love", Institute for New Economic Thinking, 2024.
 
 13.6. SUPERUSER holds a one-line quotation in Armenian attributed to Nzhdeh. In English it reads roughly "Some notice the sun only during an eclipse." The translation is this guide's, not the atlas's.
 

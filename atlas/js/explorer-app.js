@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const COPY = window.MOTION_COPY;
-  const D = window.MOTION_DATA, S = D.series, C100 = D.cells100, DEN = D.density, BM = D.basemap, CY = D.cellsyears;
+  const D = window.MOTION_DATA, S = D.series, C100 = D.cells100, BM = D.basemap, CY = D.cellsyears;
   const F = S.facts, fmt = Motion.fmt, MM = MotionMap, CH = MotionCharts;
   MM.listedQuiet = 1; MM.listedCased = 1; MM.pulseModern = 1;   // the atlas's quieter resting listed marks at the national zoom (round 11, item 2) and the cased marks of round 14 (B''); the video keeps round 8's rule
   { const q = new URLSearchParams(location.search); MM.hairlines = q.get('hairlines') === '0' ? 0 : 1; MM.landLevels = q.get('land') === '0' ? 0 : 1; }   // round 14: the borders as 1 device px hairlines on fractional device ratios, and the land by level of detail; ?hairlines=0 and ?land=0 draw as before, for the comparison crops
@@ -62,13 +62,31 @@
   // ---- data ------------------------------------------------------------------------------------
   const bmp = MM.buildBasemap(BM), partPaths = bmp.lod0Parts;
 
-  const nat = MM.decodeDensity(DEN.national);
+  let nat = null, natBlocks = [], win025 = {};
   const FINE_BREAKS = [55, 62, 68, 74], YEAR_BREAKS = [20, 35, 50, 60, 70], FIN_BREAKS = [-20, -10, 0, 10, 20];
   // The national 5 km grid (36,585 cells) is split into 500 km blocks, so a draw touches only the blocks in view and
   // the pass inside a city window only the blocks under it (24 October 2026; the picture is unchanged).
   const NAT_BLOCK = 500;
-  const natBlocks = (() => { const by = new Map(); for (let i = 0; i < nat.count; i++) { const bx = Math.floor(nat.ix[i] * nat.grid / NAT_BLOCK), byy = Math.floor(nat.iy[i] * nat.grid / NAT_BLOCK), key = bx + ',' + byy; let b = by.get(key); if (!b) { b = { x0: bx * NAT_BLOCK, y0: byy * NAT_BLOCK, x1: (bx + 1) * NAT_BLOCK, y1: (byy + 1) * NAT_BLOCK, ix: [], iy: [], n: [], a: [] }; by.set(key, b); } b.ix.push(nat.ix[i]); b.iy.push(nat.iy[i]); b.n.push(nat.n[i]); b.a.push(nat.a[i]); }
-    return [...by.values()].map(b => ({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, paths: MM.buildDensityPaths({ grid: nat.grid, origin: nat.origin, ix: b.ix, iy: b.iy, n: b.n, a: b.a, count: b.ix.length }, FINE_BREAKS, true) })); })();   // counts only: nothing draws the national grid's shares (round 31)
+  function densityBlocks(nat) {
+    const by = new Map();
+    for (let i = 0; i < nat.count; i++) {
+      const bx = Math.floor(nat.ix[i] * nat.grid / NAT_BLOCK), byy = Math.floor(nat.iy[i] * nat.grid / NAT_BLOCK), key = bx + ',' + byy;
+      if (!by.has(key)) by.set(key, { x0: bx * NAT_BLOCK, y0: byy * NAT_BLOCK, x1: (bx + 1) * NAT_BLOCK, y1: (byy + 1) * NAT_BLOCK, ix: [], iy: [], n: [], a: [] });
+      const b = by.get(key);
+      b.ix.push(nat.ix[i]); b.iy.push(nat.iy[i]); b.n.push(nat.n[i]); b.a.push(nat.a[i]);
+    }
+    return [...by.values()].map(b => ({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, paths: MM.buildDensityPaths({ ...b, grid: nat.grid, origin: nat.origin, count: b.ix.length }, FINE_BREAKS, true) }));
+  }
+  function installDensity() {
+    const national = MM.decodeDensity(D.density.national), windows = {};
+    for (const [label, w] of Object.entries(D.density.windows_250m)) {
+      const d = MM.decodeDensity(w);
+      windows[label] = { d, paths: MM.buildDensityPaths(d, FINE_BREAKS) };
+    }
+    natBlocks = densityBlocks(national);
+    nat = national;
+    win025 = windows;
+  }
   // Below k 0.5 (a 5 km cell under 2.5 px) the national counts come from a picture rendered once per theme at 0.35 px per
   // km (a cell is 1.75 px) and drawn scaled, which keeps the country view and the start of every flight at the frame rate;
   // the rasteriser averaged those sub-pixel cells anyway, so the picture is the same. Above it the blocks' rectangles draw.
@@ -91,9 +109,12 @@
     const hx = stage.width / 2 / c.k, hy = stage.height / 2 / c.k, x0 = c.cx - hx, x1 = c.cx + hx, y0 = c.cy - hy, y1 = c.cy + hy;
     for (const b of natBlocks) if (b.x1 > x0 && b.x0 < x1 && b.y1 > y0 && b.y0 < y1) MM.drawDensityCounts(mctx, stage, c, b.paths, theme.density, alpha);
   }
-  const win1 = {}, win025 = {};
-  for (const [label, w] of Object.entries(DEN.windows_1km)) win1[label] = { d: { origin: w.origin }, cx: w.origin[0] + 45, cy: w.origin[1] + 45 };   // the windows' origins and centres only: nothing draws their 1 km cells (round 31: no decode, no paths)
-  for (const [label, w] of Object.entries(DEN.windows_250m)) { const d = MM.decodeDensity(w); win025[label] = { d, paths: MM.buildDensityPaths(d, FINE_BREAKS), cx: w.origin[0] + 12, cy: w.origin[1] + 12 }; }
+  // The shared-address grid uses the southwest corner at the density file's metre precision.
+  const win1 = {};
+  for (const [label, w] of Object.entries(BM.windows)) {
+    const origin = [Number(w.x[0].toFixed(3)), Number(w.y[0].toFixed(3))];
+    win1[label] = { d: { origin }, cx: origin[0] + 45, cy: origin[1] + 45 };
+  }
   const cityYear = {};   // label -> year -> {d: the window's totals}; round 31: cellsyears.json carries the windows' totals (city_totals), their 1 km cells moved to cellsyears-city.json, which the atlas never read
   { const T = CY.city_totals; if (T) for (let i = 0; i < T.year.length; i++) (cityYear[T.label[i]] = cityYear[T.label[i]] || {})[T.year[i]] = { d: { sum_n: T.sum_n[i], sum_a: T.sum_a[i] } }; }
   const years = CY.mapped_years;
@@ -145,7 +166,9 @@
   const microYear = () => { const L = layerOf(state.layer); return L && L.micro && L.year != null ? L.year : state.year; };   // the squares' year: a layer's fixed year from its facts, else the slider's (round 18)
   const microReady = y => !!(FIRMS_OK && firmYears.has(y) && mosaicCache.has(y + '|1'));
   const microA = (k, y) => (MICRO_LAYERS.has(state.layer) && microReady(y) ? Motion.step(k, 1.5, 1.0, Motion.ease.linear) : 0);
-  const fineA = k => ((state.layer === 'density' || (state.layer === 'share' && state.year === 2021)) ? Motion.step(k, 24, 16, Motion.ease.linear) : 0);
+  const fineZoom = k => Motion.step(k, 24, 16, Motion.ease.linear);
+  const needsDensity = (layer, year, k) => layer === 'density' || (layer === 'share' && year === 2021 && fineZoom(k) > 0);
+  const fineA = k => nat && needsDensity(state.layer, state.year, k) ? fineZoom(k) : 0;
   // The year the red count in the Cells view's tile reads (the author's decision of 25 October 2026): each layer's own year, as its facts give it (LAYER_FACTS,
   // round 18), and the slider's year on the layers that follow it; the strip keeps the slider's year.
   const layerYear = () => { const L = layerOf(state.layer); return L && L.year != null ? L.year : state.year; };   // the layer's own year from its facts (round 18)
@@ -174,7 +197,7 @@
 
   if (INDD && IND_T) state.layer = 'industry';
   if (INDD && IND_T) LAYERS.push({ id: 'industry', label: 'Leading industry by year',
-    prov: 'The division (two-digit OKVED 2 code, identical to NACE Rev. 2) with the largest share of nominal revenue among located eligible firms with a statement and a positive revenue value, per 100 km and 25 km cell for 2014 to 2025 (M11 pass over the foundation registry and payload partitions), and per 1 km square of the address files for every year. Nine classes: ' + IND_T.classes.label.map((l, i) => `${l} (divisions ${IND_T.classes.divisions[i]})`).join(' · ') + '. Division names: NACE Rev. 2, Eurostat codelist NACE_R2 version 20.1, which OKVED 2 (OK 029-2014) mirrors at the two-digit level. Shares are within the year. Firms matched to any of the five lists are included in the cells and their share of a cell’s revenue is given in the hover. In the Firms view the colour is the division with the largest share of revenue at the coordinate pair, over every firm registered there with a statement and a positive revenue value, including firms matched to any of the five lists. A coordinate pair without a firm with a revenue value is neutral.' });
+    prov: 'The industry division with the largest share of nominal revenue among located eligible firms with a statement and a positive revenue value, per 100 km and 25 km cell for 2014 to 2025 (M11 pass over the foundation registry and payload partitions), and per 1 km square of the address files for every year. Nine classes: ' + IND_T.classes.label.map((l, i) => `${l} (divisions ${IND_T.classes.divisions[i]})`).join(' · ') + '. Division names: NACE Rev. 2, Eurostat codelist NACE_R2 version 20.1, which OKVED 2 (OK 029-2014) mirrors at the two-digit level. Shares are within the year. Firms matched to any of the five lists are included in the cells and their share of a cell’s revenue is given in the hover. In the Firms view the colour is the division with the largest share of revenue at the coordinate pair, over every firm registered there with a statement and a positive revenue value, including firms matched to any of the five lists. A coordinate pair without a firm with a revenue value is neutral.' });
 
   // The two layers' reading texts in standard terms (round 16); the method block shows them in place of a provenance line.
   const SHARED_REG = 'Registered legal addresses can be shared business centres or addresses rented for registration and correspondence, rather than production premises. Several firms can therefore share one registered address. The Federal Tax Service tracks mass-registration addresses.';
@@ -309,7 +332,7 @@
       if (key !== lastMarksKey || pulse || found) { drawMarks(c); lastMarksKey = key; } else drawLog.push('ghost'); }   // the marks canvas keeps its frame (its ghost names included) when nothing it shows changed
     else if (L === 'density') { drawLog.push('density');
       const am = microA(c.k, 2021);
-      if (am < 1) drawNat(c, 1 - am);   // the national 5 km counts (2021), fading as the 1 km squares come in
+      if (nat && am < 1) drawNat(c, 1 - am);   // the national 5 km counts (2021), fading as the 1 km squares come in
       drawCellsSquares2d(c);
     } else if (L === 'share') { drawLog.push('share');
       // 100 km cells, then the 25 km cells, then the 1 km squares from the address files and the 2021 250 m windows (on the field canvas).
@@ -440,6 +463,8 @@
   // The unpackaged motion/explorer.html reads the original display JSON. Its
   // destination-specific preview and the public build read individual JSON files.
   async function readGrid(group, key) {
+    if (group === 'groups') return loadScript('data/groups.js');
+    if (group === 'density') return loadScript('data/density.js');
     if (gridManifest) return fetchGridJSON(gridManifest.files[group][key]);
     const source = ({ cells25: 'cells25', change25: 'cells25', industry100: 'industry', industry25: 'industry25',
       shared100: 'shared', shared25: 'shared', sharedCity: 'shared-city', cityHistory: 'shared-city' })[group]
@@ -496,7 +521,7 @@
       case 'shared25': SHD.c25[key] = decodeSharedRow(row); break;
       case 'sharedCity': {
         const windows = {};
-        for (const [label, r] of Object.entries(row)) if (DEN.windows_1km[label]) windows[label] = decodeSharedRow(r, DEN.windows_1km[label].origin);
+        for (const [label, r] of Object.entries(row)) if (win1[label]) windows[label] = decodeSharedRow(r, win1[label].d.origin);
         SHD.win[key] = windows; break;
       }
       case 'history': case 'cityHistory': {
@@ -505,6 +530,7 @@
         histories.set(gridID(group, key), rows); break;
       }
       case 'groups': decodeGroups(); break;
+      case 'density': installDensity(); break;
     }
   }
 
@@ -518,10 +544,11 @@
   function touchesCurrentGrid(group, key) {
     if (group === 'history' || group === 'cityHistory') {
       const matches = h => { const r = historyRequest(h); return r && r[0] === group && r[1] === key; };
-      return (cardOpen('cursor') && matches(state.hover)) || (pop.id === 'cursor' && matches(pop.cursor));
+      return (cardOpen('cursor') || pop.id === 'cursor') && matches(pop.cursor);
     }
     if (state.mode !== 'cells') return false;
     const y = +key, l = state.layer, k = state.cam.k;
+    if (group === 'density') return needsDensity(l, state.year, k);
     if (group === 'groups') return l === 'gs';
     if (group === 'change25') return l === 'change' && k > 1.5 * kFit();
     if (group === 'industry100') return l === 'industry' && state.year === y;
@@ -539,8 +566,7 @@
     if (gridJobs.has(id)) return gridJobs.get(id);
     if (!retry && gridErrors.has(id)) return Promise.resolve(false);
     gridErrors.delete(id);
-    const read = group === 'groups' ? loadScript('data/groups.js') : readGrid(group, key);
-    const job = read.then(row => {
+    const job = readGrid(group, key).then(row => {
       installGrid(group, key, row);
       gridComplete.add(id);
       return true;
@@ -548,7 +574,7 @@
       gridJobs.delete(id);
       if (touchesCurrentGrid(group, key)) {
         if (group === 'history' || group === 'cityHistory') {
-          drawCursorChart(state.hover); if (pop.id === 'cursor') drawCursorChart(pop.cursor, 'pochart');
+          drawCursorChart(pop.cursor); if (pop.id === 'cursor') drawCursorChart(pop.cursor, 'pochart');
         } else {
           layersDirty(); viewMix.key = ''; mixUI.key = ''; hoverUnit.key = null;
           if (!flight && !press && !pinch && !settleTimer) {
@@ -562,7 +588,8 @@
     return job;
   }
 
-  function ensureLayerBase(layer, y, retry = true) {
+  function ensureLayerBase(layer, y, k, retry = true) {
+    if (needsDensity(layer, y, k)) return requestGrid('density', 'fixed', retry);
     if (layer === 'industry' && !ind100[y]) return requestGrid('industry100', y, retry);
     if (layer === 'shared') return requestGrid('shared100', y, retry);
     if (layer === 'gs') return requestGrid('groups', 'fixed', retry);
@@ -1262,7 +1289,7 @@ void main() {
   const redrawCharts = () => { for (const c of CARD_LIST) if (c.redraw) c.redraw(); };   // the column's charts in the list's order (round 18)
   const cardOpen = id => (cardUI[id] ? cardUI[id] === 'open' : true);
   function applyCards() { for (const id of CARDS) { const sec = $('card-' + id), body = $('cb-' + id), t = $('ct-' + id), open = cardOpen(id); body.hidden = !open; sec.classList.toggle('collapsed', !open); t.setAttribute('aria-expanded', String(open)); t.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + $('h2-' + id).textContent.trim().toLowerCase()); } }
-  function setCard(id, v) { cardUI[id] = v; applyCards(); if (v !== 'open' && pop.id === id) closePop(); if (v === 'open') { drawCellPanel(state.hover); redrawCharts(); } if (pop.id) placePopout(); }
+  function setCard(id, v) { cardUI[id] = v; applyCards(); if (v !== 'open' && pop.id === id) closePop(); if (v === 'open') { drawCellPanel(pop.cursor); redrawCharts(); } if (pop.id) placePopout(); }
   function readPref(key) { try { const v = localStorage.getItem(key); return v === 'open' || v === 'closed' ? v : null; } catch (e) { return null; } }
   function writePref(key, v) { try { localStorage.setItem(key, v); } catch (e) { /* no storage */ } }
   const ui = { legend: readPref('atlas-legend'), note: readPref('atlas-note'), ctx: readPref('atlas-context'), legendRead: readPref('atlas-legend-read') };   // legendRead: 'open' shows the legend's reading side (round 14)
@@ -1662,9 +1689,20 @@ void main() {
       html = '<div class="row p">' + unavailableGrid('groups', 'fixed', 'regional data') + '</div>';
       note = '';
     }
+    if (state.mode === 'cells' && !nat && needsDensity(L, state.year, c.k)) {
+      const status = unavailableGrid('density', 'fixed', 'density data');
+      if (L === 'density' && microA(c.k, 2021) < 0.5) {
+        const failed = gridErrors.has(gridID('density', 'fixed'));
+        title = '<b>' + (failed ? 'Density data unavailable' : status) + '</b>';
+        if (failed) note = status;
+        html = '';
+      } else {
+        html = '<div class="row p">' + status + '</div>' + html;
+      }
+    }
     if (state.mode !== 'firms' && TRN && !grpLayer()) {   // the tile's red count (round 14), in the layer's own year: its key row, and its definition on the reading side; none on the state-related layer, whose tile has no red count (round 18)
       const ly = layerYear();
-      html += `<div class="row"><span class="sw dot" style="background:${theme.treated}"></span><b class="lcn">N</b> on any of the five lists, ${ly}</div>`;
+      html += `<div class="row">In the tile · <b class="lcn">N</b> firms on any of the five lists, ${ly}</div>`;
       read += `<div class="row p">The red number in the tile counts firms matched to any of the five lists and present in ${ly} at coordinates inside the hovered cell, at the cell’s own size. A cell without them shows 0.</div>`;
       read += FIVE_LISTS_ROW;
     }
@@ -1711,6 +1749,7 @@ void main() {
       return out;
     } }
     if (L === 'density') {   // the national 5 km counts (2021)
+      if (!nat) return Object.assign(out, { gridStatus: unavailableGrid('density', 'fixed', 'density data') });
       const jx = Math.floor(km.x / 5), jy = Math.floor(km.y / 5); Object.assign(out, { grid: 5, fine: true, origin: [0, 0], yearShown: 2021, n: null, a: null });
       for (let i = 0; i < nat.count; i++) if (nat.ix[i] === jx && nat.iy[i] === jy) { out.n = nat.n[i]; out.a = nat.a[i] >= 0 ? nat.a[i] : null; break; }
       return out;
@@ -1936,7 +1975,7 @@ void main() {
     if (!detailEnabled) return Promise.resolve();
     if (state.mode === 'firms') return ensureYear(year);
     const layer = state.layer, shownYear = layerOf(layer).year ?? year;
-    const jobs = [ensureLayerBase(layer, shownYear), ensureLayerGrid(layer, shownYear)];
+    const jobs = [ensureLayerBase(layer, shownYear, target.k), ensureLayerGrid(layer, shownYear)];
     if (layer === 'shared' && target.k >= 1.2) jobs.push(ensureSharedCity(shownYear));
     if (FIRMS_OK && MICRO_LAYERS.has(layer) && target.k >= 1.2) {
       jobs.push(settled ? ensureMicro(shownYear) : ensureYear(shownYear));
@@ -1948,7 +1987,7 @@ void main() {
   function scheduleMapDetail(target, settled = true, retry = false) {
     if (!detailEnabled) return;
     const detailed = target.k >= 1.2 && (MICRO_LAYERS.has(state.layer) || state.layer === 'shared');
-    const key = [state.mode, state.layer, state.year, detailed, detailed && settled].join('|');
+    const key = [state.mode, state.layer, state.year, detailed, detailed && settled, needsDensity(state.layer, state.year, target.k)].join('|');
     if (!retry && key === lastDetailDemand) return;
     lastDetailDemand = key;
     const retryOnNextAction = () => { if (lastDetailDemand === key) lastDetailDemand = ''; };
@@ -2156,13 +2195,27 @@ void main() {
     if (best) return { x: best.x, y: best.y, x1: best.x1, y1: best.y1, anchor: -2, searched: true };
     const fx = Math.max(0, Math.min(x + d, W - tw - 1)), fy = Math.max(0, Math.min(y - 10, H - th - 4)); return { x: fx, y: fy, x1: fx + tw, y1: fy + th, anchor: -1, fallback: true };
   }
-  let tileState = null, stillTimer = 0, cursorStill = true;
-  function stillOff() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = true; wrap.classList.remove('cursor-live'); }
+  let tileState = null, stillTimer = 0, cursorStill = true, pendingCursor = null;
+  function stillOff() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } pendingCursor = null; cursorStill = true; wrap.classList.remove('cursor-live'); }
+  function clearCursorDetail() {
+    pendingCursor = null;
+    if (pop.cursor) drawCellPanel(null);
+  }
+  function settleCursor() {
+    if (!pendingCursor) return;
+    drawCellPanel(pendingCursor);
+    pendingCursor = null;
+  }
+  function leaveHoverSurface() {
+    if (!lastPointer?.inside) return;
+    lastPointer.inside = false;
+    hideHover();
+  }
   function armStill(touch) {
     if (stillTimer) clearTimeout(stillTimer);
     if (touch) { cursorStill = true; wrap.classList.remove('cursor-live'); return; }
     cursorStill = false; wrap.classList.add('cursor-live');
-    stillTimer = setTimeout(() => { stillTimer = 0; cursorStill = true; wrap.classList.remove('cursor-live'); drawOverlay(state.hover); maybeTip(); }, 200);
+    stillTimer = setTimeout(() => { stillTimer = 0; cursorStill = true; wrap.classList.remove('cursor-live'); settleCursor(); drawOverlay(state.hover); maybeTip(); }, 200);
   }
   function showHoverAt(x, y, opts = {}) {
     const km = kmFromPx(x, y); const former = state.hover, h = hitAt(km); h.kmx = km.x; h.kmy = km.y; h.px0 = x; h.py0 = y; state.hover = h;
@@ -2181,8 +2234,10 @@ void main() {
     if (b.fallback && narrow()) { const dk = dockTile(x, y, obs, mark ? h.r : 0); if (dk) b = dk; }
     tip.style.left = b.x + 'px'; tip.style.top = b.y + 'px';
     tileState = { box: b, cursor: [x, y], mark: mark ? [h.px, h.py] : null, anchor: b.anchor, fallback: !!b.fallback, slid: !!b.slid, searched: !!b.searched, docked: !!b.docked, relaxed: b.relaxed || null };
+    // The tile follows a moving mouse. The card keeps the last unit the reader paused on.
+    if (fresh) { pendingCursor = h; fillMixBox(h); hoverUnit.key = key; }
+    if (!opts.moving) settleCursor();   // a tap or search selection takes effect immediately
     drawOverlay(h); syncCursor(h); armStill(!!opts.touch);
-    if (fresh) { drawCellPanel(h); fillMixBox(h); hoverUnit.key = key; }   // the panel, its chart and the mix box once per hovered unit
     return h;
   }
   // The hovered unit (round 14): what the tile, the panel and the mix box describe. Equal keys give equal text, so a move inside the unit rewrites nothing but the footer.
@@ -2194,7 +2249,7 @@ void main() {
     return [state.mode, state.layer, state.year, theme.dark ? 1 : 0, narrow() ? 1 : 0, h.kind || 'cell', h.region || '', g, o.join(','), cell, h.fine ? 1 : 0, h.micro ? 1 : 0, h.city || '', ad ? ad.rec : '', bn ? bn.T + ':' + bn.j : '', pxh ? pxh.cell.join(',') + '@' + pxh.camKey : '', L ? [L.n, L.red, L.ring, L.rim, L.top.join('.'), L.within_km.toFixed(4)].join(':') : '', pair ? 1 : 0].join('|');
   }
   let hoverQueued = false;
-  function refreshHover() { if (press || pinch || flight || !lastPointer || !lastPointer.inside) return; showHoverAt(lastPointer.x, lastPointer.y, { tick: true, touch: cursorStill }); }
+  function refreshHover() { if (press || pinch || flight || !lastPointer || !lastPointer.inside) return; showHoverAt(lastPointer.x, lastPointer.y, { tick: true, touch: cursorStill, moving: !cursorStill }); }
   function startPinch() { const [p, q] = [...pointers.values()]; return { d: Math.max(1, Math.hypot(p.x - q.x, p.y - q.y)), mid: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 } }; }
   function movePinch() { const [p, q] = [...pointers.values()]; const d = Math.max(1, Math.hypot(p.x - q.x, p.y - q.y)), mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, c = cam(); const km = { x: c.cx + (pinch.mid.x - c.ox) / c.k, y: c.cy - (pinch.mid.y - c.oy) / c.k, px: mid.x, py: mid.y }; const t = zoomStep(d / pinch.d, km); state.cam = { cx: t.cx, cy: t.cy, k: t.k }; pinch.d = d; pinch.mid = mid; requestDraw(null, true); }   // the point under the previous midpoint stays under the new one (zoom and pan), through zoomStep for the pull
   wrap.addEventListener('pointerdown', ev => {
@@ -2213,7 +2268,10 @@ void main() {
       if (press.moved) { pullFrom = null; const c = cam(); state.cam.cx -= (p.x - press.last.x) / c.k; state.cam.cy += (p.y - press.last.y) / c.k; press.last = p; requestDraw(null, true); }
       return;
     }
-    if (ev.pointerType !== 'touch') { lastPointer = { x: p.x, y: p.y, inside: true }; if (!flight && !overControl(ev, '.zoombox, .toggle, button, input, .popout')) showHoverAt(p.x, p.y); }
+    if (ev.pointerType === 'touch') return;
+    if (overControl(ev, '.zoombox, .toggle, button, input, .popout')) { leaveHoverSurface(); return; }
+    lastPointer = { x: p.x, y: p.y, inside: true };
+    if (!flight) showHoverAt(p.x, p.y, { moving: true });
   });
   function endPointer(ev) {
     const p = localXY(ev); pointers.delete(ev.pointerId);
@@ -2230,7 +2288,7 @@ void main() {
   }
   wrap.addEventListener('pointerup', endPointer);
   wrap.addEventListener('pointercancel', endPointer);
-  wrap.addEventListener('pointerleave', ev => { if (ev.pointerType !== 'touch' && !press && !pinch) { lastPointer = lastPointer ? { x: lastPointer.x, y: lastPointer.y, inside: false } : null; hideHover(); } });
+  wrap.addEventListener('pointerleave', ev => { if (ev.pointerType !== 'touch' && !press && !pinch) leaveHoverSurface(); });
   let gestureOn = false, gestureScale = 1;   // Safari's own pinch events (round 19, below)
   wrap.addEventListener('wheel', ev => {
     if (overControl(ev, '.zoombox')) return;
@@ -2295,6 +2353,7 @@ void main() {
   // ---- side panels -------------------------------------------------------------------------------
   function chartCtx(id) { const c = $(id); const r = c.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height); Motion.audit.scene = id; window.__atlasCanvases[id] = { w: r.width, h: r.height }; return { ctx, w: r.width, h: r.height }; }
   function drawCellPanel(h) {
+    pop.cursor = h;
     if (!cardOpen('cursor')) return;
     // The panel's rows (the author's correction of 25 October): one short label per row in tracked capitals, the value at the left and wrapping, the leading division as its
     // short name with the code and the share and its class beneath, the ranked mix as swatch rows, each listed firm as a name line with its listing year and one muted line
@@ -2373,12 +2432,12 @@ void main() {
     if (h && !cellHit && !h.micro && h.ix != null) row('Cell', `100 km (${h.ix}, ${h.iy})`);   // the chart's cell under the cursor in the Firms view
     info.innerHTML = rows.length ? rows.map(([k, v, t]) => (t === 'block' ? `<div class="listed">${v}</div>` : t === 'full' ? `<div class="full">${v}</div>` : t === 'loc' ? `<span>${k}</span><b class="loc">${v}</b>` : `<span>${k}</span><b>${v}</b>`)).join('') : `<span class="muted">${state.mode === 'firms' ? 'Hover a mark' : 'Hover a cell'}</span><b></b>`;
     fillPanelProfile(h);   // the profile under the rows (round 15, item 9C)
-    drawCursorChart(h); if (h) pop.cursor = h;
-    if (pop.id === 'cursor') drawCursorChart(pop.cursor, 'pochart');   // round 17: the pop-out follows the hover and keeps the last unit when the panel clears
+    drawCursorChart(h);
+    if (pop.id === 'cursor') drawCursorChart(pop.cursor, 'pochart');
   }
   // The Under the cursor chart (round 17, the author's request of 27 October 2026): drawn in its card or, enlarged, in the pop-out with 14 px text like the column's
-  // three charts. Opened, the pop-out follows the hover unit by unit; when the panel clears (a redraw with nothing under the cursor) it keeps the last unit, and its
-  // title names that unit's region.
+  // three charts. The pop-out and card retain the same settled unit after the pointer leaves the map.
+  // The pop-out title identifies that unit's region.
   function drawCursorChart(h, target) {
     const id = target || 'cellchart', big = !!target, sz = big ? 14 : 12, L = big ? 56 : 44;
     if (!big && !cardOpen('cursor')) return;
@@ -2430,8 +2489,8 @@ void main() {
   // A tapped square may be above a phone's visible cursor chart. Load its
   // history when the reader scrolls the chart into view or opens the pop-out.
   if (window.IntersectionObserver) new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting) && cardOpen('cursor') && state.hover) {
-      ensureCursorHistory(state.hover); drawCursorChart(state.hover);
+    if (entries.some(entry => entry.isIntersecting) && cardOpen('cursor') && pop.cursor) {
+      ensureCursorHistory(pop.cursor); drawCursorChart(pop.cursor);
     }
   }).observe($('cellchart'));
   // The three column charts draw into their card or, enlarged, into the pop-out (round 15, the author's item 5.4): target 'pochart' draws the same chart at the
@@ -2523,7 +2582,7 @@ void main() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.id && !refsIsOpen() && !(e.target && e.target.closest && e.target.closest('input'))) closePop(); });
   document.querySelector('.side').addEventListener('scroll', () => { if (pop.id) placePopout(); }, { passive: true });
   window.addEventListener('scroll', () => { if (pop.id) placePopout(); }, { passive: true });
-  function redrawAll() { sizeCanvases(); drawMap(); drawCellPanel(state.hover); if (pop.id && (!popAllowed() || !cardOpen(pop.id))) closePop(); redrawCharts(); if (pop.id) placePopout(); syncZoomButtons(); }
+  function redrawAll() { sizeCanvases(); drawMap(); drawCellPanel(pop.cursor); if (pop.id && (!popAllowed() || !cardOpen(pop.id))) closePop(); redrawCharts(); if (pop.id) placePopout(); syncZoomButtons(); }
 
   // ---- controls -------------------------------------------------------------------------------------
   const layersEl = $('layers');
@@ -2532,7 +2591,7 @@ void main() {
   const syncProv = () => { const Lx = LAYERS.find(x => x.id === state.layer), el = $('layerprov');   // round 16: a layer with a reading text shows it in standard terms
     if (state.mode !== 'firms' && Lx.read) el.innerHTML = Lx.read().map(([t, x]) => `<span class="rb"><span class="h">${esc(t)}</span> ${esc(x)}</span>`).join(''); else el.textContent = state.mode === 'firms' ? FIRMS_PROV : Lx.prov;
     for (const e of layersEl.querySelectorAll('.fmark')) e.style.display = state.mode === 'firms' ? '' : 'none'; };
-  LAYERS.forEach(L => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = L.label; b.dataset.id = L.id; b.setAttribute('aria-pressed', String(L.id === state.layer)); b.addEventListener('click', () => { if (runState.on) runEnd(); state.layer = L.id; scheduleMapDetail(state.cam, true, true); ui.group = null; syncGroupTabs(); endCellPulse(); queueMicrotask(writeHash); layersEl.querySelectorAll('button[data-id]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.id === L.id))); syncYearRow(); syncPulseButton(); syncProv(); drawMap(); drawNational(); syncMix(); updateContext(true); }); layersEl.appendChild(b); });
+  LAYERS.forEach(L => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = L.label; b.dataset.id = L.id; b.setAttribute('aria-pressed', String(L.id === state.layer)); b.addEventListener('click', () => { if (runState.on) runEnd(); if (state.layer !== L.id) clearCursorDetail(); state.layer = L.id; scheduleMapDetail(state.cam, true, true); ui.group = null; syncGroupTabs(); endCellPulse(); queueMicrotask(writeHash); layersEl.querySelectorAll('button[data-id]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.id === L.id))); syncYearRow(); syncPulseButton(); syncProv(); drawMap(); drawNational(); syncMix(); updateContext(true); }); layersEl.appendChild(b); });
   // The LAYER card's groups (round 15, the author's choice of 27 October 2026: C, revised): each name at the left of its buttons, as VIEW is
   { const GROUPS = GROUP_ORDER.map(g => [g, LAYERS.filter(L => L.group === g).map(L => L.id)]), by = id => layersEl.querySelector('.btn[data-id="' + id + '"]'), loose = [...layersEl.querySelectorAll('.btn')];
     // Round 32 (the author's request of 1 November 2026, the card at GO TO's height): the three group names are a row of tabs under VIEW, and only the pressed
@@ -2557,7 +2616,7 @@ void main() {
   } else modesEl.hidden = true;
   syncProv(); syncYearRow(); syncYearPos();
   function syncYearPos() { const e = $('year'), p = (+e.value - +e.min) / (+e.max - +e.min); $('yearslider').style.setProperty('--pct', p.toFixed(4)); }   // the slider's fill and the mark's place follow the value (round 10, the author's correction of 25 October)
-  $('year').addEventListener('input', () => { if (runState.on && !runState.advancing) runEnd(); syncYearPos(); queueMicrotask(writeHash); const prev = state.year; state.year = +$('year').value; $('yearlabel').textContent = state.year + (state.year === 2025 ? '*' : ''); if (state.mode === 'firms') { startPulse(prev, state.year); if (state.year !== prev) fieldAnim.dissolve = { t0: null }; } else endCellPulse(); syncPulseButton(); scheduleMapDetail(state.cam); drawMap(); countFirmsInView(); drawNational(); syncMix(); updateContext(true); });
+  $('year').addEventListener('input', () => { if (runState.on && !runState.advancing) runEnd(); syncYearPos(); queueMicrotask(writeHash); const prev = state.year; state.year = +$('year').value; if (state.year !== prev) clearCursorDetail(); $('yearlabel').textContent = state.year + (state.year === 2025 ? '*' : ''); if (state.mode === 'firms') { startPulse(prev, state.year); if (state.year !== prev) fieldAnim.dissolve = { t0: null }; } else endCellPulse(); syncPulseButton(); scheduleMapDetail(state.cam); drawMap(); countFirmsInView(); drawNational(); syncMix(); updateContext(true); });
   // ---- the author's extras (round 15, item 7; each labelled optional in the review): the year run; the blink comparator (7A) was removed in round 30 --
   // 7B, the year run: a play button by YEAR runs the years from 2014 (or from the year shown, after a pause) to 2025, one a second, through the slider, so every year
   // change is the ordinary one (the Firms view's pulse for each forward year, the dissolve, the charts' year line).
@@ -2870,7 +2929,7 @@ void main() {
     if (found.static) { redrawMarksNow(); foundTimer = setTimeout(() => { foundTimer = 0; found = null; redrawMarksNow(); }, BLOOM_MS); }
     else foundRaf = requestAnimationFrame(foundTick);
   }
-  $('methodintro').textContent = `${fmt.int(F.located_2021)} located eligible firms at ${fmt.int(F.distinct_locations)} distinct coordinate pairs in 2021, 100 km and 25 km cells by year, 1 km squares from the address files by year, and 250 m cells in 22 city windows for 2021. Data: ${F.release} (Bondarkov et al. 2025, CC BY 4.0), ${fmt.int(F.records_total)} annual records for the financial years ${F.years}. Boundaries: geoBoundaries gbOpen (CC BY 4.0) and OpenStreetMap/Wambacher 2017 (ODbL 1.0), © OpenStreetMap contributors. Every figure from the data is a checked aggregate with a provenance record in the lab (motion/data/*.provenance.json). The insights cite their sources under References.`;   // the method block's first lines (round 10): the counts from the former description and the records line from the former footer
+  $('methodintro').textContent = `${fmt.int(F.located_2021)} located eligible firms at ${fmt.int(F.distinct_locations)} distinct coordinate pairs in 2021, 100 km and 25 km cells by year, 1 km squares from the address files by year, and 250 m cells in 22 city windows for 2021. Data: ${F.release} (Bondarkov et al. 2025, CC BY 4.0), ${fmt.int(F.records_total)} annual records for the financial years ${F.years}. Boundaries: geoBoundaries gbOpen (CC BY 4.0) and OpenStreetMap/Wambacher 2017 (ODbL 1.0), © OpenStreetMap contributors. Every figure from the data is a checked aggregate with a provenance record in the lab (motion/data/*.provenance.json). The insights cite their sources under References.`;   // the method block's general data summary (round 10): the counts from the former description and the records line from the former footer
   $('methodread').textContent = COPY.non_imputation + ' Descriptive associations, not causal effects. Absence from the archive is not withdrawal or concealment. The lists are fixed memberships, not dated designations. Treated: a firm on at least one of the five lists (sanctions, decree, 2020 filing-exemption, government strategic, presidential strategic). The word names the study’s group, not an effect. The comparison group consists of firms with no match on any of the five lists. Firms with unknown membership are counted separately. The map uses the earliest sanctions-list year, including inferred dates. Earlier years are shown from 2014. The map assigns 2020 to filing-exemption-only matches and shows other undated matches in red from 2014. The replay button excludes undated matches and counts only firms present in the selected year. Open the atlas at a city by adding its name to the link, as in #Moscow or #St-Petersburg (#Moscow-firms for the Firms view).';   // the former footer's reading notes
   $('footer').innerHTML = `<div class="lic">Data: ${F.release}, CC BY 4.0 · geoBoundaries gbOpen, CC BY 4.0 · OpenStreetMap, ODbL 1.0 · © 2026 Armen G. Kaprelian</div>`;   // one line (round 10): the author line is inserted before it below, the data licences at the right
   // The footer line (round 10, the author's item 16): the name with the mark, the email as selectable text with a copy button (no mail link), the link to the author's site (28 October 2026),
@@ -2924,6 +2983,8 @@ void main() {
       `<b>The data passes</b>: R 4.5.2 and DuckDB 1.5.6, with Python 3 for the shared pairs, the insights and the definitions. The page draws with the browser's canvas and WebGL and loads no outside library.`]]);
     S.push(['links', 'Links', [
       `<b>EMAIL</b> armenkaprelian@gmail.com <button class="btn sq" type="button" id="refscopy" aria-label="Copy the email address" title="COPY THE EMAIL ADDRESS"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 5V3h8v8h-2M3 5h8v8H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><span class="copied" id="refscopied" hidden>&gt;text copied</span>`,
+      `<b>FILM</b> ${lnk('https://armenkaprelian.com/film/', 'Who stays visible?')} (4 min 4 s)`,
+      `<b>RESEARCH</b> ${lnk('https://armenkaprelian.com/research/', 'Dissertation chapters')}`,
       `<b>WEBSITE</b> ${lnk(SITE_URL, 'armenkaprelian.com')}`,
       `<b>X</b> ${lnk('https://x.com/ArmenKaprelian', 'x.com/ArmenKaprelian')}`,
       `<b>SHARE ON X</b> ${lnk(SHARE_HREF, 'x.com/intent/post')}`,
@@ -2991,7 +3052,7 @@ void main() {
   READS.forEach(id => $('ci-' + id).addEventListener('click', () => {
     readUI[id] = readUI[id] === 'open' ? 'closed' : 'open'; writePref('atlas-read-' + id, readUI[id]);
     if (readUI[id] === 'open' && !cardOpen(id)) { writePref('atlas-card-' + id, 'open'); setCard(id, 'open'); }
-    applyReads(); if (id === 'cursor') drawCellPanel(state.hover); else if (CARD_LIST.find(c => c.id === id).chart) redrawCharts();   // the block moves the chart down: redraw at its new place
+    applyReads(); if (id === 'cursor') drawCellPanel(pop.cursor); else if (CARD_LIST.find(c => c.id === id).chart) redrawCharts();   // the block moves the chart down: redraw at its new place
   }));
   const P = (...xs) => xs.filter(Boolean).map(x => `<p>${x}</p>`).join(''), H = t => `<span class="h">${esc(t)}</span> `;
   const pct1 = v => fmt.pct(v);
@@ -3102,7 +3163,7 @@ void main() {
     minimapVerify() { return verifyMinimap(); },   // the rendered labels checked against the built widths (25 October): true when it rebuilt
     layouts() { const mm = $('minimap'); return { stage: [stage.width, stage.height], cam: { cx: state.cam.cx, cy: state.cam.cy, k: state.cam.k }, kfit: kFit(), minimap: { builds: mmBuilds, width: mm ? Math.round(mm.getBoundingClientRect().width) : 0, boxes: MMAP ? Math.round(MMAP.cities.reduce((t, c) => t + (c.box.x1 - c.box.x), 0)) : 0 }, strip: { clipped: this.context().clipped }, obstacles: tileObstacles().length, verified: layoutsVerified.slice(-6) }; },   // every load-time layout, for the hidden-frame check (round 11, item 7)
     minimapClick(label) { const p = PRESETS.find(p => p.label === label); if (!p || !p.node) return null; return flyTo(p.target(), { instant: true }).then(() => cam()); },   // the group's own path, instant
-    hoverKm(x, y, opts) { const c = cam(); const px = c.ox + (x - c.cx) * c.k, py = c.oy - (y - c.cy) * c.k; let h; if (opts && opts.show && px >= 0 && px < stage.width && py >= 0 && py < stage.height) { lastPointer = { x: px, y: py, inside: true }; h = showHoverAt(px, py, { touch: !!opts.touch }); } else { const km = { x, y, px, py }; h = hitAt(km); h.kmx = x; h.kmy = y; state.hover = h; } return { kind: h.kind || 'cell', address: !!(h.kind === 'firm' || h.address), grid: h.grid, origin: h.origin || [0, 0], fine: !!h.fine, micro: !!h.micro, n: h.n == null ? null : h.n, listed: h.listed || null }; },
+    hoverKm(x, y, opts) { const c = cam(); const px = c.ox + (x - c.cx) * c.k, py = c.oy - (y - c.cy) * c.k; let h; if (opts && opts.show && px >= 0 && px < stage.width && py >= 0 && py < stage.height) { lastPointer = { x: px, y: py, inside: true }; h = showHoverAt(px, py, { touch: !!opts.touch }); } else { const km = { x, y, px, py }; h = hitAt(km); h.kmx = x; h.kmy = y; state.hover = h; pop.cursor = h; } return { kind: h.kind || 'cell', address: !!(h.kind === 'firm' || h.address), grid: h.grid, origin: h.origin || [0, 0], fine: !!h.fine, micro: !!h.micro, n: h.n == null ? null : h.n, listed: h.listed || null }; },
     click(x, y, opts) { const c = cam(); const p = { x, y, px: c.ox + (x - c.cx) * c.k, py: c.oy - (y - c.cy) * c.k }; const h = hitAt(p); h.kmx = x; h.kmy = y; const r = ladderTarget(h, p, !!(opts && opts.shift)); return (r ? flyTo(r.target, { instant: true }) : Promise.resolve()).then(() => Object.assign(this.camera(), { moved: !!r, rung: r ? r.rung : null })); },
     zoom(dir) { return flyTo(dir > 0 ? stepCentre(2) : dir < 0 ? stepCentre(0.5) : fitTarget(), { instant: true }).then(() => this.camera()); },
     zoomBy(f, km) { const c = cam(); const p = km ? { x: km[0], y: km[1], px: c.ox + (km[0] - c.cx) * c.k, py: c.oy - (km[1] - c.cy) * c.k } : null; return flyTo(p ? stepAt(p, f) : stepCentre(f), { instant: true }).then(() => this.camera()); },   // an instant step by a factor, anchored at a km point or the centre (the audit's wheel)
@@ -3164,7 +3225,7 @@ void main() {
     mix() { const el = $('mixbox'); return { visible: !el.hidden, open: mixOpen(), title: $('mixtitle').textContent, unit: $('mixunit').textContent, rows: [...document.querySelectorAll('#mixrows .r')].map(r => ({ name: r.querySelector('.nm').textContent, pct: r.querySelector('.pc') ? r.querySelector('.pc').textContent : null, colour: r.querySelector('.sw') ? r.querySelector('.sw').style.background : null })) }; },
     mixbox(open) { openMix(open == null ? null : (open ? 'open' : 'closed')); return mixOpen(); },
     mixCost(n = 10) { const t0 = performance.now(); let mx = 0; for (let i = 0; i < n; i++) { const a = performance.now(); viewMix.key = ''; computeViewMix(); mx = Math.max(mx, performance.now() - a); } return { mean: +((performance.now() - t0) / n).toFixed(2), max: +mx.toFixed(2), rows: viewMix.rows ? viewMix.rows.length : 0 }; },
-    still() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = true; wrap.classList.remove('cursor-live'); drawOverlay(state.hover); return true; },
+    still() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = true; wrap.classList.remove('cursor-live'); settleCursor(); drawOverlay(state.hover); return true; },
     live(on) { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = !on; wrap.classList.toggle('cursor-live', !!on); drawOverlay(state.hover); return !cursorStill; },   // a test hook: hold the moving state for a frame
     overlayCost(n = 30) { const t0 = performance.now(); let mx = 0; for (let i = 0; i < n; i++) { const a = performance.now(); drawOverlay(state.hover); mx = Math.max(mx, performance.now() - a); } return { mean: +((performance.now() - t0) / n).toFixed(3), max: +mx.toFixed(3) }; },
     contextCost(n = 30) { const t0 = performance.now(); let mx = 0; for (let i = 0; i < n; i++) { const a = performance.now(); updateContext(true); mx = Math.max(mx, performance.now() - a); } return { mean: +((performance.now() - t0) / n).toFixed(3), max: +mx.toFixed(3) }; },
@@ -3173,7 +3234,7 @@ void main() {
     async ready() {
       const { year, layer, mode } = state, k = state.cam.k;
       if (mode === 'firms') { await ensureYear(year); return; }
-      const needed = [ensureLayerBase(layer, year)];
+      const needed = [ensureLayerBase(layer, year, k)];
       if (k >= 1.5 * kFit()) needed.push(ensureLayerGrid(layer, year));
       if (layer === 'shared' && k >= 1.5) needed.push(ensureSharedCity(year));
       if (MICRO_LAYERS.has(layer) && FIRMS_OK && k >= 1.2) {
@@ -3181,7 +3242,7 @@ void main() {
         needed.push(ensureYear(y).then(() => { if (!mosaicCache.has(y + '|1')) { mosaicBins(y, 1); layersDirty(); } }));
       }
       await Promise.all(needed); drawMap(); syncMix(); refreshHover();
-      if (cursorChartVisible('cellchart') && state.hover) await ensureCursorHistory(state.hover);
+      if (cursorChartVisible('cellchart') && pop.cursor) await ensureCursorHistory(pop.cursor);
     },
     cities: Object.fromEntries(bmp.cities.map(c => [c.label, [c.x, c.y]])),
     twinNote(y) { return twinNotes[y] == null ? null : twinNotes[y]; },   // the gzip comment of a loaded twin (round 10)

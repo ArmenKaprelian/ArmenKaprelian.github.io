@@ -4,9 +4,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="Armen G. Kaprelian">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<title>Visibility Atlas</title>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#03060E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Armen G. Kaprelian">
+<meta property="og:title" content="Visibility Atlas">
+<meta property="og:url" content="https://armenkaprelian.com/atlas/">
+<meta property="og:image" content="https://armenkaprelian.com/img/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Armen Kaprelian beside a photograph of pipeline construction in 1982.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:description" content="Visibility Atlas: which Russian firms stay visible under sanctions, and which do not. Financial statements of Russian firms by place, year and group, 2012 to 2025.">
+<title>Visibility Atlas ⌜Armen Kaprelian⌟</title>
+<meta name="description" content="Visibility Atlas: which Russian firms stay visible under sanctions, and which do not. Financial statements of Russian firms by place, year and group, 2012 to 2025.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="build" content="local preview 8fb5443c1c4d">
+<meta name="build" content="local preview aae76e1ecfcd">
 <style>
 /* The atlas's and the explainer's Geist Mono, served from their own fonts/ folder (round 36, the author's decision of 2 November 2026, in
    place of IBM Plex Mono's fifteen subset files of round 20): Vercel's variable file, one face for every weight the pages use (400, 500 and
@@ -298,7 +311,7 @@ header, footer { background-color: var(--band); background-image: var(--grain-ba
 .method .mtext p { margin: 0 0 6px; }
 .method .mtext h3 { font-size: 12px; margin: 6px 0 2px; color: var(--muted); }
 .method .mtext.clamped { max-height: calc(2 * 1.35 * 12px); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, black 45%, transparent 100%); mask-image: linear-gradient(to bottom, black 45%, transparent 100%); }
-.method .mtext.clamped h3, .method .mtext.clamped #methodread, .method .mtext.clamped #layerprov { display: none; }   /* the clamp shows the intro's first two lines */
+.method .mtext.clamped h3, .method .mtext.clamped #methodread, .method .mtext.clamped #methodintro { display: none; }   /* show the active layer first, within the existing two-line clamp */
 .controls { display: flex; flex-wrap: wrap; gap: 6px; }
 .controls .btn { font-size: 13px; }
 #modes { margin-bottom: 8px; display: grid; grid-template-columns: auto 1fr 1fr; align-items: center; gap: 6px 8px; }   /* the view as an equal pair after its label; its label and the layers' group names share one column (round 15, the author's choice of 27 October 2026: C, revised) */
@@ -310,7 +323,8 @@ header, footer { background-color: var(--band); background-image: var(--grain-ba
 #layers .btn[hidden] { display: none; }
 #layers .glabel { grid-column: 1; padding-top: 7px; }   /* level with the first button's text */
 #layerprov .h { color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; font-size: 11px; }   /* the new layers' reading texts (round 16) */
-#layerprov .rb { display: block; margin-top: 6px; }   /* one short block per head (round 16) */
+#layerprov .rb { display: block; }
+#layerprov .rb + .rb { margin-top: 6px; }   /* one short block per head (round 16) */
 #layers .glabel:not(:first-child), #layers .glabel:not(:first-child) + .btn { margin-top: 4px; }   /* a little air between the groups */
 #modes .modelabel, #layers .glabel { width: calc(10ch + 0.8em); color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }   /* one width for VIEW and the three names, the width of STATEMENTS */
 #modes .modelabel { align-self: center; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }
@@ -518,7 +532,7 @@ dialog.refs.shut { transform: scaleY(0.02); opacity: 0; }
     <section class="card act" id="card-layer">
       <div class="chead" id="ch-layer"><h2 id="h2-layer">Layer</h2><button class="btn info cinfo" id="methodbtn" type="button" aria-expanded="false" aria-controls="method" aria-label="Show the method" title="METHOD">i</button><button class="toggle ctoggle" id="ct-layer" type="button" aria-expanded="true" aria-controls="cb-layer" aria-label="Collapse the card"></button></div>
       <div class="cbody" id="cb-layer">
-      <div class="method" id="method" hidden><div class="mtext clamped" id="methodtext"><p class="prov" id="methodintro"></p><p class="prov" id="layerprov"></p><h3 class="ui">Reading the atlas</h3><p class="prov" id="methodread"></p></div><button class="btn more" id="methodmore" type="button" aria-expanded="false">More</button></div>
+      <div class="method" id="method" hidden><div class="mtext clamped" id="methodtext"><p class="prov" id="layerprov"></p><p class="prov" id="methodintro"></p><h3 class="ui">Reading the atlas</h3><p class="prov" id="methodread"></p></div><button class="btn more" id="methodmore" type="button" aria-expanded="false">More</button></div>
       <div class="controls" id="modes"></div>
       <div class="controls" id="layers"></div>
       <div class="yearrow" id="yearrow">
@@ -586,7 +600,6 @@ dialog.refs.shut { transform: scaleY(0.02); opacity: 0; }
 </dialog>
 <script src="data/basemap.js"></script>
 <script src="data/cells100.js"></script>
-<script src="data/density.js"></script>
 <script src="data/series.js"></script>
 <script src="data/statesplit.js"></script>   <!-- the Groups card's state-run row (round 24, M14) -->
 <script src="data/cellsyears.js"></script>
