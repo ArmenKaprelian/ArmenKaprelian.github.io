@@ -2195,16 +2195,12 @@ void main() {
     if (best) return { x: best.x, y: best.y, x1: best.x1, y1: best.y1, anchor: -2, searched: true };
     const fx = Math.max(0, Math.min(x + d, W - tw - 1)), fy = Math.max(0, Math.min(y - 10, H - th - 4)); return { x: fx, y: fy, x1: fx + tw, y1: fy + th, anchor: -1, fallback: true };
   }
-  let tileState = null, stillTimer = 0, cursorStill = true, pendingCursor = null;
-  function stillOff() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } pendingCursor = null; cursorStill = true; wrap.classList.remove('cursor-live'); }
+  let tileState = null, stillTimer = 0, cursorStill = true;
+  function stillOff() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = true; wrap.classList.remove('cursor-live'); }
   function clearCursorDetail() {
-    pendingCursor = null;
+    stillOff();
+    hoverUnit.key = null;
     if (pop.cursor) drawCellPanel(null);
-  }
-  function settleCursor() {
-    if (!pendingCursor) return;
-    drawCellPanel(pendingCursor);
-    pendingCursor = null;
   }
   function leaveHoverSurface() {
     if (!lastPointer?.inside) return;
@@ -2212,10 +2208,10 @@ void main() {
     hideHover();
   }
   function armStill(touch) {
+    if (touch) { stillOff(); return; }
     if (stillTimer) clearTimeout(stillTimer);
-    if (touch) { cursorStill = true; wrap.classList.remove('cursor-live'); return; }
     cursorStill = false; wrap.classList.add('cursor-live');
-    stillTimer = setTimeout(() => { stillTimer = 0; cursorStill = true; wrap.classList.remove('cursor-live'); settleCursor(); drawOverlay(state.hover); maybeTip(); }, 200);
+    stillTimer = setTimeout(() => { stillTimer = 0; cursorStill = true; wrap.classList.remove('cursor-live'); drawOverlay(state.hover); maybeTip(); }, 200);
   }
   function showHoverAt(x, y, opts = {}) {
     const km = kmFromPx(x, y); const former = state.hover, h = hitAt(km); h.kmx = km.x; h.kmy = km.y; h.px0 = x; h.py0 = y; state.hover = h;
@@ -2234,10 +2230,10 @@ void main() {
     if (b.fallback && narrow()) { const dk = dockTile(x, y, obs, mark ? h.r : 0); if (dk) b = dk; }
     tip.style.left = b.x + 'px'; tip.style.top = b.y + 'px';
     tileState = { box: b, cursor: [x, y], mark: mark ? [h.px, h.py] : null, anchor: b.anchor, fallback: !!b.fallback, slid: !!b.slid, searched: !!b.searched, docked: !!b.docked, relaxed: b.relaxed || null };
-    // The tile follows a moving mouse. The card keeps the last unit the reader paused on.
-    if (fresh) { pendingCursor = h; fillMixBox(h); hoverUnit.key = key; }
-    if (!opts.moving) settleCursor();   // a tap or search selection takes effect immediately
-    drawOverlay(h); syncCursor(h); armStill(!!opts.touch);
+    // The card and its enlarged chart follow every distinct hit, including during a sweep.
+    if (fresh) { drawCellPanel(h); fillMixBox(h); hoverUnit.key = key; }
+    drawOverlay(h); syncCursor(h);
+    if (!opts.tick) armStill(!!opts.touch);
     return h;
   }
   // The hovered unit (round 14): what the tile, the panel and the mix box describe. Equal keys give equal text, so a move inside the unit rewrites nothing but the footer.
@@ -2249,7 +2245,7 @@ void main() {
     return [state.mode, state.layer, state.year, theme.dark ? 1 : 0, narrow() ? 1 : 0, h.kind || 'cell', h.region || '', g, o.join(','), cell, h.fine ? 1 : 0, h.micro ? 1 : 0, h.city || '', ad ? ad.rec : '', bn ? bn.T + ':' + bn.j : '', pxh ? pxh.cell.join(',') + '@' + pxh.camKey : '', L ? [L.n, L.red, L.ring, L.rim, L.top.join('.'), L.within_km.toFixed(4)].join(':') : '', pair ? 1 : 0].join('|');
   }
   let hoverQueued = false;
-  function refreshHover() { if (press || pinch || flight || !lastPointer || !lastPointer.inside) return; showHoverAt(lastPointer.x, lastPointer.y, { tick: true, touch: cursorStill, moving: !cursorStill }); }
+  function refreshHover() { if (press || pinch || flight || !lastPointer || !lastPointer.inside) return; showHoverAt(lastPointer.x, lastPointer.y, { tick: true, touch: cursorStill }); }
   function startPinch() { const [p, q] = [...pointers.values()]; return { d: Math.max(1, Math.hypot(p.x - q.x, p.y - q.y)), mid: { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 } }; }
   function movePinch() { const [p, q] = [...pointers.values()]; const d = Math.max(1, Math.hypot(p.x - q.x, p.y - q.y)), mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, c = cam(); const km = { x: c.cx + (pinch.mid.x - c.ox) / c.k, y: c.cy - (pinch.mid.y - c.oy) / c.k, px: mid.x, py: mid.y }; const t = zoomStep(d / pinch.d, km); state.cam = { cx: t.cx, cy: t.cy, k: t.k }; pinch.d = d; pinch.mid = mid; requestDraw(null, true); }   // the point under the previous midpoint stays under the new one (zoom and pan), through zoomStep for the pull
   wrap.addEventListener('pointerdown', ev => {
@@ -2269,9 +2265,9 @@ void main() {
       return;
     }
     if (ev.pointerType === 'touch') return;
-    if (overControl(ev, '.zoombox, .toggle, button, input, .popout')) { leaveHoverSurface(); return; }
+    if (overControl(ev, MAP_UI)) { leaveHoverSurface(); return; }
     lastPointer = { x: p.x, y: p.y, inside: true };
-    if (!flight) showHoverAt(p.x, p.y, { moving: true });
+    if (!flight) showHoverAt(p.x, p.y);
   });
   function endPointer(ev) {
     const p = localXY(ev); pointers.delete(ev.pointerId);
@@ -2436,7 +2432,7 @@ void main() {
     if (pop.id === 'cursor') drawCursorChart(pop.cursor, 'pochart');
   }
   // The Under the cursor chart (round 17, the author's request of 27 October 2026): drawn in its card or, enlarged, in the pop-out with 14 px text like the column's
-  // three charts. The pop-out and card retain the same settled unit after the pointer leaves the map.
+  // three charts. The pop-out and card show the same unit during travel and after the pointer leaves the map.
   // The pop-out title identifies that unit's region.
   function drawCursorChart(h, target) {
     const id = target || 'cellchart', big = !!target, sz = big ? 14 : 12, L = big ? 56 : 44;
@@ -3225,7 +3221,7 @@ void main() {
     mix() { const el = $('mixbox'); return { visible: !el.hidden, open: mixOpen(), title: $('mixtitle').textContent, unit: $('mixunit').textContent, rows: [...document.querySelectorAll('#mixrows .r')].map(r => ({ name: r.querySelector('.nm').textContent, pct: r.querySelector('.pc') ? r.querySelector('.pc').textContent : null, colour: r.querySelector('.sw') ? r.querySelector('.sw').style.background : null })) }; },
     mixbox(open) { openMix(open == null ? null : (open ? 'open' : 'closed')); return mixOpen(); },
     mixCost(n = 10) { const t0 = performance.now(); let mx = 0; for (let i = 0; i < n; i++) { const a = performance.now(); viewMix.key = ''; computeViewMix(); mx = Math.max(mx, performance.now() - a); } return { mean: +((performance.now() - t0) / n).toFixed(2), max: +mx.toFixed(2), rows: viewMix.rows ? viewMix.rows.length : 0 }; },
-    still() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = true; wrap.classList.remove('cursor-live'); settleCursor(); drawOverlay(state.hover); return true; },
+    still() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = true; wrap.classList.remove('cursor-live'); drawOverlay(state.hover); return true; },
     live(on) { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = !on; wrap.classList.toggle('cursor-live', !!on); drawOverlay(state.hover); return !cursorStill; },   // a test hook: hold the moving state for a frame
     overlayCost(n = 30) { const t0 = performance.now(); let mx = 0; for (let i = 0; i < n; i++) { const a = performance.now(); drawOverlay(state.hover); mx = Math.max(mx, performance.now() - a); } return { mean: +((performance.now() - t0) / n).toFixed(3), max: +mx.toFixed(3) }; },
     contextCost(n = 30) { const t0 = performance.now(); let mx = 0; for (let i = 0; i < n; i++) { const a = performance.now(); updateContext(true); mx = Math.max(mx, performance.now() - a); } return { mean: +((performance.now() - t0) / n).toFixed(3), max: +mx.toFixed(3) }; },
