@@ -33,6 +33,7 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
 
+::selection { background-color: var(--cursor); color: var(--stage); }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* iOS enlarges text on rotation without it */
 html, body { margin: 0; background: var(--stage); color: var(--ink); font-family: var(--font); }
