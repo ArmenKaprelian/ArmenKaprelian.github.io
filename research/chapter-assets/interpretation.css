@@ -1,0 +1,32 @@
+.wim { container-type: inline-size; margin: 1.75rem 0 0; border: 3px solid var(--context, #9CC466); background: var(--panel, #091023); }
+.wim b { display: block; padding: 4px 12px 3px; font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--context, #9CC466); background: var(--bar, #020307); }
+.ed section.finding .wim p, .wim p { margin: 0; max-width: none; padding: 0 clamp(14px, 1.8cqi, 30px); color: var(--ink); text-wrap: balance; }
+.ed section.finding .wim p.c1, .wim p.c1 { padding-top: clamp(12px, 1.4cqi, 22px); padding-bottom: clamp(12px, 1.4cqi, 22px); font-size: 30px; line-height: 1.14; font-weight: 700; }
+.ed section.finding .wim p.c1:has(+ p.c2), .wim p.c1:has(+ p.c2) { padding-bottom: 0; }
+.ed section.finding .wim p.c2, .wim p.c2 { padding-top: clamp(6px, .7cqi, 12px); padding-bottom: clamp(12px, 1.4cqi, 22px); font-size: clamp(15px, 1.35cqi, 21px); line-height: 1.4; font-weight: 500; color: var(--muted); }
+.wim p.c2 span.s { display: inline-block; }      /* each sentence is a unit: a break falls between the sentences before it falls inside one */
+.wim p.c2 strong { font-weight: 700; color: var(--context, #9CC466); }
+.wim p.c2 .ci { font-size: .86em; color: var(--dim); }
+.wim p.c1.stacked { text-wrap: nowrap; }
+.wim p.c1.stacked .ln { display: block; white-space: nowrap; }
+/* A section with no chart beside its text keeps the block at the reading width's edge. */
+.ed section.finding > .wim { max-width: none; }
+/* The preview's own two rules for the pages it is shown on: the question above a heading is the prototype stylesheet's, and
+   a section's small closing box is not drawn, since this block takes its place. */
+.ed section.finding p.means { display: none; }
+
+/* The entry to a full-screen exhibit from the section it deepens: one full-width link. Fuchsia, because it leads somewhere. */
+.ed a.entry { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 6px clamp(14px, 1.6vw, 28px); margin: 1.5rem 0 2.25rem; padding: 12px clamp(14px, 1.4vw, 22px);
+  border: 3px solid var(--cursor, #DB78B1); background: var(--panel, #091023); color: var(--ink); text-decoration: none; }
+.ed a.entry .k, .ed a.entry .go { font-size: 12px; line-height: 18px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.ed a.entry .k { color: var(--muted); }
+.ed a.entry .go { color: var(--cursor, #DB78B1); }
+.ed a.entry b { font-size: clamp(20px, 1.7vw, 26px); line-height: 1.15; font-weight: 700; white-space: nowrap;
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, .5) 2px 3px); mask-image: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, .5) 2px 3px); }
+.ed a.entry .d { font-size: 15px; line-height: 1.45; color: var(--muted); }
+@media (hover: hover) { .ed a.entry:hover { border-color: var(--cursor-live, #EB9AC6); } .ed a.entry:hover .go { color: var(--cursor-live, #EB9AC6); } }
+.ed a.entry:focus-visible { outline: 2px solid var(--cursor-live, #EB9AC6); outline-offset: 4px; }
+@media (max-width: 760px) { .ed a.entry { grid-template-columns: minmax(0, 1fr) auto; } .ed a.entry .k { grid-column: 1 / -1; } .ed a.entry b { white-space: normal; } .ed a.entry .d { grid-column: 1 / -1; grid-row: 3; } .ed a.entry .go { grid-row: 2; grid-column: 2; } }
+
+/* Round 7: a lead-in that waits for the author's mark is in the page and not shown (the sentences are inline blocks, which would otherwise show it). */
+.wim .s[hidden] { display: none; }

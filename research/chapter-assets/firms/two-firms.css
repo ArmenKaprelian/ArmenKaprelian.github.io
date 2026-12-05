@@ -1,0 +1,55 @@
+/* The film's two firms in the Research charts: the marks and the names, in the form approved on 4 December 2026.
+   Flat colour only: no shadow, gradient, filter, or backdrop effect. A halo is a stroke in the page's ground under the
+   letters, and a plate is a flat rectangle in the page's ground. The rules are at the head of two-firms.js. */
+
+/* ---- a disc and a name in running text: after a row's label, above a bar, in the line under a plot ------------------ */
+.ed .tf2 { --tf: #ECEEF1; font-style: normal; letter-spacing: 0; text-transform: none; }
+.ed .tf2[data-firm="a"], .ed .tf2 [data-firm="a"] { --tf: #E31A1C; }
+.ed .tf2[data-firm="b"], .ed .tf2 [data-firm="b"] { --tf: #ECEEF1; }
+.ed .tf2-tag { display: inline; margin-left: 1em; white-space: nowrap; font-weight: 400; color: var(--ink); cursor: default; }
+.ed .tf2-tag[hidden] { display: none; }
+.ed .tf2-tag.tf2-float { position: absolute; }      /* in the table: after the label where it would stand in the line, taking no room, so that no column moves */
+.ed .tf2-tag.tf2-tight { margin-left: .55em; }      /* closer to the label where the cell is short of room */
+.ed .tf2-m { display: inline-block; box-sizing: border-box; width: .5em; height: .5em; margin-right: .5em; vertical-align: .07em; border-radius: 50%; background: var(--tf); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ed .tf2-m[data-on="0"] { background: none; border: .11em solid var(--tf); }
+.ed .tf2-n { font-weight: 500; color: var(--ink); }
+.ed .tf2-of { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* national sales: one line just above the start of a bar, positioned from the bar's track. It takes no room in the row. */
+.ed .track .tf2-over { position: absolute; left: 0; bottom: 100%; z-index: 1; display: block; white-space: nowrap; line-height: 1; }
+.ed .track .tf2-over[hidden] { display: none; }
+.ed .track .tf2-over .tf2-tag { margin-left: 1.5em; }
+.ed .track .tf2-over .tf2-tag:first-child { margin-left: 0; }
+.ed .track .tf2-over .tf2-m { position: static; display: inline-block; }      /* the track's own rule for its pieces does not apply to a disc */
+
+/* the last resort for a plot whose names find no room inside it: one line directly under the plot */
+.ed .tf2-under { display: block; margin: 4px 0 0; overflow: hidden; white-space: nowrap; font-size: 12px; line-height: 1.5; }
+:where([data-two-firms]) .ed .tf2-under { font-size: 13.5px; }
+.ed .tf2-under .tf2-tag { margin-left: 1.5em; }
+.ed .tf2-under .tf2-tag:first-child { margin-left: 0; }
+.ed .tf2-under.tf2-sq .tf2-m { border-radius: 0; }      /* under the dot flow, whose own marks are squares */
+
+/* ---- inside a drawing ------------------------------------------------------------------------------------------------ */
+.ed svg text.tf2-t { fill: #ECEEF1; font-weight: 500; paint-order: stroke; stroke: #03060E; stroke-width: 4px; stroke-linejoin: round; }
+.ed svg text.tf2-t .tf2-of { fill: #B4C0D0; font-weight: 400; }
+.ed svg .tf2-plate + text.tf2-t { stroke: none; }
+
+/* ---- the dot flow: a thread from the firm's square up between the columns, and the name above its pile ------------------ */
+.ed .stage .tf2-flow { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.ed .stage .tf2-flow[hidden], .ed .tf2-ff[hidden] { display: none; }
+.ed .tf2-ff .tf2-th { position: absolute; display: block; width: 1px; background: var(--tf); }
+.ed .tf2-ff .tf2-lb { position: absolute; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--ink); background: var(--stage, #03060E); }      /* a flat plate: it shows only while squares fly behind the name */
+:where([data-two-firms]) .ed .tf2-ff .tf2-lb { font-size: 13.5px; line-height: 18px; }
+
+/* ---- the recovery grid: one square and its name, drawn over the grid's own drawing --------------------------------------- */
+#recovery-squares:has(> svg.tf2-rec) { position: relative; }
+#recovery .count-section svg.tf2-rec { position: absolute; left: 0; top: 0; max-width: none; margin: 0; overflow: visible; pointer-events: none; }
+#recovery .count-section svg.tf2-rec text { font-family: var(--font, inherit); font-size: 12px; font-variant-numeric: tabular-nums; }
+:where([data-two-firms]) #recovery .count-section svg.tf2-rec text { font-size: 13.5px; }
+@supports not selector(:has(> i)) { #recovery .count-section svg.tf2-rec { display: none; } }
+
+/* ---- a sentence the chart's own read-out gains while the reader points at the firm's dot or industry -------------------- */
+.ed .trace .tf2-say { color: var(--muted); }
+
+/* what a screen reader hears for a drawing */
+.ed .tf2-sr, #recovery .tf2-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

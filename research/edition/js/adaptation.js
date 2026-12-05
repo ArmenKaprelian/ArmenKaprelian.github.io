@@ -12,6 +12,21 @@
   var ACC = '#79CDBF', DEEP = '#269C96', PALE = '#C7F8E7', AMBER = '#FFB000', FUCHSIA = '#DB78B1', SLATE = '#6B7482', GONE = '#8E99A8';
   var LINE = '#2E333D', DIM = '#7D889C', BELOW = '#3C4852', STAGE = '#03060E';
 
+  var chartInference = document.documentElement.hasAttribute('data-chart-inference');
+
+  // The chart data carry numeric bounds alongside the rounded strings the reader sees.
+  function excludes(lo, hi, value) {
+    return lo > value || hi < value;
+  }
+  function zeroTest(lo, hi) {
+    return excludes(lo, hi, 0) ? 'Significant at 5%' : 'Not significant at 5%';
+  }
+  function inferenceElement(className) {
+    var node = document.createElement('span');
+    node.className = className;
+    return node;
+  }
+
   // ---- A1: recorded sales by ownership at the start of the window, trillion 2021 rubles --------------------------
   E.figs.a1 = function (fig, d) {
     var st = { w: 'w2021' }, sc = C.rowScale(0, 225);
@@ -42,12 +57,28 @@
       var g = d.growth[st.h], have = d.ends.filter(function (y, i) { return g.main.est[i] != null || g.pos.est[i] != null; });
       return [have.filter(function (y) { return y <= 2018; }), have.filter(function (y) { return y > 2018; })];
     }
+    function growthReadout(node) {
+      // The two bases share a year control. Some years have no estimate for one basis.
+      if (!chartInference) return function (series, i) {
+        node.textContent = series.est_s[i] == null ? '' : series.est_s[i] + ' (' + series.ci_s[i] + ')';
+      };
+      var estimate = document.createTextNode(''), test = inferenceElement('chart-test'), interval = inferenceElement('chart-ci');
+      node.append(estimate, test, interval);
+      return function (series, i) {
+        node.hidden = series.est_s[i] == null;
+        if (node.hidden) return;
+        estimate.nodeValue = series.est_s[i];
+        test.textContent = zeroTest(series.lo[i], series.hi[i]);
+        interval.textContent = '95% CI ' + series.ci_s[i];
+      };
+    }
+    var mainReadout = growthReadout(oM), positiveReadout = growthReadout(oP);
     function read() {
       var i = yi(st.year), g = d.growth[st.h];
       yr.textContent = d.ends_s[i];
-      oM.textContent = g.main.est_s[i] == null ? '' : g.main.est_s[i] + ' (' + g.main.ci_s[i] + ')';
+      mainReadout(g.main, i);
       posLine.hidden = g.pos.est_s[i] == null;
-      oP.textContent = g.pos.est_s[i] == null ? '' : g.pos.est_s[i] + ' (' + g.pos.ci_s[i] + ')';
+      positiveReadout(g.pos, i);
     }
     var ch = C.make(plot, {
       label: plot.getAttribute('aria-label'), pick: L.lPick, year: st.year, yearLabel: label, runs: runs,
@@ -82,7 +113,16 @@
   // One run of outcome years for each reference year. A key is the reference year times 10,000 plus the outcome year.
   function refChart(fig, get, key0, color) {
     var L = fig.dataset, plot = fig.querySelector('.plot'), hint = fig.querySelector('.hint');
+    var fitPanelHeadings = document.documentElement.hasAttribute('data-research-legibility');
+    var measuredWidth = 0, measuredFonts, shortHeadings = false;
     var oFrom = fig.querySelector('.from'), oTo = fig.querySelector('.to'), oE = fig.querySelector('.est'), oC = fig.querySelector('.ivs');
+    var test;
+    if (chartInference) {
+      test = inferenceElement('chart-test');
+      oC.parentElement.classList.add('chart-ci');
+      oC.parentElement.querySelector('.label').textContent = '95% CI';
+      oC.parentElement.before(test);
+    }
     function keys(s) { return s.ref.map(function (r, i) { return r * 10000 + s.end[i]; }); }
     function label(k) { return String(k % 10000); }
     function runs() {
@@ -93,6 +133,7 @@
     function read(k) {
       var s = get(), i = keys(s).indexOf(k);
       oFrom.textContent = s.ref[i]; oTo.textContent = s.end[i]; oE.textContent = s.est_s[i]; oC.textContent = s.ci_s[i];
+      if (test) test.textContent = zeroTest(s.lo[i], s.hi[i]);
     }
     var ch = C.make(plot, {
       label: plot.getAttribute('aria-label'), pick: L.lPick, year: key0, yearLabel: label, runs: runs, gap: 30,
@@ -103,6 +144,21 @@
         f.lin(n.lo, n.hi);
         C.axes(gA, f, { ticks: n.ticks, base: 0, fmt: function (tk) { return signed(tk, n.digits); }, label: label, sel: key,
           titles: f.panels.map(function (p) { return (L.lFrom || '') + ' ' + Math.floor(p.years[0] / 10000); }) });
+        if (fitPanelHeadings) {
+          var headings = gA.querySelectorAll('text.era');
+          var fonts = document.fonts && document.fonts.status;
+          if (f.W !== measuredWidth || fonts !== measuredFonts) {
+            // The full headings are back in the SVG after each redraw. Measure only on layout changes.
+            shortHeadings = Array.from(headings).some(function (heading, i) {
+              return heading.getComputedTextLength() > f.panels[i].x1 - f.panels[i].x0;
+            });
+            measuredWidth = f.W;
+            measuredFonts = fonts;
+          }
+          if (shortHeadings) headings.forEach(function (heading, i) {
+            heading.textContent = String(Math.floor(f.panels[i].years[0] / 10000));
+          });
+        }
         f.panels.forEach(function (p) {              // the latest reference year in the figure's colour, the earlier ones quieter
           var col = Math.floor(p.years[0] / 10000) === last ? color : SLATE, idx = p.years.map(function (y) { return k.indexOf(y); });
           var pick = function (a) { return idx.map(function (i) { return a[i]; }); };
@@ -147,7 +203,7 @@
   // grey once dissolved. The lightest solid squares are the sales of firms later recorded as privately owned.
   E.figs.a4 = function (fig, d) {
     var cv = fig.querySelector('canvas'), ctx = cv.getContext('2d'), st = { w: 'w2021', at: 'end', t: 1 }, cell = 10, rows = 20, cols = 50, raf = 0;
-    var KIND = { private: ['solid', PALE], fj: ['solid', ACC], other: ['solid', DEEP], registered: ['hollow', ACC], dissolved: ['small', GONE] };
+    var KIND = { private: ['solid', PALE], fj: ['solid', ACC], other: ['solid', DEEP], registered: ['hollow', fig.closest('[data-status-amber]') ? '#F39523' : ACC], dissolved: ['small', GONE] };
     function mark(x, y, kind, color, alpha) {
       var sz = cell - 2;
       if (alpha <= 0) return;
@@ -157,9 +213,14 @@
       else { ctx.fillStyle = color; ctx.fillRect(x + 2, y + 2, sz - 4, sz - 4); }
     }
     function draw() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 3), s = d.status[st.w], i = 0, x, y, kd;
+      var dpr = Math.min(window.devicePixelRatio || 1, 3) * (cv.currentCSSZoom || 1), s = d.status[st.w], i = 0, x, y, kd;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cols * cell, rows * cell);
+      ctx.beginPath();
+      ctx.rect(0, 0, cols * cell, rows * cell);
+      ctx.clip();
       s.key.forEach(function (key, g) {            // column by column, one status after another
         for (var j = 0; j < s.squares[g]; j++, i++) {
           x = Math.floor(i / rows) * cell; y = (i % rows) * cell; kd = KIND[key];
@@ -167,13 +228,13 @@
           mark(x, y, kd[0], kd[1], (kd[0] === 'small' ? 0.8 : 1) * st.t);
         }
       });
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
     function layout() {
-      var w = cv.parentNode.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 3);
+      var w = cv.parentNode.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 3) * (cv.currentCSSZoom || 1);
       if (!w) return;
       rows = w < 520 ? 25 : 20; cols = 1000 / rows; cell = Math.floor(E.clamp(w / cols, 6, 11));
-      cv.width = Math.round(cols * cell * dpr); cv.height = Math.round(rows * cell * dpr);
+      cv.width = Math.ceil(cols * cell * dpr); cv.height = Math.ceil(rows * cell * dpr);
       cv.style.width = cols * cell + 'px'; cv.style.height = rows * cell + 'px';
       draw();
     }
@@ -339,6 +400,7 @@
     var LOSS = [-60, 100], OTHER = [-100, d.cap], xs, xl, yl, yo;
     function lerp(a, b, t) { return a + (b - a) * t; }
     function plain(v) { return (v < 0 ? '\u2212' : '') + Math.abs(v); }      // a loss is read off its axis without a plus sign
+    var withFirmMarks = document.documentElement.hasAttribute('data-two-firms');
     function place() {
       var p = d.windows[st.w], t = st.t, R = E.clamp(W * 0.034, 11, 34), i, x, y, r;
       pos = [];
@@ -362,6 +424,14 @@
       }
       if (st.hot >= 0 && pos[st.hot]) { ring.setAttribute('cx', pos[st.hot][0]); ring.setAttribute('cy', pos[st.hot][1]); ring.setAttribute('r', pos[st.hot][2] + 3); ring.style.display = ''; }
       else ring.style.display = 'none';
+      // Moving the reader's selection ring leaves all industry coordinates unchanged.
+      if (withFirmMarks) {
+        var last = plot.firmPlacement;
+        if (!last || last.w !== st.w || last.t !== t || last.width !== W || last.height !== H) {
+          plot.firmPlacement = { w: st.w, codes: p.code, pos: pos, t: t, width: W, height: H };
+          if (plot.drawFirmMarks) plot.drawFirmMarks(plot.firmPlacement);
+        }
+      }
     }
     function tick(g, x1, y1, x2, y2, strong) { E.svg('line', { x1: x1, x2: x2, y1: y1, y2: y2, stroke: strong ? DIM : LINE, 'stroke-width': 1 }, g); }
     function axes() {
@@ -404,12 +474,35 @@
       zone.setAttribute('x', m.l); zone.setAttribute('y', m.t); zone.setAttribute('width', W - m.l - m.r); zone.setAttribute('height', H - m.t - m.b);
       axes(); place();
     }
+    var slopeTest, replacementTests = {};
+    if (chartInference) {
+      slopeTest = document.createElement('p');
+      slopeTest.className = 'slope-test';
+      fig.querySelector('.yearline.est').after(slopeTest);
+      each(fig.querySelectorAll('[data-k]'), function (row) {
+        var node = inferenceElement('replacement-test');
+        var interval = row.querySelector('.of');
+        interval.firstChild.nodeValue = '95% CI ';
+        interval.before(node);
+        replacementTests[row.dataset.k] = node;
+      });
+    }
     function estimates() {
       var e = d.estimates[st.w], sc = C.rowScale(-1.5, 1.5);
+      if (slopeTest) {
+        var count = Object.values(e).filter(function (r) { return excludes(r.lo, r.hi, 0); }).length;
+        var zeroResults = ['none of the three slopes differs', 'one of the three slopes differs',
+          'two of the three slopes differ', 'all three slopes differ'];
+        slopeTest.textContent = 'At the 5% level, ' + zeroResults[count] + ' significantly from zero.';
+      }
       each(fig.querySelectorAll('[data-k]'), function (el) {
         var r = e[el.dataset.k];
         C.track(el.querySelector('.track'), sc, { zero: [0, 1], iv: [Math.max(r.lo, -1.5), Math.min(r.hi, 1.5)], pt: r.est, color: ACC });
         el.querySelector('.sh').textContent = r.est_s; el.querySelector('.ivs').textContent = r.ci_s;
+        if (slopeTest) {
+          replacementTests[el.dataset.k].textContent = excludes(r.lo, r.hi, 1)
+            ? 'Full replacement rejected' : 'Full replacement not rejected';
+        }
       });
       C.ticks(fig, sc, [-1, 0, 1], function (tk) { return signed(tk, 0); });
       each(fig.querySelectorAll('.nind'), function (x) { x.textContent = d.windows[st.w].n; });
@@ -469,6 +562,12 @@
     if ('ResizeObserver' in window) new ResizeObserver(layout).observe(plot); else window.addEventListener('resize', layout);
     build(); estimates(); layout();
     return {
+      selectIndustry: function (code) {
+        var p = d.windows[st.w], i = p.code.indexOf(code);
+        show(i);
+        if (i < 0) return null;
+        return {name: d.titles[code], code: code, foreignChange: -p.x[i], otherChange: p.y[i]};
+      },
       state: function (s) {
         st.w = s === 'early' ? 'w2015' : 'w2021'; st.view = s === 'share' ? 'share' : 'match';
         radios.set('w', st.w, true); radios.set('view', st.view, true);

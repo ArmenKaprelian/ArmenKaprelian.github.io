@@ -1,0 +1,18 @@
+/* Keep sample denominators in the headers while allowing each sample to read across. */
+.financial-samples {container-type:inline-size}
+.financial-samples table {width:100%;font-variant-numeric:tabular-nums}
+.financial-samples .tablewrap {max-width:100%}
+.ed .financial-samples :is(th,td) {padding:.65em .7em;white-space:normal}
+.ed .financial-samples thead th {line-height:1.25;vertical-align:bottom}
+.ed .financial-samples tbody th {font-weight:500}
+.ed .financial-samples :is(th,td):first-child {text-align:left}
+.ed .financial-samples :is(th,td):not(:first-child),.ed .financial-samples .yearheads th {text-align:right}
+.ed .financial-samples :is(th,td).years:first-of-type,.ed .financial-samples thead .years {text-align:center}
+.ed .financial-samples .financial-narrow {display:none}
+.ed .financial-narrow caption {text-align:left;font-weight:600;margin:1rem 0 .2rem}
+@container (max-width: 650px) {
+  .ed .financial-wide .years,.ed .financial-wide .yearheads {display:none}
+  .ed .financial-samples .financial-narrow {display:table}
+  .ed .financial-samples :is(th,td) {padding:.5em .35em}
+  .ed .financial-samples thead th {text-wrap:balance}
+}

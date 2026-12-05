@@ -25,6 +25,7 @@
     for (r = 0; r < R.history.length; r++) for (k = 0; k < R.dots[r]; k++) dots.push({ h: R.history[r], run: r, grp: R.later[r] ? 'l' + r : 'c' + R.six[r] });
     var N = dots.length;
     var st = { T: 0, hot: null };
+    var paintedFirm = null;
 
     // ---- slots: where each dot sits in its pile in each year ------------------------------------------
     // A pile is filled from its lowest slot. Dots that stay keep their slots. Dots that arrive take the slots
@@ -90,8 +91,8 @@
       var rows = Math.max(Math.ceil(Math.max.apply(null, count.A) / cols.A), Math.ceil(Math.max.apply(null, count.N) / cols.N), Math.ceil(count.X[n - 1] / cols.X));
       x0.A = 0; x0.N = cols.A * c + gap; x0.X = x0.N + cols.N * c + gap;
       yb = TOP + rows * c; Hc = yb + BOTTOM;
-      dpr = Math.min(window.devicePixelRatio || 1, 3);
-      cv.width = Math.round(W * dpr); cv.height = Math.round(Hc * dpr); cv.style.height = Hc + 'px';
+      dpr = Math.min(window.devicePixelRatio || 1, 3) * (cv.currentCSSZoom || 1);
+      cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(Hc * dpr); cv.style.height = Hc + 'px';
       ['A', 'N', 'X'].forEach(function (P) {
         var el = stage.querySelector('.pile[data-pile=' + P + ']');
         el.style.left = x0[P] + 'px'; el.style.top = (yb + 8) + 'px'; el.style.width = (cols[P] * c + (P === 'X' ? 0 : gap - 6)) + 'px';
@@ -107,18 +108,27 @@
     function glyph(x, y, P, alpha) {
       if (alpha <= 0) return;
       ctx.globalAlpha = alpha;
-      if (P === 'A') { ctx.fillStyle = ACC; ctx.fillRect(x, y, sz, sz); }
-      else if (P === 'N') { var lw = sz >= 5 ? 1.5 : 1; ctx.strokeStyle = ACC; ctx.lineWidth = lw; ctx.strokeRect(x + lw / 2, y + lw / 2, sz - lw, sz - lw); }
-      else { var q = Math.max(2, sz - 2), o = (sz - q) / 2; ctx.fillStyle = GONE; ctx.fillRect(x + o, y + o, q, q); }
+      var own = paintedFirm && paintedFirm.c;
+      if (paintedFirm) paintedFirm.at = { x: x, y: y, pile: P };      // where it is drawn in this frame, also in flight
+      if (P === 'A') { ctx.fillStyle = own || ACC; ctx.fillRect(x, y, sz, sz); }
+      else if (P === 'N') { var lw = sz >= 5 ? 1.5 : 1; ctx.strokeStyle = own || ACC; ctx.lineWidth = lw; ctx.strokeRect(x + lw / 2, y + lw / 2, sz - lw, sz - lw); }
+      else { var q = Math.max(2, sz - 2), o = (sz - q) / 2; ctx.fillStyle = own || GONE; ctx.fillRect(x + o, y + o, q, q); }
     }
     function render() {
       if (!W) return;
       var T = E.clamp(st.T, 0, n - 1), t0 = Math.min(Math.floor(T), n - 1), u = T - t0, t1 = Math.min(t0 + 1, n - 1);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, Hc);
+      ctx.beginPath();
+      ctx.rect(0, 0, W, Hc);
+      ctx.clip();
       var hot = st.hot;
       for (var id = 0; id < N; id++) {
         var h = dots[id].h, a = h[t0], b = u > 0 ? h[t1] : a;
+        paintedFirm = dots[id].firm;
+        if (paintedFirm) paintedFirm.at = null;
         if (a === '-' && b === '-') continue;
         var dim = hot && dots[id].grp !== hot ? 0.25 : 1;
         var s0 = slot[id * n + t0], s1 = slot[id * n + t1], v = 0;
@@ -143,7 +153,8 @@
         var P = v < 0.5 ? a : b;
         glyph(x, y, P, dim * (P === 'X' ? 0.8 : 1));
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
+      if (stage.drawFirmMarks) stage.drawFirmMarks({ T: T, size: sz, cell: c, base: yb });
       entering.style.visibility = u > 0.02 && u < 0.98 ? 'visible' : 'hidden';
       readout(Math.round(T));
     }
@@ -220,7 +231,7 @@
     // ---- the history under the pointer ----------------------------------------------------------------
     function dotAt(e) {
       if (st.T !== Math.round(st.T)) return -1;
-      var rct = cv.getBoundingClientRect(), x = e.clientX - rct.left, y = e.clientY - rct.top, yi = Math.round(st.T), P, col, row, s;
+      var rct = cv.getBoundingClientRect(), x = (e.clientX - rct.left) * W / rct.width, y = (e.clientY - rct.top) * Hc / rct.height, yi = Math.round(st.T), P, col, row, s;
       for (var j = 0; j < 3; j++) {
         P = 'ANX'[j];
         if (x < x0[P] || x >= x0[P] + cols[P] * c || y >= yb || y < TOP - c) continue;
@@ -276,6 +287,19 @@
         shownYear = -1; slider.value = st.T; render();
       },
       seek: function (T) { stop(); setT(T); },
+      // Choose a representative square from the opening cohort with exactly this history.
+      firms: function (list) {
+        dots.forEach(function (dot) { dot.firm = null; });
+        list.forEach(function (firm) {
+          var matching = [];
+          for (var id = 0; id < N; id++) {
+            if (dots[id].h === firm.h && !R.later[dots[id].run]) matching.push(id);
+          }
+          firm.dot = matching.length ? matching[Math.floor(matching.length / 2)] : -1;
+          if (firm.dot >= 0) dots[firm.dot].firm = firm;
+        });
+        render();
+      },
       stats: function () { return { dots: N, A: count.A.slice(), N: count.N.slice(), X: count.X.slice(), cell: c, cols: cols, height: Hc }; }
     };
   };

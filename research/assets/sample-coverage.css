@@ -1,0 +1,100 @@
+/* Two fixed samples, two distinct denominators. Follow the edition's typescale,
+   square ends, ink, rules and green for the result the reader should notice. */
+.ed #samples .sample-exhibit {
+  container: samples / inline-size;
+  min-width: 0;
+  max-width: 56rem;
+  margin: 1.25rem 0 1.5rem;
+  color: var(--ink);
+}
+.ed .sample-exhibit table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  border: 0;
+  margin: 0;
+}
+.ed .sample-exhibit :is(th,td) {
+  text-align: left; vertical-align: middle;
+  padding: .8rem .6rem .8rem 0;
+  font-weight: 400; letter-spacing: normal; text-transform: none;
+  white-space: normal; border: 0; border-bottom: 1px solid var(--line);
+}
+.ed .sample-exhibit thead th {
+  font-size: .875rem; line-height: 1.35; color: var(--muted);
+  padding-top: .45rem; padding-bottom: .65rem;
+  vertical-align: bottom;
+}
+.ed .sample-exhibit caption,
+.ed .sample-exhibit .coverage-title {
+  text-align: left; color: var(--ink);
+  padding: 0 0 .55rem;
+  font-size: 1.05rem; line-height: 1.45; font-weight: 550;
+}
+.ed .sample-exhibit .coverage-group {vertical-align: top}
+.ed .sample-exhibit .sample-full thead tr:first-child .group {vertical-align: top; color: var(--ink)}
+.ed .sample-exhibit .base {
+  display: block; margin-top: .25rem;
+  color: var(--muted); font-size: .875rem; line-height: 1.45; font-weight: 400;
+}
+.ed .sample-exhibit tbody th {
+  color: var(--ink); font-size: 1rem; font-weight: 550; line-height: 1.35;
+}
+.ed .sample-exhibit .firm-count {
+  display: block; margin-top: .2rem; color: var(--muted);
+  font-size: .875rem; font-weight: 400;
+}
+.ed .sample-exhibit .firms,
+.ed .sample-exhibit .sales {
+  color: var(--ink); font-size: clamp(1.4rem, 3.4cqi, 2.15rem);
+  line-height: 1; letter-spacing: -.035em; font-weight: 550;
+}
+.ed .sample-exhibit .sales {color: var(--context)}
+.ed .sample-exhibit .sample-track {
+  display: block; width: min(19cqi, 10.25rem); height: 5px;
+  margin-top: .45rem; position: relative;
+}
+.ed .sample-exhibit .sample-track::before {
+  content: ""; position: absolute; inset: 2px 0 auto;
+  border-top: 1px solid var(--line);
+}
+.ed .sample-exhibit .sample-track::after {
+  content: ""; position: absolute; inset: 0 auto 0 0;
+  width: var(--share); background: var(--ink);
+}
+.ed .sample-exhibit .year {color: var(--ink); font-size: 1.125rem}
+.ed .sample-exhibit .group {padding-left: .8rem; border-left: 1px solid var(--line)}
+.ed .sample-exhibit .sample-full {display: table}
+.ed .sample-exhibit .sample-narrow {display: none}
+.ed .sample-exhibit .follow-up {margin-top: 1.4rem}
+.ed .sample-exhibit .sample-full col.sample {width: 23%}
+.ed .sample-exhibit .sample-full col.share {width: 23%}
+.ed .sample-exhibit .sample-full col.future {width: 15.5%}
+.ed .sample-exhibit .sample-narrow col.sample {width: 36%}
+.ed .sample-exhibit .sample-narrow col.share {width: 32%}
+@container samples (max-width: 42.5rem) {
+  .ed .sample-exhibit .sample-full {display: none}
+  .ed .sample-exhibit .sample-narrow {display: table}
+  .ed .sample-exhibit .follow-up tbody :is(th,td) {padding-block: .53rem}
+  .ed .sample-exhibit .follow-up caption {font-size: .97rem; text-wrap: balance}
+  .ed .sample-exhibit .sample-track {width: min(26cqi, 11rem)}
+  .ed .sample-exhibit th:last-child,.ed .sample-exhibit td:last-child {padding-right: 0}
+}
+@container edition (min-width: 72rem) {
+  .ed #samples {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(23rem, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: clamp(2rem,3cqi,3.5rem);
+    max-width: 94rem;
+  }
+  .ed #samples > :is(.q,h2) {grid-column: 1 / -1}
+  .ed #samples > .sample-exhibit {grid-column: 1; margin-top: 1.15rem}
+  .ed #samples > .interpretation {
+    grid-column: 2; margin: 1.15rem 0 0;
+    border-left: 1px solid var(--line); padding-left: 1.35rem;
+  }
+  .ed #samples .interpretation > :first-child {margin-top: 0}
+}

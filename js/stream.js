@@ -75,7 +75,7 @@
     W = Math.round(r.width); H = Math.round(r.height);
     const d = Math.min(window.devicePixelRatio || 1, 2);
     if (d !== dpr) { dpr = d; for (const row of rows) row.ink = null; }   // strips are drawn at the screen's density
-    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.width = Math.ceil(W * dpr); canvas.height = Math.ceil(H * dpr);
     while (PITCH / 2 + 4 + rows.length * PITCH < H) addRow();
     const p = photo && photo.getBoundingClientRect();
     coverTop = p && p.height ? p.top - r.top : Infinity; coverLeft = p ? p.left - r.left : 0;
@@ -85,8 +85,9 @@
 
   function draw(now) {
     const t = (now - t0) / 1000;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
     for (const r of rows) {
       if (r.y >= H) break;
       const top = r.y - PITCH / 2;

@@ -1,0 +1,113 @@
+.ed .feature-link, .ed .sample-jumps a { color: var(--cursor-live); text-underline-offset: 3px; }
+.ed .sample-jumps { font-size: .84rem; }
+.ed .sample-jumps span { margin: 0 .55em; color: var(--dim); }
+
+.ed .native-figure {
+  margin: 1.2em 0;
+  border-top: 2px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 1em 0;
+}
+.ed .native-figure .btn[aria-pressed=true] {
+  border-color: var(--cursor-live);
+  background: var(--cursor-live);
+  color: var(--stage);
+}
+.ed .native-figure .ctl { margin: .6em 0; }
+.ed .native-figure .small-note { color: var(--muted); font-size: .76rem; line-height: 1.5; }
+
+#sample-figure .sample-display { padding: 1.2em 0; }
+#sample-figure .sample-head, #recovery .ledger-heading {
+  color: var(--accent-strong);
+  font-size: 1rem;
+  padding: .7em 0;
+  border-bottom: 1px solid var(--line);
+}
+#sample-figure .sample-row {
+  display: grid;
+  grid-template-columns: minmax(12em, 1fr) minmax(2em, 2.5fr) 5em;
+  align-items: center;
+  gap: .8em;
+  font-size: .87rem;
+  padding: .65em 0;
+}
+#sample-figure .splitrow { border-top: 1px solid var(--line); margin-top: .4em; padding-top: 1em; }
+#sample-figure .sample-row strong { text-align: right; }
+
+/* The zero mark and the observed amount are the only ink on these scales. */
+#sample-figure .sample-track, #recovery .loss-track { position: relative; height: 14px; }
+#sample-figure .sample-track::before, #recovery .loss-track::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--dim);
+}
+#sample-figure .sample-track::before { left: 0; }
+#recovery .loss-track::after { right: 0; }
+#sample-figure .sample-track i, #recovery .loss-track i {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  background: var(--accent);
+  transition: width .35s;
+}
+#sample-figure .sample-track i { left: 0; }
+#recovery .loss-track i { right: 0; }
+
+#recovery .recovery-work {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: clamp(18px, 3.5vw, 65px);
+  align-items: start;
+}
+#recovery .count-section { min-width: 0; }
+#recovery .count-section h3 {
+  font-size: clamp(32px, 4.5vw, 72px);
+  font-weight: 500;
+  letter-spacing: -.055em;
+  line-height: 1.08;
+  margin: .15em 0;
+  color: var(--context);
+}
+#recovery .count-section p { margin: .4em 0; }
+#recovery .sample-count, #sample-figure .sample-count { color: var(--context); }
+#recovery [data-year] { scroll-margin-top: calc(var(--reader-height, 0px) + 22px); }
+#recovery .count-section svg { width: 100%; max-width: 600px; display: block; margin: .9em 0; }
+#recovery .sales-row {
+  padding: .95em 0 .45em;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .4em;
+  font-size: .87rem;
+}
+#recovery .sales-row strong { font-size: 1.2em; color: var(--accent-strong); }
+#recovery .loss-track, #recovery .sales-n { grid-column: 1/-1; }
+#recovery .sales-row:first-child .loss-track i { background: var(--accent-deep); }
+#recovery .axis-key {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .68rem;
+  padding-top: .28em;
+}
+#recovery .sales-n { color: var(--muted); font-size: .71rem; }
+#recovery[data-open=true] #recovery-squares svg path:last-child { animation: read-column .5s ease-out; }
+@keyframes read-column {
+  from { opacity: .05; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 660px) {
+  #recovery .recovery-work { grid-template-columns: 1fr; gap: 12px; }
+  #sample-figure .sample-row { grid-template-columns: minmax(0, 1fr) 4em; }
+  #sample-figure .sample-track { grid-column: 1; }
+  #sample-figure .sample-row > span { grid-column: 1/-1; }
+  .ed .sample-jumps a { display: block; padding: .4em 0; }
+  .ed .sample-jumps span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #recovery *, #sample-figure * { animation: none !important; transition: none !important; }
+}
+body:has(.motion-choice input:not(:checked)) #recovery *,
+body:has(.motion-choice input:not(:checked)) #sample-figure * { animation: none !important; transition: none !important; }

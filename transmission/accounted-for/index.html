@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounted For</title>
+<link rel="preload" href="../../fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../exhibits.css">
+<style>
+  .cmp { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; margin: 8px 0 10px; }
+  .cmp .r .t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 10px; font-size: 11px; color: var(--muted); }
+  .cmp .r .t span { white-space: nowrap; }
+  .cmp .r .t .v { margin-left: auto; color: var(--ink); white-space: normal; text-align: right; }      /* a long line folds inside the card */
+  .cmp .r .t b { color: var(--ink); font-weight: 700; }
+  .cmp .bar { display: flex; height: 14px; margin-top: 3px; background: var(--stage); }
+  .cmp .bar i { display: block; height: 100%; min-width: 0; }
+  .cmp .bar .a { background: var(--rise); } .cmp .bar .b { background: var(--rise-6); } .cmp .bar .x { background: var(--deep); } .cmp .bar .p { background: var(--zero); }
+  .cmp .bar .c { background: var(--below); }
+  .cmp .bar .d { border: 2px solid var(--ink); background: transparent; }
+  .name { margin: 0 0 2px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; line-height: 1.35; }
+  #back { right: 14px; top: 12px; }
+  .view .find { min-width: 0; }
+  #stage canvas.layer { pointer-events: none; }      /* the GPU's field and the words over it: the pointer goes through to the stage's canvas */
+  /* the two figures of the last card: emphasized, at the size of a sentence's key number and no larger */
+  .fig2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 3px; }
+  .fig2 b { flex: none; min-width: 3.4em; text-align: right; font-size: 23px; line-height: 1.15; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .fig2 span { font-size: 13px; color: var(--muted); }
+  .card p.fig2:last-of-type { margin-bottom: 9px; }
+  #key-note { margin-top: 8px; }                           /* the note stands clear of the last row of the key */
+  /* The typecraft part approved on 3 December 2026 (the default since round 6, ?craft= switches it off): the two figures that count the hollow marks are set
+     hollow themselves, in the outline of the letters, and larger so that the outline reads. */
+  body.craft-hollow .fig2 b { font-size: 34px; line-height: 1.1; color: var(--panel, #091023); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; letter-spacing: .04em; }      /* the fill is the card's own colour, laid over the inner half of the stroke, so the joins inside a letter do not show */
+  body.craft-hollow .fig2 { display: flex; align-items: baseline; gap: 12px; }
+  #field-label { position: absolute; bottom: 9px; left: 2.3%; right: 2.3%; color: var(--dim); margin: 0; pointer-events: none; font-size: 11px; font-weight: 500; line-height: 1.25; letter-spacing: .04em; }
+  @media (max-width: 760px) { #field-label { bottom: 3px; } }
+</style>
+</head>
+<body class="craft-hollow">
+<header>
+  <h1>Accounted For</h1>
+  <p class="tag">Firms with foreign or joint ownership, three years on.</p>
+  <nav class="also" aria-label="The other exhibits and the way back"><span>Also</span><a class="o" href="../balance/">A ruble for a ruble.</a><a class="c" href="../../research/adaptation/#truba">Truba?</a><a class="up" href="../">All three</a></nav>
+</header>
+<main id="stage">
+  <canvas aria-label="A field of marks in five groups of industries, from industries where almost every firm still has a statement to industries where most do not"></canvas>
+  <button class="btn" id="back" type="button" hidden>Back to the field</button>
+  <p id="field-label" aria-live="polite"></p>
+  <div id="tile" hidden></div>
+</main>
+<aside>
+  <section class="card act" id="view">
+    <h2>View</h2>
+    <div class="body">
+      <div class="view">
+        <span class="lab">Year</span><div class="seg" role="group" aria-label="Year"><button class="btn" id="s0" type="button" aria-pressed="false"><span class="y0">2021</span></button><button class="btn" id="s1" type="button" aria-pressed="true"><span class="y1">2024</span></button></div>
+        <span class="lab">Count by</span><div class="seg" role="group" aria-label="Count by"><button class="btn" id="us" type="button" aria-pressed="true">Sales</button><button class="btn" id="uf" type="button" aria-pressed="false">Firms</button></div>
+        <span class="lab">Window</span><div class="seg" role="group" aria-label="Window"><button class="btn" id="w1" type="button" aria-pressed="true">2021–2024</button><button class="btn" id="w0" type="button" aria-pressed="false">2015–2018</button></div>
+        <span class="lab">Group by</span><div class="seg" role="group" aria-label="Group by"><button class="btn" id="g0" type="button" aria-pressed="true">Industry</button><button class="btn" id="g1" type="button" aria-pressed="false">Status</button></div>
+        <span class="lab" id="findlabel">Find</span><div class="find"><div class="fbox"><input id="findinput" type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="An industry" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findlist" aria-labelledby="findlabel"><div class="flist" id="findlist" role="listbox" aria-labelledby="findlabel" hidden></div></div></div>
+      </div>
+      <p class="hint" id="unit-note" style="margin-top:8px"></p>
+    </div>
+  </section>
+  <section class="card" id="industry" hidden>
+    <h2>The industry, then and now</h2>
+    <div class="body">
+      <p class="name name-pick" id="i-name"></p>
+      <small id="i-code"></small>
+      <div class="cmp" id="i-cmp"></div>
+      <p class="hint" id="i-nat"></p>
+    </div>
+  </section>
+  <section class="card" id="count">
+    <h2>Why the hollow marks matter</h2>
+    <div class="body">
+      <p id="why"></p>
+      <p class="fig2"><b id="n-firms"></b><span id="l-firms"></span></p>
+      <p class="fig2"><b id="n-sales"></b><span id="l-sales"></span></p>
+      <p id="then"></p>
+    </div>
+  </section>
+  <section class="card" id="key">
+    <h2>Key</h2>
+    <div class="body">
+      <div class="key" id="keyrows"></div>
+      <small id="key-note"></small>
+    </div>
+  </section>
+</aside>
+<footer>
+  <span>Source: Author's calculations using RFSD v3.1.0, from the industry accounts and the national sales tables.</span>
+</footer>
+<script src="../data/b.js"></script>
+<script src="../../atlas/js/motion-core.js"></script>
+<script src="../stage.js"></script>
+<script src="accounted-for.js"></script>
+
+</body>
+</html>

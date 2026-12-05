@@ -1,0 +1,9 @@
+.ed .cohort-label { display:block; color:var(--ink); font-weight:600; }
+.ed .ownership-unit { color:var(--muted); font-size:.84rem; }
+.ed .industry-example { font:inherit; letter-spacing:inherit; color:inherit; background:none; border:0; padding:0; display:inline; text-align:inherit; cursor:pointer; text-decoration:underline dotted var(--dim); text-underline-offset:.2em; }
+.ed .industry-example:hover, .ed .industry-example:focus-visible, .ed .industry-example[aria-pressed="true"] { text-decoration:underline solid var(--cursor-live); color:var(--ink); }
+.ed .industry-example:focus-visible, .ed .example-values a:focus-visible { outline:1px solid var(--cursor-live); outline-offset:3px; }
+.ed .example-values { border-inline-start:2px solid var(--cursor-live); padding:.4em 0 .4em .8em; margin:.5rem 0 1rem; font:inherit; font-size:.85rem; line-height:1.45; color:var(--muted); font-variant-numeric:tabular-nums; }
+.ed .example-values[hidden] {display:none!important;}
+.ed .example-values a { color:var(--ink); text-underline-offset:.18em; }
+#industry-replacement-plot {scroll-margin-top:4.5rem;}

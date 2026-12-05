@@ -1,0 +1,55 @@
+.ed .interpretation .ref{margin-top:.8em}
+.ed .exercise-frame{display:block;width:100%;height:435px;border:0;min-width:0;background:var(--stage)}
+.ed .exercise-block{max-width:1100px}
+.ed .hold-compare{touch-action:manipulation;user-select:none}
+.ed .comparison-origin{opacity:.55;pointer-events:none}
+.ed .held-status{font:11px/1.4 var(--font);color:var(--muted)}
+.ed .marked-link{border:0;border-bottom:1px dotted var(--dim);background:none;color:inherit;cursor:pointer;padding:0;font:inherit}
+.ed .figs-table a{overflow-wrap:anywhere}
+.ed details.nums section.finding{border:0;padding:1.2rem 0;margin:0}
+.ed .q+.finding{margin-top:1em}
+.ed .findings{margin-top:26px}
+@media(max-width:600px){.ed .exercise-frame{min-height:410px}.ed .findings b{font-size:16px}.ed .chapter-start.ways{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem}.ed .findings{grid-template-columns:1fr}}
+.ed .marked-link[data-source-on]{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--cursor-live)}
+.ed [data-k][data-source-on] .pt{outline:2px solid var(--cursor-live);outline-offset:3px}
+/* Revised synthesis only. Inherit the established site typeface, including its script-specific fallbacks. */
+.ed .interpretation>p:not(.means,.ref,.q),.ed.methods section.finding>p:not(.ref,.q),.ed.methods dd{font-family:var(--font);font-weight:400;font-size:1rem;line-height:1.62;letter-spacing:normal}
+.ed .figure-layout .interpretation{min-width:0;max-width:65ch}
+@container edition (min-width:62rem) and (max-width:73.99rem){
+ .ed .figure-layout{display:block}.ed .figure-layout>.interpretation{border:0;padding:0;margin:1.45rem 0 0}
+}
+@container edition (min-width:74rem){
+ .ed .figure-layout{grid-template-columns:minmax(38rem,1.45fr) minmax(27rem,1fr);column-gap:clamp(2rem,2.3cqi,3rem)}
+ .ed .figure-layout>.interpretation{padding-left:1.5rem}
+}
+.ed .forecast-spread{display:grid;grid-template-columns:minmax(0,1fr);gap:1.15rem;align-items:start;margin:1.5rem 0 1rem}
+.ed .forecast-spread h2{font-size:clamp(1.38rem,1.8cqi,2.1rem);max-width:26ch;line-height:1.18}
+.ed .forecast-copy p{margin:.9rem 0 0;max-width:56ch;line-height:1.58;font-size:1rem}
+.ed .forecast-figure{margin:0!important;max-width:52rem;padding:1rem 0 .3rem;border-block:1px solid var(--line)}
+.ed .forecast-figure figcaption{display:block;margin:0;font:inherit;color:var(--ink)}
+.ed .forecast-figure figcaption b{font-size:1.04rem}.forecast-figure figcaption span{display:block;font-size:.81rem;color:var(--muted);margin-top:.12rem}
+.ed .forecast-label{font-size:.8rem;color:var(--accent-strong);margin:1rem 0 .4rem}.forecast-label i{display:inline-block;width:1.3rem;border-top:1px dashed;margin-right:.16rem;vertical-align:middle}
+.ed .forecast-rows{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.83rem;line-height:1.2;margin:0}
+.ed .forecast-rows th,.ed .forecast-rows td{padding:0;border:0;font-weight:400}
+.ed .forecast-rows th{width:34%;text-align:left;color:var(--ink);padding:4px 8px 4px 0;vertical-align:middle}
+.forecast-rows time{display:block;font-size:.72rem;color:var(--muted);line-height:1.35}
+.ed .forecast-rows .value{text-align:right;color:var(--ink);width:7.15rem;font-variant-numeric:tabular-nums}
+.forecast-rows .lane{position:relative;background:linear-gradient(90deg,transparent 16.4%,var(--line) 16.5%,transparent 16.8%,transparent 44.1%,var(--line) 44.4%,transparent 44.7%,transparent 72%,var(--line) 72.2%,transparent 72.5%)}
+.forecast-rows .lane::after{content:"";position:absolute;left:92.2222%;top:0;bottom:0;border-left:1.5px dashed var(--accent-strong)}
+.forecast-mark{position:absolute;top:50%;left:var(--at);width:6px;height:6px;background:var(--ink);transform:translate(-50%,-50%);border-radius:50%}
+.forecast-mark.median{border:1.4px solid var(--ink);border-radius:0;background:var(--stage);transform:translate(-50%,-50%) rotate(45deg)}
+.forecast-mark.rangeforecast{height:2px;width:var(--span);border-radius:0;transform:translateY(-50%)}
+.forecast-mark.rangeforecast:before,.forecast-mark.rangeforecast:after{content:"";position:absolute;top:-3px;height:8px;width:1px;background:var(--ink)}
+.forecast-mark.rangeforecast:before{left:0}.forecast-mark.rangeforecast:after{right:0}
+.forecast-axis{position:relative;height:22px;border-top:1px solid var(--line)!important}.forecast-axis span{position:absolute;top:3px;transform:translateX(-50%);font-size:.67rem;color:var(--muted)}
+.forecast-sources{margin-top:.6rem;font-size:.79rem;line-height:1.55;color:var(--muted)}.forecast-sources summary{cursor:pointer;color:var(--cursor)}.forecast-sources p{margin:.6rem 0;max-width:73ch}
+@container edition (min-width:56rem){.ed .forecast-spread{grid-template-columns:minmax(16rem,.78fr) minmax(28rem,1.22fr);gap:clamp(2rem,3.8cqi,4rem)}}
+@media(max-width:500px){.ed .forecast-rows{font-size:.75rem}.ed .forecast-rows .value{width:6.3rem}.ed .forecast-rows th{width:31%}.forecast-rows time{font-size:.68rem}.forecast-axis span{font-size:.59rem}.ed .forecast-copy p{font-size:.95rem}}
+
+.forecast-rows .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+.forecast-figure .forecast-rows{--org-width:34%;--value-width:8.25rem}
+.forecast-rows .org-col{width:var(--org-width)}.forecast-rows .value-col{width:var(--value-width)}
+.ed .forecast-rows th,.ed .forecast-rows .value{width:auto}
+.ed .forecast-rows .forecaster{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:500px){.forecast-figure .forecast-rows{--org-width:31%;--value-width:7.3rem}}

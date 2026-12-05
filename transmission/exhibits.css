@@ -1,0 +1,163 @@
+/* Chapter 3 sketches: the shared look. Tokens are the site's own (site/atlas/index.html, site 814ef93): the near-black navy stage,
+   three text tones, fuchsia where a control acts and green where a panel reads, amber for declines and cyan for rises.
+   Flat colour, squared corners, one typeface. The one gradient is the mask that cuts the display type into stripes at a 3 px pitch,
+   the site's display style. */
+@font-face { font-family: "Geist Mono"; src: url(../fonts/GeistMono-Variable.woff2) format("woff2"); font-weight: 100 900; font-display: block; }
+:root {
+  --stage: #03060E; --bar: #020307; --panel: #091023; --panel-2: #0D162B; --border: #495669; --line: #2E333D; --below: #3C4852;
+  --ink: #ECEEF1; --muted: #B4C0D0; --dim: #7D889C; --ice: #CFE6FF;
+  --fall-1: #FFB000; --fall: #F39523; --fall-3: #EA7719; --fall-deep: #BC4C20; --rise-3: #50B5AA; --rise: #79CDBF; --rise-5: #A1E4D3; --rise-6: #C7F8E7; --deep: #1C8383; --zero: #6B7482;
+  --cursor: #DB78B1; --cursor-live: #EB9AC6; --context: #9CC466; --context-live: #B9DC8D; --control: #172A45; --grid: #0D162B;
+  --font: "Geist Mono", "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
+  --side: clamp(300px, 21vw, 420px);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--stage); color: var(--muted); font: 400 14px/1.5 var(--font); overflow: hidden; }
+body { display: grid; grid-template: "head head" 54px "stage side" minmax(0, 1fr) "foot foot" 30px / minmax(0, 1fr) var(--side); }
+.caps { letter-spacing: .08em; text-transform: uppercase; }
+.unit { text-transform: none; letter-spacing: 0; }
+
+header { grid-area: head; display: flex; align-items: center; gap: 20px; min-width: 0; padding: 0 16px; background: var(--panel); border-bottom: 1px solid var(--border); }
+header h1 { flex: none; margin: 0; font-size: 28px; line-height: 1; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); white-space: nowrap;
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, .5) 2px 3px); mask-image: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, .5) 2px 3px); }
+header .tag { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header .kind { flex: none; font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+
+#stage { grid-area: stage; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+#stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#stage canvas.can { cursor: pointer; }
+#tile { position: absolute; z-index: 3; max-width: 360px; padding: 8px 10px; pointer-events: none; background: rgba(9, 16, 35, .95); border: 2px solid var(--cursor); color: var(--ice); font-size: 12px; line-height: 1.45; }
+#tile b { display: block; color: var(--ink); font-weight: 700; }
+#tile .code { color: var(--dim); font-weight: 500; }
+#tile .f { color: var(--context); }
+#back { position: absolute; z-index: 2; right: 14px; top: 12px; background: var(--stage); }
+
+aside { grid-area: side; display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 10px; overflow: auto; border-left: 1px solid var(--border); }
+.card { flex: none; border: 3px solid var(--context); background: var(--panel); }
+.card.act { border-color: var(--cursor); }
+.card h2 { margin: 0; padding: 5px 9px; font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--context); background: var(--bar); }
+.card .body { padding: 9px 10px 11px; }
+.card p { margin: 0 0 8px; }
+.card p:last-child { margin-bottom: 0; }
+.card p b { color: var(--ink); font-weight: 700; }
+.card .q { color: var(--ink); }
+.card.off { opacity: .4; }
+.card.done .body, .card.fold .body { display: none; }
+.card small { display: block; font-size: 12px; line-height: 1.45; color: var(--dim); }
+
+.btn { font: inherit; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; min-height: 40px; padding: 7px 10px; color: var(--ink); background: transparent; border: 3px solid var(--cursor); border-radius: 0; cursor: pointer; touch-action: manipulation; user-select: none; }
+.btn:hover, .btn:focus-visible { border-color: var(--cursor-live); outline: none; }
+.btn[aria-pressed=true], .btn.on { background: var(--cursor); color: var(--stage); }
+.btn:disabled { opacity: .4; cursor: default; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row + .row, p + .row, .row + p { margin-top: 8px; }
+.seg { display: flex; } .seg .btn + .btn { margin-left: -3px; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1 1 120px; min-width: 0; height: 40px; margin: 0; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 3px; background: var(--below); }
+input[type=range]::-moz-range-track { height: 3px; background: var(--below); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -8px; background: var(--stage); border: 3px solid var(--cursor); border-radius: 0; }
+input[type=range]::-moz-range-thumb { width: 12px; height: 12px; box-sizing: content-box; background: var(--stage); border: 3px solid var(--cursor); border-radius: 0; }
+input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
+output.num { flex: none; min-width: 3ch; text-align: right; font-size: 22px; line-height: 1; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+.figs { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 6px 12px; margin: 0 0 8px; }
+.figs .n { font-size: 40px; line-height: 1; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right;
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, .5) 2px 3px); mask-image: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, .5) 2px 3px); }
+.figs .n.fall { color: var(--fall); } .figs .n.rise { color: var(--rise); }
+.figs .l { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.ci { font-size: 11px; color: var(--dim); }
+
+.key { display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 5px 9px; font-size: 13px; line-height: 1.35; }
+.key i { display: block; width: 18px; height: 12px; justify-self: center; }
+.key .solid-fall { background: var(--fall); } .key .solid-rise { background: var(--rise); }
+.key .hollow { border: 2px solid var(--ink); } .key .tone2 { background: var(--rise-6); } .key .trace { width: 6px; height: 6px; background: var(--dim); }
+.key .zero { background: var(--zero); } .key .below { background: var(--below); } .key .deep { background: var(--deep); }
+.key b { color: var(--context); font-weight: 700; white-space: nowrap; }
+.key .line { height: 0; border-top: 2px solid var(--ink); } .key .dash { height: 0; border-top: 2px dashed var(--ink); }
+
+footer { grid-area: foot; display: flex; align-items: center; gap: 18px; min-width: 0; padding: 0 16px; font-size: 11px; color: var(--dim); background: var(--panel); border-top: 1px solid var(--border); white-space: nowrap; overflow: hidden; }
+footer span { overflow: hidden; text-overflow: ellipsis; }
+footer .r { margin-left: auto; flex: none; }
+
+@media (max-width: 1560px) { html, body { font-size: 13px; } .figs .n { font-size: 34px; } .card .body { padding: 8px 9px 9px; } aside { gap: 8px; padding: 8px; } }
+@media (max-width: 760px) {      /* a narrow window: the page scrolls and the cards follow the drawing */
+  html, body { height: auto; overflow: auto; }
+  body { display: block; }
+  header { flex-wrap: wrap; gap: 4px 14px; padding: 10px 12px; } header .tag { white-space: normal; flex-basis: 100%; }
+  #stage { height: 70vh; min-height: 360px; } aside { border-left: 0; overflow: visible; } footer { white-space: normal; padding: 8px 12px; flex-wrap: wrap; }
+}
+
+/* ---- stage 2 additions: cards without index numbers, a search field, choices, a reveal line */
+[hidden] { display: none !important; }
+.card h2 .state { color: var(--muted); font-weight: 500; }
+.choices { display: grid; gap: 6px; margin: 8px 0 0; }
+.choices .btn { text-align: left; }
+.result { color: var(--ink); }
+.result .you { color: var(--dim); }
+.hint { font-size: 12px; line-height: 1.45; color: var(--dim); }
+.card .body > .seg { margin: 0; }
+.seg .btn { flex: 1 1 auto; }
+.view { display: grid; grid-template-columns: max-content 1fr; align-items: center; gap: 7px 10px; }
+.view .lab { font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.view .seg .btn { min-height: 30px; padding: 4px 8px; }
+.card .seg .btn { min-height: 30px; padding: 4px 9px; }
+@media (pointer: coarse) { .view .seg .btn, .card .seg .btn { min-height: 40px; } }      /* a finger needs the taller target */
+
+/* ---- round 3: the search by name, in the form and the measures of the Atlas's FIND (site/atlas/index.html, .find .fbox .flist):
+   the label on the field's row, a 28 px field, the list under it, 13 px rows with a second line in the muted tone */
+.find { display: flex; align-items: center; gap: 8px; margin: 0; }
+.fbox { position: relative; flex: 1 1 auto; min-width: 0; }
+.fbox input { width: 100%; height: 28px; box-sizing: border-box; background: var(--control); color: var(--ink); border: 3px solid var(--cursor); border-radius: 0; padding: 0 8px; font: 13px/1.3 var(--font); }
+.fbox input::placeholder { color: var(--dim); opacity: 1; text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
+.fbox input:focus { outline: none; border-color: var(--cursor-live); }
+.flist { position: absolute; left: 0; right: 0; top: calc(100% - 3px); z-index: 8; background: var(--panel); border: 3px solid var(--cursor); max-height: 360px; overflow-y: auto; }
+.flist .fo { display: block; width: 100%; text-align: left; background: transparent; color: var(--ink); border: 0; border-radius: 0; padding: 5px 8px; font: 13px/1.3 var(--font); cursor: pointer; }
+.flist .fo + .fo { border-top: 1px solid var(--grid); }
+.flist .fo.on, .flist .fo:hover { background: var(--control); }
+.flist .fo .fm { display: block; margin-left: 16px; color: var(--muted); font-size: 12px; }
+.flist .none { padding: 6px 8px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
+@media (pointer: coarse) { .fbox input { height: 40px; } .flist .fo { padding: 9px 8px; } }
+.name-pick { color: var(--cursor); }                       /* the name of the industry that is open */
+
+/* ---- round 5: the author's order of priority for lettering (marks file, part 10). Text does not run past its bounds, a wrap
+   adds no line, and inside those bounds the size is the largest that fits. A button's label stays on one line. On a short
+   window the side column tightens its spacing before anything is cut, and where its cards are still taller than the window it
+   scrolls, as the Atlas's panel does, with a bar that shows it. */
+.btn { white-space: nowrap; }
+@media (max-width: 1560px) { .view { gap: 6px 8px; } .view .seg .btn, .card .seg .btn { padding: 4px 6px; } }
+@media (max-height: 960px) and (min-width: 761px) {
+  aside { gap: 6px; padding: 6px; }
+  .card h2 { padding: 3px 8px; line-height: 17px; }
+  .card .body { padding: 7px 9px 8px; }
+  .card p { margin-bottom: 6px; }
+  .view { gap: 5px 8px; }
+}
+aside { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+header .tag { text-wrap: balance; }
+
+/* Round 6 (4 December 2026): the exhibits link to each other plainly, at the right end of the header, where the preview's label
+   stood. No switcher: each link opens another page. Fuchsia, as links are on the site. On a narrow header the links take a row
+   of their own. */
+header .also { flex: none; display: flex; align-items: center; gap: 4px 16px; margin: 0; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+header .also span { color: var(--dim); }
+header .also a { color: var(--cursor, #DB78B1); text-decoration: none; padding: 6px 0; }
+header .also a.up { padding: 5px 9px; border: 2px solid var(--cursor, #DB78B1); }
+@media (hover: hover) { header .also a:hover { color: var(--cursor-live, #EB9AC6); border-color: var(--cursor-live, #EB9AC6); } }
+header .also a:focus-visible { outline: 2px solid var(--cursor-live, #EB9AC6); outline-offset: 2px; }
+/* The header is one band of fixed height, so its sentence must keep its room. As the window narrows the links give way in
+   steps, as the texts of the Atlas's bars do: first the word "Also", then the link to Truba?, then the link to the other
+   exhibit. "All three" stays, and leads to all of them. Under 761 px the header wraps and every link is back. */
+@media (min-width: 761px) and (max-width: 1799px) { header .also span { display: none; } }
+@media (min-width: 761px) and (max-width: 1559px) { header .also a.c { display: none; } }
+@media (min-width: 761px) and (max-width: 1399px) { header .also a.o { display: none; } }
+@media (max-width: 760px) { header .also { flex-basis: 100%; flex-wrap: wrap; } }
+
+/* Found while checking the header at more widths than round 5's check had (4 December 2026): between 761 and 1,200 px A's two
+   sentences need a third line and the fixed band cut it. This was so before the links were added. There the band now grows with
+   its text. */
+@media (min-width: 761px) and (max-width: 1200px) {
+  body { grid-template-rows: minmax(54px, auto) minmax(0, 1fr) 30px; }
+  header { padding-top: 7px; padding-bottom: 7px; } header .tag { max-height: none !important; }
+}

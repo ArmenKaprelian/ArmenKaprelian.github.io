@@ -1,0 +1,65 @@
+.chapter-destinations { display: flex; gap: 1rem 2.4rem; flex-wrap: wrap; padding: 1.1rem 0 1.6rem; }
+.chapter-destinations span { color: var(--muted); }
+.chapter-destinations a { color: var(--cursor); font-weight: 650; }
+.chapter-alias { display:block; position:relative; top:-2rem; visibility:hidden; }
+.ed .industry-subsection, .ed .exercise-block { margin-block: 2.4rem; }
+.ed .industry-subsection h3,.ed .exercise-block h3 { font-size:clamp(1.2rem,2.4vw,2rem); color:var(--ink); margin-bottom:.9rem; }
+.ed #truba { min-height: 280px; scroll-margin-top:1rem; }
+.ed .wim .example-values { margin-inline:clamp(14px,1.8cqi,30px); }
+.ed .wim .industry-example { color:var(--cursor); }
+.ed [data-status-amber] [data-st="registered"] .N { border-color:var(--fall,#F39523); }
+.ed #selection .wim { margin-bottom:1rem; }
+
+.ed #samples > .wim, .ed #samples > .ref { grid-column: 1 / -1; }
+
+/* Keep a test result with its estimate and the interval in the edition's secondary type. */
+[data-chart-inference] .ed .fig .chart-inference {
+  color: var(--ink);
+  font-size: .9rem;
+  line-height: 1.45;
+  margin: .65rem 0;
+}
+[data-chart-inference] .ed .fig .chart-confidence :is(.label, output) {
+  color: var(--dim);
+  font-size: .76rem;
+  font-weight: 400;
+}
+/* Leave the hold-to-compare control in view when the estimate block opens by link. */
+#replacement-estimates { scroll-margin-top: max(calc(var(--reader-height, 0px) + 1rem), 6.5rem); }
+[data-chart-inference] .ed .fig .chart-test,
+[data-chart-inference] .ed .fig .replacement-test {
+  color: var(--ink);
+  font-size: .84rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+[data-chart-inference] .ed .fig .chart-ci,
+[data-chart-inference] .ed .fig .chart-ci :is(.label, output) {
+  font-size: .76rem;
+  font-weight: 400;
+  color: var(--dim);
+  line-height: 1.4;
+}
+[data-chart-inference] [data-fig="a1g"] .key .chart-test,
+[data-chart-inference] [data-fig="a1g"] .key .chart-ci {
+  display: inline-block;
+  margin-inline-start: .6em;
+}
+[data-chart-inference] .ed [data-fig="a2"] .slope-test {
+  margin: .4rem 0 .9rem;
+  color: var(--ink);
+  font-size: .9rem;
+}
+[data-chart-inference] [data-fig="a2"] .rowchart .val {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  white-space: normal;
+}
+[data-chart-inference] [data-fig="a2"] .rc .val .of { margin: 0; }
+@container figure (min-width: 42.01rem) {
+  [data-chart-inference] [data-fig="a2"] .rowchart {
+    grid-template-columns: minmax(10rem, 1fr) minmax(8.5rem, 1fr) minmax(10rem, max-content);
+  }
+}

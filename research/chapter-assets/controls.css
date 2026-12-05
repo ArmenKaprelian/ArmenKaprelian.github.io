@@ -1,0 +1,5 @@
+.ed { --ctl-label: 17ch; }
+@container figure (min-width: 42.01rem) {
+  .ed .ctl:not(.sl) { position: relative; padding-left: calc(var(--ctl-label) + 14px); min-height: 44px; }
+  .ed .ctl:not(.sl) .label { position: absolute; left: 0; top: 0; width: var(--ctl-label); min-width: 0; min-height: 44px; display: flex; align-items: center; line-height: 1.25; }
+}

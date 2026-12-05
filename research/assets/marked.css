@@ -1,0 +1,45 @@
+/* Research pages: fuchsia and green on the major things, quiet elsewhere. A prototype for Review B, after the author's notes of
+   1 December 2026: "dial back the RESEARCH green and fuchsia frequency of use a bit (not eliminate, but return them both to proper
+   highlights and rare but fun or special design points)", "if something were to be deserving of fuchsia for drawing attention, it
+   would be the HOME button on the top right", and then, on the first redraw, "a bit more fuchsia and green than that. like the boxes
+   for the chapters at the bottom used to be fuchsia now boring white for a major concept/idea/box/term".
+   Loaded after site.css and edition.css. Codex would fold it into edition.css. */
+
+/* Fuchsia keeps the major things a reader acts on: the link at the top right, the boxes that lead to the chapters, the controls and
+   the label of an exercise, and the button that moves the reader on. All of these but the first are as published. */
+.homelink { color: var(--cursor); }
+.homelink::before { background: var(--corners); }
+
+/* The contents list keeps its published mix, on the author's mark of 2 December 2026 ("I prefer the fuchsia and green font color mix
+   rule on the chapters on the top left of the 'before' case more"): page links fuchsia, the open page ink, the reader's section green.
+   The strip of three links (WATCH, READ, EXPLORE) keeps the published fuchsia on its links, with its labels in the quiet label tone, on
+   his mark of 2 December 2026 on the open points (option B, "fuchsia links with quiet labels"). No rule is needed for it here.
+   Quiet now: links inside running text and the small "Numbers" switch. They turn fuchsia under the pointer. */
+.ed .toc a,
+.ed section.finding p a.cornered, .ed .note a.cornered, .ed .reads a.cornered {
+  color: var(--ink); text-decoration: underline; text-decoration-color: var(--dim); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.ed details.nums summary { color: var(--muted); }
+@media (hover: hover) {
+  .ed .toc a:hover, .ed section.finding p a.cornered:hover, .ed .note a.cornered:hover { color: var(--cursor-live); text-decoration-color: var(--cursor-live); }
+  .ed details.nums summary:hover { color: var(--cursor-live); }
+}
+
+/* Green keeps the major things a reader is told: the three findings on the hub, the question above a section, and the sentence on
+   what a section means. Read-outs and the reader's place in the contents are green as published. Figures in running text stay ink. */
+.ed .found-head { margin: 40px 0 0; }
+.ed .findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: clamp(.875rem, 1.5vw, 1.5rem); margin: 10px 0 0; padding: 0; list-style: none; }
+.ed .findings li { padding: 12px 14px 14px; border: 3px solid var(--context); color: var(--muted); }
+.ed .findings .label { color: var(--context); }
+.ed .findings b { display: block; margin: 4px 0 6px; font-size: 17px; line-height: 1.25; color: var(--ink); }
+.ed .findings p { margin: 0; }
+.ed .chapter-start.ways { gap: .25rem 2.25rem; } .ed .chapter-start.ways > span { display: inline-flex; align-items: center; gap: .9rem; min-height: 44px; }
+.ed section.finding p.q { margin: 0 0 .55em; max-width: 60ch; font-size: 15px; color: var(--ink); }
+.ed section.finding p.q .label { display: block; margin-bottom: 3px; color: var(--context); }
+.ed section.finding p.means { margin-top: 16px; padding: 10px 12px 12px; border: 2px solid var(--context); color: var(--ink); }
+.ed section.finding p.means .label { display: block; margin-bottom: 3px; color: var(--context); }
+
+/* Uncertainty, on the author's mark of 2 December 2026: the statement of significance carries the emphasis in the sentence, and the
+   interval follows it in the muted tone at a smaller size. Markup: <span class="ci">(95% CI, -0.64 to +0.18)</span>.
+   Bind the numbers of each interval with no-break spaces in the markup ("95%&nbsp;CI", "-0.64&nbsp;to&nbsp;+0.18"). Do not set
+   nowrap on the whole span: a sentence with three intervals then drops to a line of its own (seen on 2 December 2026). */
+.ed .ci { font-size: .86em; color: var(--dim); }

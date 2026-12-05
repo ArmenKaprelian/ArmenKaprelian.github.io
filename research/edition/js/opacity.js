@@ -12,6 +12,24 @@
   var LINE = '#2E333D', DIM = '#7D889C', BELOW = '#3C4852', STAGE = '#03060E', GONE = '#8E99A8';
   var RAMP5 = ['#1C8383', '#50B5AA', '#79CDBF', '#A1E4D3', '#C7F8E7'];     // lowest fifth to highest
   var MINUS = '−', TIMES = '×';
+  var showInference = document.documentElement.hasAttribute('data-chart-inference');
+
+  // The optional firm layer uses exactly the scale and groups of the chart just drawn.
+  var withFirms = document.documentElement.hasAttribute('data-two-firms');
+  function firmYearFrame(plot, frame, year, group) {
+    if (!withFirms) return;
+    plot.firmFrame = { f: frame, year: year, g: group };
+    if (plot.drawFirmMarks) plot.drawFirmMarks();
+  }
+
+  function inferenceNote(fig) {
+    if (!showInference) return null;
+    var note = document.createElement('p');
+    note.className = 'chart-inference';
+    var controls = fig.querySelector('.ctl');
+    fig.insertBefore(note, controls);
+    return note;
+  }
 
 
   // ---- O5: state-related firms, and the legal form the fall sits in ----------------------------------------------
@@ -60,6 +78,7 @@
             C.line(gD, f, d.years, sh, { stroke: s[1], 'stroke-width': s[1] === AMBER ? 3 : 2 });
             C.marks(gD, f, d.years, sh, 9, { fill: s[1], stroke: STAGE, 'stroke-width': 1.5 }, 0, year);
           });
+          firmYearFrame(plot, f, year, gD);
         },
         onYear: function (y) {
           st.year = y; hint.hidden = true;
@@ -104,25 +123,30 @@
       else { ctx.strokeStyle = kind === 'N' ? ACC : DIM; ctx.lineWidth = lw; ctx.strokeRect(x + lw / 2, y + lw / 2, sz - lw, sz - lw); }
     }
     function draw() {
-      var dpr = Math.min(window.devicePixelRatio || 1, 3), i, x, y, kind;
+      var dpr = Math.min(window.devicePixelRatio || 1, 3) * (cv.currentCSSZoom || 1), i, x, y, kind;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, cols * cell, rows * cell);
+      ctx.beginPath();
+      ctx.rect(0, 0, cols * cell, rows * cell);
+      ctx.clip();
       for (i = 0; i < N; i++) {              // column by column: the removed enterprises first, then those still registered
         x = Math.floor(i / rows) * cell; y = (i % rows) * cell;
         kind = i < R ? 'X' : i < R + K ? 'N' : 'U';
         mark(x, y, 'A', 1 - st.t);
         mark(x, y, kind, (kind === 'X' ? 0.8 : 1) * st.t);
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
     function layout() {
-      var w = cv.parentNode.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 3);
+      var w = cv.parentNode.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 3) * (cv.currentCSSZoom || 1);
       if (!w) return;
       cell = w < 520 ? 5 : 6;
       rows = Math.ceil(N / Math.floor(Math.min(w, 780) / cell));
       for (var r = rows; r < rows + 40; r++) if (N % r === 0) { rows = r; break; }     // a full rectangle where the count allows one
       cols = Math.ceil(N / rows);
-      cv.width = Math.round(cols * cell * dpr); cv.height = Math.round(rows * cell * dpr);
+      cv.width = Math.ceil(cols * cell * dpr); cv.height = Math.ceil(rows * cell * dpr);
       cv.style.width = cols * cell + 'px'; cv.style.height = rows * cell + 'px';
       draw();
     }
@@ -217,7 +241,17 @@
     }
     sb.addEventListener('input', function () { st.b = +sb.value; draw(); });
     sc.addEventListener('input', function () { st.c = +sc.value; draw(); });
-    bEx.addEventListener('click', function () { st.ex = !st.ex; draw(); });
+    var guided = document.documentElement.dataset.edition !== 'codex' && sb.closest('[hidden]');
+    var exampleFrame=0;
+    if(guided){st.b=0;st.c=X1;}
+    bEx.addEventListener('click', function () {
+      st.ex=!st.ex;
+      if(!guided){draw();return;}
+      cancelAnimationFrame(exampleFrame);
+      var from=st.c,to=st.ex?X2:X1,t0=performance.now();
+      function advance(now){var t=E.reduced()?1:Math.min(1,(now-t0)/380);st.c=from+(to-from)*E.ease(t);draw();if(t<1)exampleFrame=requestAnimationFrame(advance);}
+      advance(t0);
+    });
     if ('ResizeObserver' in window) new ResizeObserver(layout).observe(plot); else window.addEventListener('resize', layout);
     layout();
     return {
@@ -234,19 +268,39 @@
     C = E.chart;
     var L = fig.dataset, st = { show: 'share', year: 2022 }, runs = C.runs(d.years);
     var key = fig.querySelector('.key'), yr = fig.querySelector('.yr'), hint = fig.querySelector('.hint'), plot = fig.querySelector('.plot');
+    var note = inferenceNote(fig);
     function yi(y) { return d.years.indexOf(y); }
     function label(y) { return d.years_s[yi(y)]; }
     var lo = 100;
     d.fifths.forEach(function (q) { q.share.forEach(function (v) { if (v != null) lo = Math.min(lo, v); }); });
     lo = Math.floor(lo / 5) * 5;
-    each(key.querySelectorAll('[data-k]'), function (el) { el.querySelector('i').style.background = RAMP5[el.dataset.k - 1]; });
+    each(key.querySelectorAll('[data-k]'), function (el) {
+      el.querySelector('i').style.background = RAMP5[el.dataset.k - 1];
+      if (showInference && el.dataset.k !== '1') {
+        var interval = document.createElement('span');
+        interval.className = 'of';
+        el.appendChild(interval);
+      }
+    });
     function read() {
       var i = yi(st.year), odds = st.show === 'odds';
       yr.textContent = d.years_s[i];
       each(key.querySelectorAll('[data-k]'), function (el) {
         var q = d.fifths[el.dataset.k - 1];
-        el.querySelector('output').textContent = !odds ? q.share_s[i] : q.or_s[i] == null ? '' : q.or_s[i] + ' (' + q.ci_s[i] + ')';
+        var estimate = el.querySelector('output');
+        if (showInference) {
+          estimate.textContent = odds ? q.or_s[i] || 'Reference' : q.share_s[i];
+          var interval = el.querySelector('.of');
+          if (interval) interval.textContent = odds ? ' (' + q.ci_s[i] + ')' : '';
+        } else {
+          estimate.textContent = !odds ? q.share_s[i] : q.or_s[i] == null ? '' : q.or_s[i] + ' (' + q.ci_s[i] + ')';
+        }
       });
+      if (note) {
+        note.hidden = !odds;
+        note.textContent = 'In ' + st.year + ', the odds of continued reporting were lowest in the smallest asset quintile. ' +
+          'All four comparisons with that quintile were significant at the 5% level.';
+      }
       whens(fig, st.show);
     }
     var ch = C.make(plot, {
@@ -271,6 +325,7 @@
           if (odds) C.marks(gD, f, d.years, vals, 5, { fill: col }, dx);
           C.marks(gD, f, d.years, vals, 9, { fill: col, stroke: STAGE, 'stroke-width': 1.5 }, dx, year);
         });
+        firmYearFrame(plot, f, year, gD);
       },
       onYear: function (y) { st.year = y; hint.hidden = true; read(); }
     });
@@ -337,12 +392,16 @@
   // ---- O8: size, profitability, and liquidity, entered together or one at a time -----------------------------------
   E.figs.o8 = function (fig, d) {
     var st = { view: 'together' }, sc = scale(d.min, d.max);
+    var note = inferenceNote(fig);
     function draw() {
       each(fig.querySelectorAll('[data-k]'), function (el) {
         var r = d.views[st.view][el.dataset.k];
         drawTrack(el.querySelector('.track'), sc, { zero: 0, iv: [r.lo, r.hi], pt: r.pct, color: ACC });
         el.querySelector('.sh').textContent = r.pct_s; el.querySelector('.ivs').textContent = r.ci_s;
       });
+      if (note) note.textContent = st.view === 'together'
+        ? 'All three financial measures predicted higher odds (each significant at 1%).'
+        : 'Entered separately, assets and margin predicted higher odds. Only cash share was not significant at 5%.';
     }
     drawTicks(fig, sc, [0, 5, 10, 15], function (tk) { return pct(tk, tk === 15); });
     var radios = E.radios(fig, function (nm, v) { st[nm] = v; draw(); });
@@ -359,6 +418,8 @@
       el.querySelector('.sh').textContent = r.or_s; el.querySelector('.ivs').textContent = r.ci_s;
     });
     drawTicks(fig, sc, [0.1, 0.25, 0.5, 1, 2, 4], String);
+    var note = inferenceNote(fig);
+    if (note) note.textContent = 'Both comparisons with firms on no list were significant at 5%.';
     return { state: function () {} };
   };
 
@@ -367,11 +428,21 @@
     C = E.chart;
     var L = fig.dataset, st = { pop: 'eligible', year: 2024 }, runs = C.runs(d.years, d.break_after);
     var yr = fig.querySelector('.yr'), oOr = fig.querySelector('.or'), oCi = fig.querySelector('.ci'), hint = fig.querySelector('.hint'), plot = fig.querySelector('.plot');
+    var note = inferenceNote(fig);
+    if (note) oCi.parentElement.classList.add('chart-confidence');
     function yi(y) { return d.years.indexOf(y); }
     function label(y) { return d.years_s[yi(y)]; }
     function read() {
       var i = yi(st.year), s = d.series.sanctions[st.pop];
       yr.textContent = d.years_s[i]; oOr.textContent = s.or_s[i]; oCi.textContent = s.ci_s[i];
+      if (note) {
+        if (s.lo[i] > 1 || s.hi[i] < 1) {
+          var direction = s.lo[i] > 1 ? 'higher' : 'lower';
+          note.textContent = 'In ' + st.year + ', firms on the sanctions list had ' + direction + ' odds than firms on no list (significant at 5%).';
+        } else {
+          note.textContent = 'In ' + st.year + ', the odds difference between firms on the sanctions list and firms on no list was not significant at 5%.';
+        }
+      }
     }
     var ch = C.make(plot, {
       label: plot.getAttribute('aria-label'), pick: L.lPick, year: st.year, yearLabel: label,

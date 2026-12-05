@@ -1,0 +1,130 @@
+<!doctype html>
+
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A ruble for a ruble</title>
+<style>
+@font-face { font-family: "Geist Mono"; src: url('../assets/GeistMono.woff2') format("woff2"); font-weight: 100 900; }
+:root { --stage:#03060E; --panel:#091023; --ink:#ECEEF1; --muted:#B4C0D0; --dim:#7D889C; --cursor:#DB78B1; --cursor-live:#EB9AC6; --context:#9CC466; --line:#2E333D; --below:#3C4852; --data:#79CDBF; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--stage); color: var(--muted); font: 400 15px/1.55 "Geist Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+.ex { padding: clamp(14px, 2.1vw, 26px) 3px clamp(16px, 2.4vw, 32px); }
+.tryit { margin: 0 0 clamp(26px, 3.8vw, 50px); max-width: 74ch; color: var(--ink); }
+.kick { display: inline-block; margin-right: 10px; padding: 2px 9px 3px; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--stage); background: var(--cursor); }
+.label { font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px; margin: 0; }
+output { color: var(--context); font-weight: 700; font-variant-numeric: tabular-nums; font-size: 22px; }
+.scale { position: relative; height: clamp(148px, 16vw, 184px); margin: clamp(16px, 2vw, 28px) 0 0; }
+svg { display: block; width: 100%; height: 100%; overflow: visible; }
+svg text { font-family: inherit; fill: var(--dim); font-size: 12px; }
+svg text.mk { fill: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+svg text.est { fill: var(--ink); font-size: 13px; font-weight: 700; }
+svg text.you { fill: var(--cursor); font-size: 12px; font-weight: 500; letter-spacing: .08em; }
+/* The native thumb travels between the same 24px end insets as the drawn scale. */
+input[type=range] { -webkit-appearance: none; appearance: none; display: block; position: absolute; left: 15px; right: 15px; width: calc(100% - 30px); top: calc(48% - 22px); height: 44px; margin: 0; background: transparent; cursor: pointer; z-index: 2; }
+input[type=range]::-webkit-slider-runnable-track { height: 3px; background: transparent; }
+input[type=range]::-moz-range-track { height: 3px; background: transparent; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -8px; background: var(--stage); border: 3px solid var(--cursor); border-radius: 0; }
+input[type=range]::-moz-range-thumb { width: 12px; height: 12px; box-sizing: content-box; background: var(--stage); border: 3px solid var(--cursor); border-radius: 0; }
+input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
+input[type=range]:disabled { cursor: default; }
+.acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin: clamp(16px, 2.4vw, 32px) 0 0; }
+.btn { min-height: 44px; font: inherit; font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: transparent; border: 2px solid var(--below); border-radius: 0; padding: 7px 12px; cursor: pointer; }
+.btn.go { color: var(--cursor); border: 3px solid var(--cursor); padding: 6px 11px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 3px; }
+.reads { margin: clamp(28px, 4vw, 56px) 0 0; max-width: 74ch; }
+.reads h3 { margin: 0 0 clamp(18px, 2vw, 24px); font-size: 20px; line-height: 1.25; color: var(--ink); }
+.reads p { margin: 0; }
+.reads p + p { margin-top: clamp(14px, 1.7vw, 22px); }
+.reads b { color: var(--ink); font-weight: 400; }
+.ci { font-size: .86em; color: var(--dim); white-space: nowrap; }
+[hidden] { display: none !important; }
+</style></head>
+<body>
+<div class="ex">
+  <p class="tryit"><span class="kick">Estimate first</span> Before the result. Across industries, when firms with foreign or joint ownership lost one more ruble of sales, how much more did other firms in the same industry gain?</p>
+  <div class="row"><span class="label">Estimate the gain</span> <output id="out">move the slider</output> <span class="label" id="unit" hidden>rubles gained per ruble lost</span></div>
+  <div class="scale">
+    <svg id="svg" viewBox="0 0 960 118" role="img" aria-label="A scale from minus one ruble to plus one and a half rubles gained by other firms per ruble lost."></svg>
+    <input id="guess" type="range" min="-1" max="1.5" step="0.05" value="0" aria-label="Rubles gained by other firms per ruble lost by firms with foreign or joint ownership">
+  </div>
+  <div class="acts">
+    <button type="button" class="btn go" id="show" disabled>See the estimate</button>
+    <button type="button" class="btn" id="skip">Skip, show the estimate</button>
+    <button type="button" class="btn" id="again" hidden>Guess again</button>
+  </div>
+  <div class="reads" id="reads" hidden aria-live="polite">
+    <h3>Larger losses came with no larger gains.</h3>
+    <p id="you" hidden></p>
+    <p>Across 572 four-digit industries in 2021 to 2024, the estimate is <b>−0.23 rubles</b> per additional ruble lost, which is <b>not statistically significant at the 5% level</b>. Full replacement, one ruble, is rejected at the 5% level <span class="ci">(95% CI, −0.64 to +0.18)</span>.</p>
+  </div>
+</div>
+<script>
+(() => {
+  const X0 = 24, LO = -1, HI = 1.5, EST = -0.23, CI = [-0.64, 0.18];
+  let X1, Y, scaleWidth, scaleHeight;
+  const x = v => X0 + (v - LO) / (HI - LO) * (X1 - X0);
+  const svg = document.getElementById('svg'), g = document.getElementById('guess'), out = document.getElementById('out'), unit = document.getElementById('unit');
+  const show = document.getElementById('show'), skip = document.getElementById('skip'), again = document.getElementById('again'), reads = document.getElementById('reads'), you = document.getElementById('you');
+  let moved = false, shown = false, ghostV = 0.3, raf = 0;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+  function draw() {
+    let s = '';
+    s += `<line x1="${X0}" x2="${X1}" y1="${Y}" y2="${Y}" stroke="#3C4852" stroke-width="3"/>`;
+    for (let v = -1; v <= 1.5001; v += 0.5) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${Y - 6}" y2="${Y + 6}" stroke="#7D889C"/><text x="${x(v)}" y="${Y + 28}" text-anchor="middle">${fmt(v)}</text>`;
+    s += `<line x1="${x(0)}" x2="${x(0)}" y1="${Y - 40}" y2="${Y + 6}" stroke="#B4C0D0"/><text class="mk" x="${x(0)}" y="${Y - 49}" text-anchor="middle">no relation</text>`;
+    s += `<line x1="${x(1)}" x2="${x(1)}" y1="${Y - 40}" y2="${Y + 6}" stroke="#B4C0D0"/><text class="mk" x="${x(1)}" y="${Y - 49}" text-anchor="middle">full replacement</text>`;
+    // the hint, as on the hub's drawing exercise: a hollow mark that slides away from the handle and back until the reader moves the slider
+    if (!moved && !shown) {
+      s += `<line id="hint-line" x1="${x(0)}" x2="${x(ghostV)}" y1="${Y}" y2="${Y}" stroke="#DB78B1" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
+      s += `<rect id="hint-mark" x="${x(ghostV) - 6.5}" y="${Y - 6.5}" width="13" height="13" fill="#03060E" stroke="#DB78B1" stroke-width="2" opacity=".55"/>`;
+      s += `<text class="you" x="${x(0.52)}" y="${Y - 16}" text-anchor="middle">MOVE THE SLIDER</text>`;
+    }
+    if (shown) {
+      s += `<line x1="${x(CI[0])}" x2="${x(CI[1])}" y1="${Y}" y2="${Y}" stroke="#79CDBF" stroke-width="7"/>`;
+      s += `<rect x="${x(EST) - 6}" y="${Y - 6}" width="12" height="12" fill="#C7F8E7"/>`;
+      s += `<text class="est" x="${x(EST)}" y="${Y + 56}" text-anchor="middle">−0.23, the estimate</text>`;
+      if (moved) s += `<text class="you" x="${x(+g.value)}" y="${Y - 16}" text-anchor="middle">YOU</text>`;
+    }
+    svg.innerHTML = s;
+  }
+  function resizeScale() {
+    const width = svg.clientWidth, height = svg.clientHeight;
+    if (!width || !height || (width === scaleWidth && height === scaleHeight)) return;
+    scaleWidth = width; scaleHeight = height;
+    X1 = width - X0; Y = height * .48;
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    draw();
+  }
+  function reveal() {
+    shown = true; g.disabled = true; show.hidden = true; skip.hidden = true; again.hidden = false; reads.hidden = false;
+    if (moved) { const v = +g.value;
+      const verdict = v > CI[1] ? 'You expected more replacement than the accounts show.' : v < CI[0] ? 'You expected other firms to lose more than the accounts show.' : 'Estimate the gain lies inside the interval.';
+      you.textContent = 'You set ' + fmt(v) + '. ' + verdict; you.hidden = false; } else { you.hidden = true; }
+    draw();
+  }
+  g.addEventListener('input', () => { moved = true; out.textContent = fmt(+g.value); unit.hidden = false; show.disabled = false; draw(); });
+  show.addEventListener('click', reveal); skip.addEventListener('click', reveal);
+  again.addEventListener('click', () => { shown = false; moved = false; g.disabled = false; g.value = 0; out.textContent = 'move the slider'; unit.hidden = true; show.hidden = false; show.disabled = true; skip.hidden = false; again.hidden = true; reads.hidden = true; draw(); startHint(); });
+  let inView = false;
+  function hint(now) {
+    raf = 0;
+    if (moved || shown || !inView || document.hidden || still) return;
+    ghostV = .32 + .3 * Math.sin((now % 3200) / 3200 * Math.PI * 2);
+    svg.querySelector('#hint-line').setAttribute('x2', x(ghostV));
+    svg.querySelector('#hint-mark').setAttribute('x', x(ghostV) - 6.5);
+    raf = requestAnimationFrame(hint);
+  }
+  function startHint() {
+    if (!raf && inView && !document.hidden && !still && !shown && !moved) raf = requestAnimationFrame(hint);
+  }
+  resizeScale();
+  new ResizeObserver(resizeScale).observe(svg);
+  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; startHint(); }).observe(svg);
+  document.addEventListener('visibilitychange', startHint);
+  window.__hold = v => { cancelAnimationFrame(raf); raf = 0; ghostV = v; draw(); };   // a fixed hint position, so a frame can be taken
+  window.__demo = v => { g.value = v; g.dispatchEvent(new Event('input')); reveal(); };
+})();
+</script>
+<script src="../assets/exercise-state.js"></script></body></html>

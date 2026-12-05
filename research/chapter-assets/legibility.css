@@ -1,0 +1,281 @@
+/* Research hub, chapter pages and Methods. Load after the edition styles. */
+
+/* ---- L1. Room for the type rule ------------------------------------------------------------------------------------
+   The rule itself is type-scale.js. From a 1,600 px window the page keeps about the layout it has there and is drawn
+   larger. At a 2,000 px window the two panels of the state-related chart are then about 350 px wide, as they are now
+   at 1,600 px, and "Joint-stock companies" in its key breaks. Where a chart stands beside its text, the key's columns
+   stand closer. */
+@container figure (min-width: 42.01rem) and (max-width: 54rem) {
+  .ed .key.rows { gap: 2px 6px; }      /* was 2px 12px */
+}
+
+
+/* ---- L2. A floor for small text ------------------------------------------------------------------------------------
+   Running text and numbers that were 12 px are 13.5 px, and what was 13 px is 14 px, chart lettering included.
+   A capital is 0.71 of its size tall and a lowercase letter 0.53, so a label in tracked capitals at 12 or 13 px is already
+   taller than lowercase text at 14 px. Those labels keep their size. Capitals that were 10 or 11 px (the charts' era
+   labels, table heads, the names under the dot flow's piles, the forecasters' names) are 12 px. */
+
+/* was 12 px */
+.ed section.finding p.ref, .ed p.ref,
+.page .note,
+.ed .hint,
+.ed .trace,
+.ed figure.fig p.labnote,
+.ed section.finding p.tcap,
+.ed .scrub .ticks,
+.ed .track.ticks b,
+.ed .stage .pile, .ed .stage .enter,
+.ed .rowchart .of, .ed .rowchart .of output,
+.ed table,
+.ed-note,
+.reading-section,
+.motion-choice,
+.ed .held-status,
+.ed .native-figure .small-note,
+#recovery .axis-key, #recovery .sales-n,
+[data-chart-inference] .ed .fig .chart-ci, [data-chart-inference] .ed .fig .chart-ci :is(.label, output):not(.label),
+[data-chart-inference] .ed .fig .chart-confidence :is(.label, output):not(.label),
+.forecast-figure figcaption span, .ed .forecast-label, .forecast-axis span, .forecast-sources
+{ font-size: 13.5px; }
+.ed svg text { font-size: 13.5px; }
+
+/* A key or a legend is raised where it stands in a row beside or under its chart (a figure of 42rem or more). On a phone
+   it is a wrapped list and takes one more line at 13.5 px, so there it keeps 12 px (the second block, after the sizes
+   that were 13 px, does the same for the test and the interval inside a key). */
+@container figure (min-width: 42.01rem) {
+  .ed .key:not(.rows), .ed .legend { font-size: 13.5px; }
+}
+
+/* was 13 px */
+.ed .chapter-start,
+.ed .rowchart,
+.ed table.chg,
+.ed table.idx td,
+.ed .sample-jumps,
+#sample-figure .sample-row, #recovery .sales-row,
+.ed .ownership-unit, .ed .example-values,
+[data-chart-inference] .ed .fig .chart-test, [data-chart-inference] .ed .fig .replacement-test
+{ font-size: 14px; }
+@media (min-width: 501px) { .ed .forecast-rows { font-size: 14px; } }      /* on a phone its figures keep 12 px: at 14 px "−16.5 to −12.5%" leaves its column */
+.ed svg text.v { font-size: 14px; }
+@container figure (max-width: 42rem) {
+  [data-chart-inference] .ed .fig .key .chart-test { font-size: .84rem; }
+  [data-chart-inference] .ed .fig .key .chart-ci,
+  [data-chart-inference] .ed .fig .key .chart-ci :is(.label, output):not(.label) { font-size: .76rem; }
+}
+
+/* an interval inside a sentence is 0.86 of its sentence, and never under the floor */
+.ed .ci, .wim p.c2 .ci { font-size: max(.86em, 13.5px); }
+
+/* capitals that were 10 or 11 px */
+.ed th,
+.ed .stage .pile .label, .ed .stage .enter .label,
+.forecast-rows time
+{ font-size: 12px; }
+.ed svg text.era { font-size: 12px; }
+
+/* room for the larger lettering, where a box had a fixed height, width, or gap */
+.ed .key.vals { gap: 2px 12px; }      /* was 2px 20px: the five fifths keep to one line */
+@container figure (min-width: 42.01rem) {
+  /* A row's name takes the room it needs before its bar does (it was minmax(0, max-content), which shared the spare room
+     equally with the bar's column and broke names of 27 characters), up to what the figure can spare. */
+  .ed .rowchart { grid-template-columns: max-content minmax(140px, 420px) max-content; }
+  .ed .rowchart .nm { max-width: max(18ch, calc(100cqi - 27rem)); }
+  [data-chart-inference] [data-fig="a2"] .rowchart { grid-template-columns: minmax(10rem, 1.15fr) minmax(8.5rem, .85fr) minmax(10rem, max-content); }
+}
+.ed table.chg td:last-child { width: 43%; }      /* was 46%: an industry's name keeps to one line */
+.ed .track.ticks { height: 18px; }
+.ed .trace { min-height: 24px; }
+.ed .trace .rest { text-wrap: pretty; }      /* a hint that takes a second line leaves no single word on it */
+.ed-note { max-width: min(370px, calc(100vw - 24px)); }
+
+
+/* Not raised, each because a key or the contents column would take one more line:
+   - the key of the state-related chart (.key.rows), whose three columns stand in panels about 350 px wide. At 13.5 px its
+     names break into three and four lines at every window from 1,600 px and on a phone. It keeps 12 px.
+   - keys and legends on a phone (above).
+   - the legend of the squares for state enterprises, between a 1,200 and a 1,360 px window (below): its three entries
+     stand on one line there at 12 px and would take two at 13.5 px.
+   - the entries of the contents column (.rail a), 13 px. At 13.5 px an entry breaks at 1,280 and at 1,600 px, and a wider
+     column takes the room from the charts' keys. */
+@container figure (min-width: 60rem) and (max-width: 70rem) {
+  .ed [data-fig="o5b"] .legend { font-size: 12px; }
+}
+
+/* Narrow panels use the year alone when a full 12px heading will not fit. */
+
+/* ---- L3. A caption that says what a chart or one of its axes measures is set as a sentence --------------------------
+   The line over a chart, the caption under its horizontal axis, and the caption directly above a plot ran to 149
+   characters in tracked capitals. They are sentences, so they are set as sentences, at the size of L2. Names of groups,
+   controls, read-outs, and section labels are shorter than a line and stay in tracked capitals. A caption of two lines
+   breaks evenly, as the pages' headings and table captions do. */
+.ed .yearline > .label,
+.ed .label.xl,
+.ed figure.fig > .label:has(+ .plot)
+{ font-size: 14px; line-height: 1.4; letter-spacing: 0; text-transform: none; text-wrap: balance; }
+
+
+/* ---- L4. The dim tone only where a reader does not have to read --------------------------------------------------
+   Captions, key annotations, hints, intervals, and notes take the muted tone (11 to 1 on the page's ground, where the
+   dim tone gives 5.7 to 1). The dim tone stays on the line "In the dissertation", the credit at a page's foot, the
+   charts' era labels and axis numbers, and the short labels in capitals. Three notes are set with the reference line's
+   class and take the muted tone as well: the one under the reference line on Methods ("The archive holds no filed
+   statements for 2011..."), the last line of Adaptation's section on the next statement ("Sales include recorded
+   zeros..."), and the note under the numbers of Adaptation's first chart ("A firm without a statement adds nothing..."). */
+.ed .yearline > .label,
+.ed .label.xl,
+.ed figure.fig > .label:has(+ .plot),
+.ed .hint,
+.ed .trace,
+.ed figure.fig p.labnote,
+.ed section.finding p.tcap,
+.ed .key .of, .ed .key .of output,
+.ed .rowchart .of, .ed .rowchart .of output,
+.ed .ci, .wim p.c2 .ci,
+[data-chart-inference] .ed .fig .chart-ci, [data-chart-inference] .ed .fig .chart-ci :is(.label, output):not(.label),
+[data-chart-inference] .ed .fig .chart-confidence :is(.label, output):not(.label),
+.ed table.idx td:first-child,
+.ed p.ref + p.ref, .ed #selection > p.ref, .ed details.nums p.ref      /* the three notes */
+{ color: var(--muted); }
+
+
+/* ---- L5. A measure for the paragraph of "What it means" --------------------------------------------------------------
+   Its box allowed 119 characters a line at line spacing 1.4. Its lines are balanced, and 13 of the 16 paragraphs had a
+   line of 81 to 116 characters. Every Geist Mono character is one ch wide, so 90ch is 90 characters. At 90, 8 of the 16
+   paragraphs take one more line than they had. Was: no max-width, line-height 1.4. */
+.ed section.finding .wim p.c2, .wim p.c2,
+.ed section.finding div.truba-claim p.c2
+{ max-width: calc(90ch + 2 * clamp(14px, 1.8cqi, 30px)); line-height: 1.5; }
+
+
+/* ---- L6. Line spacing of notes -----------------------------------------------------------------------------------
+   Body paragraphs already stand 0.85 to 1.05 lines apart (chapter-assets/editorial-spacing.css). Notes under a chart were
+   at 1.45. A reference line or a note takes its container's spacing, 1.55 in the reading column and 1.45 outside it, and
+   is 1.55 everywhere. No line spacing is lowered. */
+.ed figure.fig p.labnote,
+.ed section.finding p.tcap,
+.ed .trace,
+.ed .legend
+{ line-height: 1.5; }
+.ed section.finding p.ref, .ed p.ref,
+.page .note
+{ line-height: 1.55; }
+
+
+/* ---- L9. The block between a year chart's caption and its plot ---------------------------------------------------------
+   The six charts with a selected year: o3, o4, o5 on Opacity and a1g, a3, a6 on Adaptation. They are the six that carry
+   the hint "Point at a year, or tap one, to read it.", and the rules find them by it. Between the caption and the plot's
+   first rule stood three to seven rows of lettering at near-equal distances, each break about a line break. The block
+   holds three things: what the chart measures (the caption and the selected year), how to read it (the key or the
+   read-out), and the plot's own top (the era labels over the first rule). These rules set the three apart and take the
+   hint out of the block. One element moves, the hint, to under the plot: that is the change of markup in hint-markup.md,
+   and the rules for the hint here expect it there.
+
+   On every width:
+   - the hint stands under the plot, at its left edge. The charts hide it at the reader's first choice of a year; its
+     line is kept, so nothing moves then (as the pages are now, the plot itself moves up a row at that moment wherever
+     the hint has a row of its own).
+   - the selected year reads on at the end of the caption's last line, where it was a separate box that fell to a row of
+     its own under a caption of two lines (a1g at every window, the others on narrow ones).
+   - more space between the three groups than inside them, the same on all six charts.
+   - the state-related chart: its two plots start at the same height (they share one scale), and its key is 13.5px,
+     the floor of L2, where it was 12px. The names keep the lines they have because the word " firms" after each count
+     is not shown while the figure is under 66rem wide, as edition.css already does under 42rem.
+   - a1g: an estimate that a year does not have keeps its place in the key.
+
+   Where a chart stands beside its text (a figure of 712 to 784px, which is every window from about 1,536px): the
+   captions, the keys, and the test beside an estimate are 15px, which is 18.8px on screen and 0.2 degrees of x-height
+   at 40 cm at a 2,000px window. The five fifths then stand three and two in shared columns, and each entry of a1g's
+   key is two lines. */
+
+/* -- the hint --
+   Under the plot. edition.css has .ed [hidden] { display: none !important }, hence the !important here. */
+.ed figure.fig > .hint { display: block; margin: 4px 0 0; }
+.ed figure.fig > .hint[hidden] { display: block !important; visibility: hidden; }
+
+/* The caption and its year are one run of text (was a flex row of boxes, in which the year could not follow a caption
+   of two lines and fell to a row of its own). */
+.ed .yearline:has(> .yr) { display: block; text-wrap: balance; }
+.ed .yearline:has(> .yr) > .label { display: inline; }
+.ed .yearline:has(> .yr) > .yr { margin-left: 8px; white-space: nowrap; }      /* with the space before it, the 16px the row's gap gave */
+
+/* -- the three groups --
+   What the chart measures, then how to read it: one distance on all six charts, about 37px on screen at a 2,000px window
+   between the caption's baseline and the capitals' top of what follows, where a line break inside either is 10 to 19px.
+   The values differ because the rows that follow differ in height. */
+.ed figure.fig:has(.hint) > .yearline:has(+ .label) { margin-bottom: 17px; }      /* o3: was 8px */
+.ed figure.fig:has(.hint) > .yearline:has(+ .pair),
+.ed figure.fig:has(.hint) > .yearline:has(+ .key) { margin-bottom: 19px; }      /* o5, a1g: was 8px */
+.ed figure.fig:has(.hint) > .yearline > .readout { margin-top: 18px; }      /* o4, a3, a6: was 14px */
+.ed figure.fig:has(.hint) > .yearline:has(+ .yearline) { margin-bottom: 1px; }      /* a3, a6: was 8px; with the read-out's 18px the distance is the others' */
+
+/* How to read it, then the plot: about 31px to the era labels (o3, o4, a3, a6, and o5 with its long range).
+   Was 4px under a key, 8px under a read-out, 6px under the state-related chart's keys. */
+.ed figure.fig:has(.hint) > .key.vals { margin-bottom: 12px; }
+.ed figure.fig:has(.hint) > .yearline:has(> .readout) { margin-bottom: 12px; }
+.ed [data-fig="a1g"] > .key { margin-bottom: 8px; }      /* was 4px: no era labels stand between this key and its plot */
+
+/* The five fifths: where a figure has the room, the 20px between entries that edition.css sets. L2, above, cuts it to
+   12px at every width, to keep one line on the narrow figures. */
+@container figure (min-width: 49rem) {
+  .ed .key.vals { gap: 2px 20px; }
+}
+
+/* The state-related chart: the two panels share their rows, so the two plots start together. */
+@supports (grid-template-rows: subgrid) {
+  .ed .pair > .panel { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; }
+  .ed .pair > .panel > .key { align-self: start; }      /* the shorter key keeps its own line spacing */
+}
+/* Its key: was 4px above, 6px under, 2px between entries, 12px lettering. With 5px between entries a name of two lines
+   reads as one entry. */
+.ed .key.rows { margin: 0 0 12px; row-gap: 5px; }
+@container figure (min-width: 42.01rem) {
+  .ed .key.rows { font-size: 13.5px; }
+}
+@container figure (min-width: 42.01rem) and (max-width: 65.99rem) {
+  .ed .key.rows .of .w { display: none; }      /* the word " firms": as edition.css does under 42rem */
+}
+
+/* a1g: an estimate that a year does not have keeps its place in the key. On Codex's page the second entry leaves the key
+   for years without it, and the plot moves up a line under the pointer. */
+.ed [data-fig="a1g"] .key .posline[hidden] { display: block !important; visibility: hidden; }
+.ed [data-fig="a1g"] .key output[hidden] { display: inline !important; visibility: hidden; }
+
+
+/* -- where a chart stands beside its text: the 15px lettering -- */
+
+@container figure (min-width: 44.5rem) and (max-width: 48.99rem) {
+  /* Captions of every chart in this layout, so that a page keeps one caption size.
+     Under 44.5rem (a window under about 1,530px in that layout) the caption of the industries table would take a
+     second line at 15px, and with the text under the chart or on a phone, one to seven captions would. */
+  .ed .yearline > .label,
+  .ed .label.xl,
+  .ed figure.fig > .label:has(+ .plot)
+  { font-size: 15px; }      /* was 14px (L3) */
+  .ed .key:not(.rows) { font-size: 15px; }      /* was 13.5px (L2) */
+  [data-chart-inference] .ed .fig .chart-test { font-size: 15px; }      /* was 14px (L2) */
+
+  /* One line cannot hold the five fifths at 15px (it needs 779px): three and two, in columns the two rows share.
+     The last entry, the longest, lies across the second and third columns, so that it does not widen the second.
+     With odds ratios and their intervals in the key, two to a row. */
+  .ed .key.vals { display: grid; grid-template-columns: repeat(3, max-content); gap: 4px 28px; }
+  .ed .key.vals > span:nth-child(5) { grid-column: 2 / span 2; }
+  .ed figure.fig:has(.btn[data-v="odds"][aria-checked="true"]) .key.vals { grid-template-columns: repeat(2, max-content); }
+  .ed figure.fig:has(.btn[data-v="odds"][aria-checked="true"]) .key.vals > span:nth-child(5) { grid-column: auto; }
+
+  /* a1g's key: each entry is two lines, the estimate and then its test and interval, and the second line starts under
+     the first line's lettering (the square stands in the entry's 16px margin). Was: the first entry broke before its
+     test, and at 15px the second would break after it. */
+  [data-chart-inference] [data-fig="a1g"] .key > span { padding-left: 16px; }
+  [data-chart-inference] [data-fig="a1g"] .key > span > i.sq { margin-left: -16px; }
+  [data-chart-inference] [data-fig="a1g"] .key .chart-test { display: inline; margin-inline-start: 0; white-space: nowrap; }
+  [data-chart-inference] [data-fig="a1g"] .key .chart-test::before { content: "\A"; white-space: pre; }
+}
+@container figure (min-width: 42.01rem) and (max-width: 44.49rem) {
+  /* Just under the widths of the 15px lettering (a window of about 1,480 to 1,530px in that layout), the five fifths keep
+     to one line at 13.5px: their line samples are 12px long (were 18px, with 7px after them), which pays for the 20px
+     between entries that edition.css sets and L2 cuts to 12px. */
+  .ed .key.vals { gap: 2px 20px; }
+  .ed .key.vals i { width: 12px; margin-right: 6px; }
+}

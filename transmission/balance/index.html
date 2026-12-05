@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+<html data-chart-inference="" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>A ruble for a ruble.</title>
+<link as="font" crossorigin="" href="../../fonts/GeistMono-Variable.woff2" rel="preload" type="font/woff2"/>
+<link href="../exhibits.css" rel="stylesheet"/>
+<style>
+  header .tag { white-space: normal; line-height: 1.3; max-height: 2.6em; }
+  @media (max-width: 760px) { header .tag { max-height: none; } }
+  #back { right: auto; left: 50%; transform: translateX(-50%); top: 8px; }
+  #stage canvas { touch-action: pan-y; }
+  .name { margin: 0 0 2px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; line-height: 1.35; }
+  .led { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 4px 8px; align-items: baseline; margin: 6px 0 8px; font-size: 13px; line-height: 1.35; }
+  .led .g { grid-column: 1 / -1; margin-top: 7px; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .led i { display: block; width: 10px; height: 10px; align-self: center; }
+  .led i.h { border: 2px solid currentColor; }
+  .led .n { color: var(--ink); } .led .n small { display: inline; color: var(--dim); font-size: 12px; white-space: nowrap; }
+  .led .v { font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .led .v.lo { color: var(--fall); } .led .v.hi { color: var(--rise); }
+  .led .f { display: none; }
+  /* craft=ledger: the unit once, in the card's title bar, and the amounts in one column on the decimal point (a wide card only) */
+  .card h2 .unit { float: right; color: var(--muted); font-weight: 500; }
+  .led.ledger .v { white-space: pre; } .led.ledger .v .vw { display: none; }
+  @media (max-width: 1560px) { .card h2 .unit { display: none; } .led.ledger .v .vl { display: none; } .led.ledger .v .vw { display: inline; } }
+  /* A narrow card (round 5): a name has the row to itself, and the count of firms and the amount share the line under it. In the
+     three-column form the amount's column left the names 130 px, and they ran to five and six lines. */
+  @media (max-width: 1560px) {
+    .led { gap: 0 8px; }
+    .led i { grid-row: span 2; align-self: start; margin-top: 9px; }
+    .led .n { grid-column: 2 / 4; margin-top: 5px; } .led .n small { display: none; }
+    .led .f { display: block; grid-column: 2; color: var(--dim); font-size: 12px; white-space: nowrap; }
+    .led .v { grid-column: 3; }
+  }
+  /* The header's two sentences: each wraps as a unit while the line has the class (set by the script where both then fit). */
+  @media (min-width: 761px) { header .tag.two span { display: inline-block; } }
+  .ends { display: flex; justify-content: space-between; margin-top: 2px; }
+  .ends .btn { flex: 0 0 auto; min-height: 30px; padding: 4px 9px; }
+  @media (pointer: coarse) { .ends .btn { min-height: 40px; } }
+</style>
+</head>
+<body>
+<header>
+<h1>A ruble for a ruble.</h1>
+<p class="tag" id="tag"></p>
+<nav aria-label="The other exhibits and the way back" class="also"><span>Also</span><a class="o" href="../accounted-for/">Accounted For</a><a class="c" href="../../research/adaptation/#truba">Truba?</a><a class="up" href="../">All three</a></nav>
+</header>
+<main id="stage">
+<canvas aria-label="A scale. On one pan, a pile of blocks for the sales that firms lost. On the other, a pile for the sales that firms gained. Each block is one industry. A rider on the beam sets how much of the sales of firms with no closing statement to count."></canvas>
+<button class="btn" hidden="" id="back" type="button">All industries</button>
+<div hidden="" id="tile"></div>
+</main>
+<aside>
+<section class="card" hidden="" id="one">
+<h2>This industry, line by line<span class="unit" hidden="" id="o-unit"></span></h2>
+<div class="body">
+<p class="name name-pick" id="o-name"></p>
+<small id="o-code"></small>
+<div id="o-lines"></div>
+<p class="hint" id="o-net"></p>
+<p class="hint" hidden="" id="o-why"></p>
+</div>
+</section>
+<section class="card act" id="hollow">
+<h2>The missing statements</h2>
+<div class="body">
+<p id="q0"></p>
+<p class="q" id="q1"></p>
+<div class="row"><input aria-label="The share of their opening sales that firms with no closing statement are taken to have kept" id="keep" max="100" min="0" step="1" type="range" value="0"/><output class="num" for="keep" id="kv">0%</output></div>
+<div aria-label="The two ends of the slider" class="ends" role="group"><button aria-pressed="true" class="btn" id="rz" type="button">Count as zero</button><button aria-pressed="false" class="btn" id="ro" type="button">Leave out</button></div>
+<p class="result" hidden="" id="result" style="margin-top:8px"></p>
+</div>
+</section>
+<section class="card act" id="view">
+<h2>View</h2>
+<div class="body">
+<div class="view">
+<span class="lab">Weigh by</span><div aria-label="Weigh by" class="seg" role="group"><button aria-pressed="true" class="btn" id="mr" type="button">Rubles</button><button aria-pressed="false" class="btn" id="mi" type="button">Industries</button></div>
+<span class="lab">Window</span><div aria-label="Window" class="seg" role="group"><button aria-pressed="true" class="btn" id="w1" type="button">2021–2024</button><button aria-pressed="false" class="btn" id="w0" type="button">2015–2018</button></div>
+<span class="lab" id="findlabel">Find</span><div class="find"><div class="fbox"><input aria-autocomplete="list" aria-controls="findlist" aria-expanded="false" aria-labelledby="findlabel" autocapitalize="off" autocomplete="off" enterkeyhint="go" id="findinput" inputmode="search" placeholder="An industry" role="combobox" spellcheck="false" type="text"/><div aria-labelledby="findlabel" class="flist" hidden="" id="findlist" role="listbox"></div></div></div>
+</div>
+<p class="hint" id="weigh-note" style="margin-top:8px"></p>
+</div>
+</section>
+<section class="card" id="read">
+<h2>The answer</h2>
+<div class="body">
+<p id="slope"></p>
+<p class="hint" id="printed"></p>
+</div>
+</section>
+</aside>
+<footer>
+<span>Source: Author's calculations using RFSD v3.1.0, from the saved industry tables behind Figure 3.5.</span>
+</footer>
+<script src="../data/a.js"></script>
+<script src="../../atlas/js/motion-core.js"></script>
+<script src="../stage.js"></script>
+<script src="balance.js"></script>
+</body>
+</html>
