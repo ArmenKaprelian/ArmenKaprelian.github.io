@@ -161,3 +161,21 @@ header .also a:focus-visible { outline: 2px solid var(--cursor-live, #EB9AC6); o
   body { grid-template-rows: minmax(54px, auto) minmax(0, 1fr) 30px; }
   header { padding-top: 7px; padding-bottom: 7px; } header .tag { max-height: none !important; }
 }
+
+/* 5 and 6 December 2026: HOME, the site's way home, as on every page: the last thing at the right of the header, a bordered
+   button in the form of ALL THREE (the author's mark of 6 December). It never gives way. On a narrow header it stands on the
+   title's row. */
+header a.home { position: relative; flex: none; padding: 5px 9px; border: 2px solid var(--cursor, #DB78B1); font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--cursor, #DB78B1); text-decoration: none; white-space: nowrap; }
+header a.home::after { content: ""; position: absolute; inset: -8px -6px; }
+@media (hover: hover) { header a.home:hover { color: var(--cursor-live, #EB9AC6); border-color: var(--cursor-live, #EB9AC6); } }
+header a.home:focus-visible { outline: 2px solid var(--cursor-live, #EB9AC6); outline-offset: 2px; }
+/* A narrow header: HOME on the title's row, and the title at the largest size at which the two share it. --title-em is the
+   title's width in em (its 20 or 13 characters at .68 em each). Before this, "A ruble for a ruble." ran off a phone's screen. */
+@media (max-width: 760px) {
+  header h1 { font-size: min(28px, calc((100vw - 98px) / var(--title-em, 13.6))); }
+  header a.home { order: 1; margin-left: auto; } header .tag { order: 2; } header .also { order: 3; }
+}
+/* Between 761 and 1,200 px the header is one row and its sentence already runs to several lines. HOME takes 75 px of that row.
+   The title gives them up (at most 303px wide: "A ruble for a ruble." at 22.3 px, "Accounted For" unchanged), so the sentence
+   keeps its width and the header its height. Without this the header grew by 17 to 85 px at these widths. */
+@media (min-width: 761px) and (max-width: 1200px) { header h1 { font-size: min(28px, calc(303px / var(--title-em, 13.6))); } }

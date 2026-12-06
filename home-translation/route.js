@@ -27,7 +27,7 @@ const ROUTES = {
     lines: [{tail: true, points: [[66, 77, 'URENGOY'], [65, 72], [63, 66], [61, 64], [60.5, 60.5], [59, 60.5], [57.5, 57], [56.5, 53], [56, 48.5, 'POMARY'], [54, 42], [52.5, 38.5], [51, 35], [49, 29.5], [49, 25], [48.5, 22.5, 'UZHGOROD']]}]
   },
   // Original northern export route through Grozny (1997), before the Chechnya bypass.
-  // Source map, commissioning record and period account: edition/home-transmission/README.md.
+  // Source map, commissioning record and period account: ../README.md in the home page source tree.
   baku: {
     name: 'BAKU–NOVOROSSIYSK', year: 1997, what: 'OIL', milestone: 'Northern export route opened',
     lines: [{points: [[40, 49.5, 'SANGACHAL', 'NEAR BAKU'], [40.5, 49.5], [41.5, 48.5], [42, 48.5], [43, 47.5], [43.5, 45.5, 'GROZNY'], [44, 44], [44.5, 42.5], [45, 41], [45.5, 40.5], [46, 40], [45.5, 39.5], [45, 39], [45, 38.5], [44.5, 38, 'NOVOROSSIYSK', 'BLACK SEA']]}]

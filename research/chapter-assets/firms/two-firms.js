@@ -14,7 +14,9 @@
      scatter                     a disc at the centre of the industry's circle, the name on a hairline, and the record
                                  of thirteen discs (2013 to 2025) under the hairline
      recovery grid               the square in the firm's tone, a thread down between the squares, the name with
-                                 ", among n" and the record on a plate under the rows that open
+                                 ", among n" and the record on a plate under the rows of medians. In a year the firm
+                                 has its own statement with a sales figure, the disc and the name stand after the label
+                                 of the first row of medians, the group it is counted in (Aeroflot in 2023 and 2024)
      firms followed, industries  the disc and the name after the row's label
      national sales              one line, the two names each behind its disc, just above the start of the opening-
                                  year bar of all other firms
@@ -637,9 +639,12 @@
     watch({ name: 'a2', update: update, redraw: function () { draw(true); update(); } }, fig, [icd]);
   }
 
-  // ---- the recovery grid: Aeroflot's square when the missing year is one it has no statement for --------------------
+  // ---- the recovery grid: Aeroflot's square when the missing year is one it has no statement for, and its disc and name
+  //      after the label of the first row of medians when the year is one it has its own statement for --------------------
   function recovery(rec) {
     var grid = rec.querySelector('#recovery-squares'), counts = window.SourceCounts || {}, sr = heard(rec.querySelector('.count-section') || rec);
+    var losses = rec.querySelector('[data-losses]'), rowTag = {};
+    var ROW = ['a'];      // the firms the first row marks. The dental practice is one of that row's firms in all three years (the data pass of 5 December 2026) and is left unmarked here
     var svg = E.svg('svg', { 'class': 'tf2-rec', 'aria-hidden': 'true', viewBox: '0 0 500 200', focusable: 'false' });
     grid.appendChild(svg);
     function place() {             // over the grid's own drawing, whatever its margins
@@ -688,6 +693,20 @@
           thread(svg, k, 'M' + gx + ' ' + (yy + 3.5) + 'V' + (py1 - 1.5 * u).toFixed(1) + 'H' + (c0 < col + 1 ? px0 + 1.5 * u : px1 - 1.5 * u).toFixed(1), u);
         });
         sr.textContent = said.join(' ');
+        // The first row counts the firms with a sales figure from their own statement for the year. A firm that is one of
+        // them takes its disc and name after that row's label, as in the other charts of rows. The chart writes its rows
+        // again at every year, so the tag is put back each time. It is kept only if no row gains a line.
+        var first = losses && losses.querySelector('.sales-row'), label = first && first.firstElementChild, tags = [];
+        ROW.forEach(function (k) {
+          var f = D.firms[k], same = f.recoverySame && f.recoverySame[y] === true;
+          if (rowTag[k]) rowTag[k].remove();
+          if (!same || !c || !label || label.textContent.trim() !== y + ' statement') return;
+          rowTag[k] = rowTag[k] || tag(k);
+          setTag(rowTag[k], { solid: true, name: NAME[k], say: SUBJECT[k] + ' has ' + statement(true, y) + ' and is one of the ' + count(c.same[1]) + ' firms with a sales figure in this group.' });
+          rowTag[k].hidden = false;
+          label.appendChild(rowTag[k]); tags.push(rowTag[k]);
+        });
+        fitTags(tags, function () { return tall(losses); });
       } }, rec, [rec.querySelector('[data-reader]')]);
   }
 

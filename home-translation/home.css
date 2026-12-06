@@ -9,7 +9,7 @@
 .home .lede .role { display: block; margin: 0 0 .38em; color: var(--ink); font-weight: 700; }
 .index a, .index a .label { transition: opacity .12s,color .12s; }
 .index .chapter-title { display: grid; align-content: center; }
-.index .chapter { color: var(--muted); font-size: clamp(12px,.9vw,16px); line-height: 1.25; }
+.index .chapter { color: var(--muted); font-size: clamp(13px,.95vw,18px); line-height: 1.25; }
 .index a:is(:hover,:focus-visible,:active) .label { color: var(--ink); }
 .index a:is(:hover,:focus-visible,:active) .n, .index a[data-on] .n { color: var(--cursor-live); }
 .index:has(a[data-on]) a:not([data-on]) { opacity: .48; }
@@ -19,9 +19,9 @@
 .quote-en { font-size: clamp(11.5px,.94vw,14px); line-height: 1.5; }
 .citation { padding-top: .68em; font-size: clamp(10.5px,.79vw,12px); color: #91a0b2; line-height: 1.48; max-width: 68ch; }
 .citation .word { display: block; }
-.item-note { display: grid; grid-template-columns: 2.05ch 1fr; column-gap: clamp(12px,1.2vw,20px); align-items: baseline; font-size: clamp(29px,3.15vw,49px); }
+.item-note { display: grid; grid-template-columns: 2.05ch 1fr; column-gap: clamp(12px,1.2vw,20px); align-items: baseline; font-size: clamp(24px,2.45vw,38px); }
 .folio { color: var(--cursor-live); font-weight: 600; line-height: 1; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
-.synopsis { display: block; max-width: 43ch; min-block-size: 2.86em; font-size: clamp(21px,1.4vw,28px); line-height: 1.43; text-wrap: balance; color: var(--ink); }
+.synopsis { display: block; max-width: 43ch; min-block-size: 2.86em; font-size: clamp(18px,1.1vw,22px); line-height: 1.43; text-wrap: balance; color: var(--ink); }
 [hidden] { display: none !important; }
 .photo .card .big { font-size: clamp(17px,2vw,30px); overflow-wrap: normal; }
 .photo .card { gap: 12px; }
@@ -36,7 +36,7 @@
   .home .index { grid-auto-rows: auto; grid-template-rows: repeat(8,minmax(0,1fr)); box-sizing: border-box; height: 100%; padding-bottom: var(--index-foot,26px); }
   .index .n, .index .label { font-size: max(clamp(20px,1.65vw,28px),1.38vw); }
   .home .index a { grid-template-columns: auto minmax(0,1fr); }
-  .index .tag { display: none; }
+  .index .chapter-title { display: flex; align-items: baseline; column-gap: clamp(12px,1vw,20px); }
   .photo .caption-space { display: grid; align-items: end; }
   .caption-space > * { grid-area: 1 / 1; opacity: 1; transition: opacity .14s linear; }
   .caption-space > .quotation[hidden] { display: block !important; opacity: 0; pointer-events: none; }
@@ -53,9 +53,6 @@
 @media (min-width: 1200px) and (min-height: 600px) and (min-aspect-ratio: 11/5) {
   .home { --photo: min(35vw,calc(100dvh - 160px)); grid-template-columns: min(50%,calc((100dvh - 160px)/.7)) 1fr; }
 }
-@media (min-width: 1200px) and (min-height: 600px) and (max-height: 680px) {
-  .index .chapter-title { display: flex; align-items: baseline; column-gap: .75rem; }
-}
 @media (max-width: 1199px), (max-height: 599px) {
   .home .visual { --above: 0px; padding: 0; }
   .home .photo { display: flex; flex-direction: column; width: 100%; height: auto; aspect-ratio: initial; overflow: visible; }
@@ -64,19 +61,14 @@
   .photo > picture > img { position: static; display: block; width: 100%; height: auto; }
   .photo .pv, .photo .lines { top: auto; bottom: 0; height: auto; aspect-ratio: 10/7; }
   .home .content .top h1 { font-size: clamp(20px,6.85vw - 2px,30px); }
-  .home .content .lede { font-size: clamp(.875rem,calc(var(--shot)*.083),1.5rem); line-height: 1.29; }
+  .index a:has(.chapter) { align-items: baseline; align-content: center; }
+  .home .content .lede { font-size: clamp(.75rem,calc(var(--shot)*.083),1.5rem); line-height: 1.29; }
   .citation .word { display: inline; }
   .home .photo .caption-space .citation { max-width: 76ch; }
   .photo .card { padding: 0 18px; }
 }
 @media (min-width: 601px) and (max-width: 1199px), (min-width: 601px) and (max-height: 599px) {
   .home .content .lede { font-size: max(clamp(.875rem,calc(var(--shot)*.083),1.5rem),min(1.5rem,calc(6.4px + 2.5vw))); }
-}
-@media (max-width:374px) {
-  .home .content .id { display: flow-root; }
-  .home .content .id picture { float: left; display: block; width: var(--shot); margin-right: 12px; }
-  .home .content .lede { max-width: none; }
-  .home .lede .nb { white-space: normal; }
 }
 @media (prefers-reduced-motion: reduce) {
   .photo .pv, .index a, .index a .label, .caption-space > * { transition: none; }

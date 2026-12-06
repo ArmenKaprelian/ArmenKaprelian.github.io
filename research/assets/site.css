@@ -159,12 +159,9 @@ hr { border: 0; height: 2px; margin: 0; background: var(--dim); }
 .index a:last-child { border-bottom: 2px solid var(--dim); }   /* a rule under CONTACT as over RÉSUMÉ (the author's request of 29 October 2026) */
 .index .n { padding-right: 1ch; font-size: clamp(20px, 1.65vw, 28px); font-weight: 500; line-height: 1; letter-spacing: .08em; color: var(--dim); }   /* "1." at the page names' size, as on benschulman.com (the author's pick of 29 October 2026; "01" at 13 px before) */
 .index .label { position: relative; justify-self: start; font-size: clamp(20px, 1.65vw, 28px); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.index .tag { padding-left: 16px; font-size: 11px; letter-spacing: .08em; color: var(--dim); white-space: nowrap; }
 .index a:focus-visible .label, .index a:active .label { color: var(--cursor-live); }
-.index a:focus-visible .tag { color: var(--muted); }
 @media (hover: hover) {
   .index a:hover .label { color: var(--cursor-live); }
-  .index a:hover .tag { color: var(--muted); }
 }
 
 /* Subpages: one reading column, no image panel and no stream. */
@@ -190,14 +187,27 @@ hr { border: 0; height: 2px; margin: 0; background: var(--dim); }
 .film .chapters button:focus-visible, .film .chapters button:active { color: var(--cursor-live); outline: none; }
 @media (hover: hover) { .film .chapters button:hover { color: var(--cursor-live); } }
 
-/* The way home: HOME inside the mark's corners, dim at rest and fuchsia under the pointer or the keyboard. It closes the title's line
-   at the right, on the title's baseline, its right corner on the end of the rule under the title (the author's pick A of 29 October
-   2026, the standard for every subpage). The bottom margin, larger than HOME's descent, leaves the header's depth to the title alone,
-   so the rule under it stays where it was at every size and pixel density. */
+/* The way home: HOME, a bordered button in fuchsia. It closes the title's line at the right, on the title's baseline, its right edge
+   on the end of the rule under the title (the author's mark of 6 December 2026, for every page: until then the word stood inside
+   the mark's corners, his pick A of 29 October 2026). The selectors name both of the link's classes, so the button's form holds over
+   the corner rules above and over the Research pages' own colour rules. The bottom margin leaves the header's depth to the title
+   alone, so the rule under it stays where it was at every size and pixel density. */
 .page .head { display: flex; align-items: baseline; justify-content: space-between; column-gap: 24px; margin: 0 0 14px; }
 .page .head h1 { margin: 0; }
-.homelink { display: inline-block; flex: none; margin: 0 7px -6px; font-size: 15px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.homelink::before { content: ""; background: var(--corners-dim); }
+.homelink.cornered { display: inline-block; flex: none; margin: 0 0 -12px; padding: 6px 10px; border: 2px solid var(--cursor); font-size: 12px; line-height: 1.35; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--cursor); background: var(--stage); }
+.homelink.cornered::before { content: none; }
+.homelink.cornered::after { content: ""; position: absolute; inset: -8px -6px; }   /* a touch target of 48 px that moves nothing */
+.homelink.cornered:focus-visible { border-color: var(--cursor-live); outline: 2px solid var(--cursor-live); outline-offset: 3px; }
+@media (hover: hover) { .homelink.cornered:hover { border-color: var(--cursor-live); } }
+.headlinks { display: inline-flex; flex: none; column-gap: 10px; }   /* a page's way up beside HOME (the film's transcript: FILM, then HOME) */
+/* Keep the film title on one line wherever it fit before HOME gained a border. */
+@media (max-width: 480px) { .page.film .head:not(.pair) { column-gap: 20px; } }
+/* The transcript's head on a phone: the title, FILM, and HOME on one row inside the page's margin. The gaps tighten and the
+   title is sized to leave the two buttons their room. From 389 px, where the published title takes one line, it keeps one line
+   (9.3 em is the title's width). Under that the published title already takes two lines, so it keeps two at the largest size
+   (6.2 em is the width of its longer word). Without the first rule the head was a line taller from 389 to 442 px. */
+@media (max-width: 480px) { .headlinks { column-gap: 8px; } .page .head.pair { column-gap: 10px; } .page .head.pair h1 { font-size: min(30px, calc((100vw - 166px) / 9.3)); } }
+@media (max-width: 388px) { .page .head.pair h1 { font-size: min(30px, calc((100vw - 172px) / 6.2)); } }
 
 /* The home page stacked, on phones (the author's rule of 29 October 2026) and wherever the split has too little room: tablets in
    portrait and landscape, phones in landscape, windows narrower than 1200 px or lower than 600 px. The name, the headshot, the bio
@@ -217,7 +227,6 @@ hr { border: 0; height: 2px; margin: 0; background: var(--dim); }
   .index a { grid-template-columns: auto minmax(0, 1fr); align-content: center; }
   .index .n { grid-row: 1; font-size: 18px; }   /* on the page name's line, at its size */
   .index .label { font-size: 18px; }
-  .index .tag { grid-column: 2; padding: 3px 0 0; font-size: 10px; }
   .visual { --above: 154px; position: relative; height: auto; padding-top: var(--above); }   /* a band of the stream above the caption and the photo, tall enough for the slogan's card */
   .visual::after { background-position: 0 var(--above); }   /* the scan lines placed from the photo's top, below that band (one value for both, so they cannot part) */
   .photo { position: relative; right: auto; bottom: auto; width: 100%; height: auto; }

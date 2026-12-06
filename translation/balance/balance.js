@@ -135,7 +135,6 @@
     // largest size, up to 16 px, at which "trillion rubles of sales gained" stays on one line across the pile, so that the larger
     // lettering adds no line.
     G.cap2 = narrow ? 11 : clamp(Math.floor(2 * Pw / 21.2) / 2, G.cap, W >= 1300 ? 16 : 15); G.cap2Lh = Math.round(G.cap2 * 1.3);
-    fitTag();
     for (const w of ['w2021', 'w2015']) {
       const S = SETS[w]; let y0 = [0, 0]; const piles = [];
       for (const L of S.layers) { const h = (L.total * rho) / Pw; piles.push({ L, y0: y0[L.pan], h, rects: squarify(L.items, Pw, h) }); y0[L.pan] += h; }
@@ -617,14 +616,16 @@
     }
     return h + '</div>';
   }
-  // The header's two sentences. Where the line takes two lines, the break falls between the sentences if each then has a line to
-  // itself. Otherwise the text wraps as plain text. (The page's style makes each sentence a unit while the line has the class.)
-  let tagNow = '';
-  function fitTag() { const t = $('tag'); if (!t || !t.firstChild) return; t.classList.add('two'); if (t.scrollHeight > t.clientHeight + 1) t.classList.remove('two'); }
+  // The Window control shows the years. Only the sales change varies in the caption.
+  let captionPeriod;
   function sync() {
     const S = SETS[state.period], [y0, y1] = YEARS[state.period], k = state.keep, rule = ruleOf(k), u = unitAt(S, k), lv = levelAt(S), n = D.national[state.period];
-    const tag = 'Recorded sales at firms in Russia with foreign or joint ownership were ' + K.n1.format(Math.abs(n.fj_change_pct)) + '% ' + (n.fj_change_pct < 0 ? 'lower' : 'higher') + ' in ' + y1 + ' than in ' + y0 + '.';
-    if (tag !== tagNow) { tagNow = tag; $('tag').innerHTML = '<span>' + tag + '</span> <span>Did other firms in the same industries gain what these firms lost?</span>'; fitTag(); }
+    if (captionPeriod !== state.period) {
+      captionPeriod = state.period;
+      const change = K.n1.format(Math.abs(n.fj_change_pct)) + '%';
+      const down = n.fj_change_pct < 0;
+      $('finding').textContent = `Recorded sales ${down ? 'fell' : 'rose'} ${change} at firms with foreign or joint ownership.`;
+    }
     // The author's wording of 3 December 2026 (marks file, part 16). The zero belongs to the total, not to the record.
     $('q0').textContent = 'Some firms are still registered but have no ' + y1 + ' statement. They began with the hollow blocks, their ' + y0 + ' sales. They add nothing to the ' + y1 + ' total. What they sold that year is unknown.';
     const ratio = Math.round(S.gained / S.lost), times = TIMES[ratio] || K.n0.format(ratio) + ' times';

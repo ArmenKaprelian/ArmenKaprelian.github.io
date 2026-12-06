@@ -4,24 +4,25 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
-<meta content="RFSD v3.1.0 (Bondarkov, Ledenev, and Skougarevskiy 2025, CC BY 4.0). Calculations by Armen G. Kaprelian." name="dcterms.source"/>
-<title>Lost in Transmission</title>
+<meta content="RFSD v3.1.0 (Bondarkov, Ledenev, and Skougarevskiy 2025, CC BY 4.0). Calculations by Armen Kaprelian, PhD." name="dcterms.source"/>
+<title>Lost in Translation</title>
 <link href="../css/site.css" rel="stylesheet"/>
 <link href="../research/edition/edition.css" rel="stylesheet"/>
 <link href="hub.css" rel="stylesheet"/>
 <style>
 .hub .page {
   display: grid;
-  grid-template-rows: 1fr auto 1fr;
-  row-gap: clamp(22px, 2.4vw, 40px);
+  grid-template-rows: auto auto 1fr;      /* the title bar, its rule, then the three boxes centred in the height that remains */
   min-height: 100vh;
   min-height: 100dvh;
   padding-block: max(clamp(1rem, 2vw, 2rem), env(safe-area-inset-top, 0px), var(--safe-b));
 }
-.hub .head { align-self: start; justify-content: flex-end; margin: 0; }
-.hub .homelink { display: inline-flex; align-items: center; min-height: 44px; margin-block-end: 0; }
-#hub-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hub .ways3 { width: 100%; max-width: 34rem; margin: 0 auto; }
+.hub .head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: 24px; margin: 0 0 14px; }
+.hub .head .chap { justify-self: start; font-size: clamp(15px, .9vw, 18px); color: var(--muted); text-decoration: none; white-space: nowrap; }
+.hub .head .chap:focus-visible { color: var(--cursor-live); outline: none; }
+@media (hover: hover) { .hub .head .chap:hover { color: var(--cursor-live); } }
+.hub hr { width: 100%; margin: 0; }
+.hub .ways3 { align-self: center; width: 100%; max-width: 34rem; margin: clamp(22px, 2.4vw, 40px) auto; }
 @media (min-width: 900px) {
   .hub .ways3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -30,15 +31,23 @@
   }
   .hub .ways3 a { grid-template-rows: auto 1fr; }
 }
+@media (max-width: 899px) {      /* a narrow window: the title with HOME at its right, then the chapter on a line of its own */
+  .hub .head { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .hub .head h1 { grid-area: 1 / 1; }
+  .hub .head .homelink { grid-area: 1 / 2; }
+  .hub .head .chap { grid-area: 2 / 1 / 3 / 3; }
+}
 </style>
 </head>
 <body>
 <div class="shell hub">
 <main aria-labelledby="hub-title" class="page ed">
 <header class="head">
-<h1 id="hub-title">Lost in Transmission</h1>
+<h1 id="hub-title"><span class="striped">Lost in Translation</span></h1>
+<a class="chap" href="../research/adaptation/">Chapter 3: Adaptation</a>
 <a class="cornered homelink" href="../">Home</a>
 </header>
+<hr/>
 <ul class="ways3">
 <li><a href="balance/">
 <span class="shot"><img alt="A scale with a pile of industry blocks on each pan." height="1157" sizes="(min-width: 900px) min(30vw, 33rem), min(calc(100vw - 2rem), 34rem)" src="images/hub-a-640.webp" srcset="images/hub-a-640.webp 640w, images/hub-a-full.webp 1543w" width="1543"/></span>

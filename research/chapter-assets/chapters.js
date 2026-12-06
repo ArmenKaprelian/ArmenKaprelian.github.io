@@ -21,7 +21,7 @@
   async function open() {
     if (loading) return loading;
     loading = Promise.all([
-      window.CH3 ? null : script('../../transmission/data/c.js'),
+      window.CH3 ? null : script('../../translation/data/c.js'),
       window.Truba ? null : script('../chapter-assets/truba.js')
     ]).then(() => {
       window.__truba = Truba.mount(host, window.CH3);

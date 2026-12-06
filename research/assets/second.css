@@ -93,7 +93,8 @@
   padding-top: .28em;
 }
 #recovery .sales-n { color: var(--muted); font-size: .71rem; }
-#recovery[data-open=true] #recovery-squares svg path:last-child { animation: read-column .5s ease-out; }
+#recovery #recovery-squares svg:not(.tf2-rec) path:last-child { animation: read-column .5s ease-out; }
+#recovery .recovered { color: var(--ink); }
 @keyframes read-column {
   from { opacity: .05; transform: translateY(3px); }
   to { opacity: 1; transform: translateY(0); }

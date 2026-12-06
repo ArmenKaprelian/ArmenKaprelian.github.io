@@ -1,6 +1,6 @@
 # Visibility Atlas: a guide for AI agents
 
-Rebuilt from the atlas’s data when the atlas was published on 29 November 2026.
+Rebuilt from the atlas’s data when the atlas was published on 6 December 2026.
 
 You are helping someone who is looking at the Visibility Atlas, at https://armenkaprelian.com/atlas/ on the author's site. This guide describes everything the atlas shows: its data and terms, each view and layer, every panel and control, the findings it states and the limits it sets. Its paragraphs are numbered so you can cite them (for example, "guide 5.3").
 
@@ -20,7 +20,7 @@ You are helping someone who is looking at the Visibility Atlas, at https://armen
 
 ## 2. The data and its terms
 
-2.1. The atlas maps Russian firms and shows which of them stay visible in the public archive of financial statements, and which do not. Its header gives its subtitle, "Which Russian firms stay visible under sanctions, and which do not," its author, Armen G. Kaprelian, PhD, and the dissertation it accompanies, Opacity and Adaptation under Sanctions: Geoeconomics in the Universe of Russian Firms. The panels restate chapter 2 of that dissertation, and their texts cite its tables and figures by number (13.2).
+2.1. The atlas maps Russian firms and shows which of them stay visible in the public archive of financial statements, and which do not. Its header gives its subtitle, "Which Russian firms stay visible under sanctions, and which do not," its author, Armen Kaprelian, PhD, and the dissertation it accompanies, Opacity and Adaptation under Sanctions: Geoeconomics in the Universe of Russian Firms. The panels restate chapter 2 of that dissertation, and their texts cite its tables and figures by number (13.2).
 
 2.2. The data. The statements come from the Russian Financial Statements Database (RFSD), release v3.1.0 of 2 September 2026 (Bondarkov, Ledenev and Skougarevskiy 2025, Scientific Data, CC BY 4.0). The release holds 63,308,662 annual records for the financial years 2011 to 2025. Region boundaries come from geoBoundaries (gbOpen, CC BY 4.0) and OpenStreetMap through Wambacher 2017 (ODbL 1.0).
 
@@ -65,7 +65,7 @@ You are helping someone who is looking at the Visibility Atlas, at https://armen
 
 ## 3. The page
 
-3.1. The header gives the title, the subtitle, the author line and the dissertation's title. REFERENCES at its right opens the reference panel (13).
+3.1. The header gives the title, the subtitle, the author line and the dissertation's title. Where it has room it also gives the chapter the atlas belongs to, "Chapter 2: Opacity," a link to that chapter on the author's site. REFERENCES at its right opens the reference panel (13), and HOME beside it leads to the author's site.
 
 3.2. The map fills the left. Over it sit the legend (7.1), the revenue mix box on the industry layer (7.2), the NOTE (7.3), the zoom buttons (7.5), and along its bottom edge the context line (7.4), the map's footer, with the zoom buttons at its right end (7.5).
 

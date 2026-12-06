@@ -2,12 +2,12 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="author" content="Armen G. Kaprelian">
+<meta name="author" content="Armen Kaprelian">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <meta name="theme-color" content="#03060E">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Armen G. Kaprelian">
+<meta property="og:site_name" content="Armen Kaprelian">
 <meta property="og:title" content="Visibility Atlas">
 <meta property="og:url" content="https://armenkaprelian.com/atlas/">
 <meta property="og:image" content="https://armenkaprelian.com/img/card.jpg">
@@ -19,7 +19,7 @@
 <title>Visibility Atlas ⌜Armen Kaprelian⌟</title>
 <meta name="description" content="Visibility Atlas: which Russian firms stay visible under sanctions, and which do not. Financial statements of Russian firms by place, year and group, 2012 to 2025.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="build" content="local preview 2222b34f48e0">
+<meta name="build" content="local preview e1dc8e5760e1">
 <style>
 /* The atlas's and the explainer's Geist Mono, served from their own fonts/ folder (round 36, the author's decision of 2 November 2026, in
    place of IBM Plex Mono's fifteen subset files of round 20): Vercel's variable file, one face for every weight the pages use (400, 500 and
@@ -78,13 +78,11 @@ header h1 { font-size: 28px; line-height: 28px; margin: 0; font-weight: 700; tex
 .lockup { justify-self: center; display: flex; align-items: center; gap: 10px; min-width: 0; }
 .lockup .mk { width: 32px; height: 32px; margin: 0; flex: 0 0 auto; }
 /* The byline and the about line (round 10, the author's item 16; in the lock-up since round 11): the name and affiliation in tracked small capitals, the dissertation title beneath in the muted tone, nothing larger. */
-a.lockup { color: inherit; text-decoration: none; position: relative; }   /* the way home (28 October 2026): the lock-up links to the author's site, the name in the live fuchsia under the pointer */
-a.lockup:hover .who { color: var(--cursor-live); }
 .byline { text-align: left; min-width: 0; }
 .byline .degree { text-transform: none; }
 .byline .who { font-size: 12px; line-height: 16px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); white-space: nowrap; }
 .byline .what { font-size: 11px; line-height: 16px; color: var(--muted); white-space: nowrap; }   /* 11 px (round 11): the lock-up's widest line, 561 px, leaves the outer columns room for the tagline at 1,600 px */
-@media (max-width: 1599px) { .byline .who .sep { display: none; } .byline .who .aff { display: block; } .byline .what { white-space: normal; max-width: 400px; } }   /* below 1,600 px the affiliation on its own line and the title wrapping, so the three groups keep clear of each other (the tagline needs 436 px beside a two-line lock-up) */
+@media (max-width: 1599px) { .byline .what { white-space: normal; max-width: 400px; } }   /* below 1,600 px the dissertation's title wraps, so the three groups keep clear of each other. Until 6 December 2026 the degree also took a line of its own here. */
 .mk { display: inline-block; width: 1em; height: 1em; vertical-align: -0.12em; color: currentColor; }   /* the project mark (round 10, the author's item 14): four corner brackets and a centred dot */
 footer .mk { width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
 button, select { font: inherit; }
@@ -105,8 +103,8 @@ button, select { font: inherit; }
 .btn.info[aria-expanded="true"] { background: var(--context); color: var(--stage); border-color: var(--context); }
 .btn.more { border-color: var(--context); color: var(--muted); font-size: 11px; padding: 2px 8px; justify-self: start; }
 .btn.more:hover { border-color: var(--context-live); color: var(--ink); }
-.btn:focus-visible, .toggle:focus-visible, .mapwrap:focus-visible, a.lockup:focus-visible { outline: none; }
-.btn:focus-visible::after, .toggle:focus-visible::after, .mapwrap:focus-visible::after, a.lockup:focus-visible::after { content: ""; position: absolute; inset: -6px; pointer-events: none; z-index: 6; background: var(--mk-tl) left top / 8px 8px no-repeat, var(--mk-tr) right top / 8px 8px no-repeat, var(--mk-bl) left bottom / 8px 8px no-repeat, var(--mk-br) right bottom / 8px 8px no-repeat; }
+.btn:focus-visible, .toggle:focus-visible, .mapwrap:focus-visible { outline: none; }
+.btn:focus-visible::after, .toggle:focus-visible::after, .mapwrap:focus-visible::after { content: ""; position: absolute; inset: -6px; pointer-events: none; z-index: 6; background: var(--mk-tl) left top / 8px 8px no-repeat, var(--mk-tr) right top / 8px 8px no-repeat, var(--mk-bl) left bottom / 8px 8px no-repeat, var(--mk-br) right bottom / 8px 8px no-repeat; }
 .mapwrap:focus-visible::after { inset: 2px; }
 main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(400px, 20vw, 520px); gap: 12px; }   /* the side column: 400 px up to 2,000 px wide, then a fifth of the viewport to 520 px (the author's screen of 25 October, about 2,500 px wide, had the minimap and the cards at 400 px) */
 /* Below 900 px the page scrolls: the map is a fixed-height block and the panels stack under it (the earlier
@@ -503,12 +501,35 @@ dialog.refs.anim.closing { transition-duration: 140ms; }
 dialog.refs.shut { transform: scaleY(0.02); opacity: 0; }
 @media (prefers-reduced-motion: reduce) { dialog.refs.anim { transition: none; } }
 .nograin dialog.refs, .nograin .refs > .rhead { background-image: none; }
+/* 5 and 6 December 2026. The chapter beside the title, a quiet link to it in Research. HOME after REFERENCES, a button in
+   REFERENCES' form (the author's mark of 6 December). The name and the degree stay on one line, in the header and in the footer. */
+.titlerow { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; min-width: 0; }
+.chap { display: none; color: var(--muted); font-size: 12px; line-height: 16px; white-space: nowrap; text-decoration: none; }
+.chap:hover, .chap:focus-visible { color: var(--cursor-live); outline: none; }
+.tagline .chap { font-size: inherit; line-height: inherit; }
+.tagline .chap::after { content: " \B7\20"; white-space: pre; color: var(--muted); }
+/* The header stands over a page that does not scroll, so the chapter never adds a line to it. It stands after the title where
+   the title's row has room for it, and leads the tagline where the tagline has two lines with or without it. At the widths
+   between (under 330 px, 465 to 505 px, 1,021 to 1,107 px) either place would add a line, and the chapter is not shown.
+   The limits were measured against the published header on 5 December 2026, every second pixel near each limit, and again
+   on 6 December with HOME as a button (build/rev1206/sweep-atlas.json). With the chapter leading the tagline the third line
+   goes at 1,106 px. The rule starts 2 px later. */
+@media (min-width: 506px) and (max-width: 1020px), (min-width: 1335px) { .titlerow .chap { display: inline; } }
+@media (min-width: 330px) and (max-width: 464px), (min-width: 1108px) and (max-width: 1334px) { .tagline .chap { display: inline; } }
+/* At tablet widths, keep both controls beside the title and use the second tagline line. */
+@media (min-width: 612px) and (max-width: 683px) {
+  .hleft { flex-basis: 0; }
+  .titlerow .chap { display: none; }
+  .tagline .chap { display: inline; }
+}
+a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+.byline .who, footer .byfoot > span:first-child { white-space: nowrap; }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="mark" viewBox="0 0 24 24"><path d="M2 8V2h6M16 2h6v6M22 16v6h-6M8 22H2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></symbol></defs></svg>
 <header id="hdr">
-  <div class="hleft" id="hleft"><h1><span class="striped">Visibility atlas</span></h1><div class="tagline">Which Russian firms stay visible under sanctions, and which do not.</div></div>
-  <a class="lockup" id="lockup" href="https://armenkaprelian.com/" target="_blank" rel="noopener" title="HOME"><svg class="mk" aria-hidden="true" focusable="false"><use href="#mark"/></svg><div class="byline"><div class="who"><span class="name">Armen G. Kaprelian</span><span class="sep"> · </span><span class="aff"><span class="degree">PhD</span></span></div><div class="what">Opacity and Adaptation under Sanctions. Geoeconomics in the Universe of Russian Firms</div></div></a>
-  <div class="hright" id="hright"><button class="btn" id="refsbtn" type="button" aria-haspopup="dialog" aria-controls="refs" aria-expanded="false" title="THE ATLAS’S REFERENCES, LINKS AND NOTES">References</button></div>
+  <div class="hleft" id="hleft"><div class="titlerow"><h1><span class="striped">Visibility atlas</span></h1><a class="chap" href="../research/opacity/">Chapter 2: Opacity</a></div><div class="tagline"><a class="chap" href="../research/opacity/">Chapter 2: Opacity</a>Which Russian firms stay visible under sanctions, and which do not.</div></div>
+  <div class="lockup" id="lockup"><svg class="mk" aria-hidden="true" focusable="false"><use href="#mark"/></svg><div class="byline"><div class="who">Armen Kaprelian, <span class="degree">PhD</span></div><div class="what">Opacity and Adaptation under Sanctions. Geoeconomics in the Universe of Russian Firms</div></div></div>
+  <div class="hright" id="hright"><button class="btn" id="refsbtn" type="button" aria-haspopup="dialog" aria-controls="refs" aria-expanded="false" title="THE ATLAS’S REFERENCES, LINKS AND NOTES">References</button><a class="btn homelink" id="homelink" href="../">Home</a></div>
 </header>
 <main>
   <div class="mapwrap" id="mapwrap" tabindex="0" role="group" aria-label="Map of Russia. Plus and minus zoom, 0 fits the whole country, the arrow keys pan; click a cell to zoom to it.">

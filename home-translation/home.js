@@ -40,7 +40,7 @@
     if (!split.matches || routeRequested) return;
     routeRequested = true;
     const script = document.createElement('script');
-    script.src = 'home-transmission/route.js';
+    script.src = 'home-translation/route.js';
     document.head.append(script);
   }
   function showPointerTarget(event, target) {

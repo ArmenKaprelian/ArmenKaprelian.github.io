@@ -333,3 +333,16 @@
   .ed h3.found { font-size: 18px; }
   .ed a.btn.big { display: block; text-align: center; }
 }
+
+/* 5 and 6 December 2026: HOME in the bar on a phone, where the bar stays in view and the contents menu opens under it, a button
+   of CONTENTS' size. The head's own HOME shows where the bar does not. */
+.readerbar { justify-content: flex-start; gap: 8px; }
+.readerbar .reading-section { flex: 1 1 auto; }
+.readerbar .railbtn { padding: 7px 8px; }
+.readerbar .homelink.cornered { display: inline-flex; align-items: center; min-height: 44px; margin: 0; padding: 7px 8px; }
+.readerbar .homelink.cornered::after { content: none; }
+/* On the narrowest phones the two buttons give the section's name 12 px more, so that the longest name ("The firms Chapter 3
+   follows") takes two lines, which the bar's height holds. With three lines the bar grew by 11 px while that section was read. */
+@media (max-width: 340px) { .readerbar { gap: 6px; } .readerbar .railbtn, .readerbar .homelink.cornered { padding: 7px 6px; } }
+.readerbar ~ .page .head .homelink { display: none; }
+@media (min-width: 78rem) { .readerbar ~ .page .head .homelink { display: inline-block; } }
