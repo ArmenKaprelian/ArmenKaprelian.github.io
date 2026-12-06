@@ -2993,7 +2993,7 @@ void main() {
       `<b>The data passes</b>: R 4.5.2 and DuckDB 1.5.6, with Python 3 for the shared pairs, the insights and the definitions. The page draws with the browser's canvas and WebGL and loads no outside library.`]]);
     S.push(['links', 'Links', [
       `<b>EMAIL</b> armenkaprelian@gmail.com <button class="btn sq" type="button" id="refscopy" aria-label="Copy the email address" title="COPY THE EMAIL ADDRESS"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 5V3h8v8h-2M3 5h8v8H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><span class="copied" id="refscopied" hidden>&gt;text copied</span>`,
-      `<b>FILM</b> ${lnk('https://armenkaprelian.com/film/', 'Who stays visible?')} (4 min 4 s)`,
+      `<b>FILM</b> ${lnk('https://armenkaprelian.com/film/', 'Sight Unseen')} (4 min 4 s)`,
       `<b>RESEARCH</b> ${lnk('https://armenkaprelian.com/research/', 'Dissertation chapters')}`,
       `<b>WEBSITE</b> ${lnk(SITE_URL, 'armenkaprelian.com')}`,
       `<b>X</b> ${lnk('https://x.com/ArmenKaprelian', 'x.com/ArmenKaprelian')}`,

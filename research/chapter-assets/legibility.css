@@ -145,7 +145,7 @@
    line of 81 to 116 characters. Every Geist Mono character is one ch wide, so 90ch is 90 characters. At 90, 8 of the 16
    paragraphs take one more line than they had. Was: no max-width, line-height 1.4. */
 .ed section.finding .wim p.c2, .wim p.c2,
-.ed section.finding div.truba-claim p.c2
+.ed section.finding div.nothing-to-declare-claim p.c2
 { max-width: calc(90ch + 2 * clamp(14px, 1.8cqi, 30px)); line-height: 1.5; }
 
 

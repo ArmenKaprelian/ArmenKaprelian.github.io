@@ -147,12 +147,19 @@ header .also a.up { padding: 5px 9px; border: 2px solid var(--cursor, #DB78B1); 
 @media (hover: hover) { header .also a:hover { color: var(--cursor-live, #EB9AC6); border-color: var(--cursor-live, #EB9AC6); } }
 header .also a:focus-visible { outline: 2px solid var(--cursor-live, #EB9AC6); outline-offset: 2px; }
 /* The header is one band of fixed height, so its sentence must keep its room. As the window narrows the links give way in
-   steps, as the texts of the Atlas's bars do: first the word "Also", then the link to Truba?, then the link to the other
+   steps, as the texts of the Atlas's bars do: first the word "Also", then the link to Nothing to Declare, then the link to the other
    exhibit. "All three" stays, and leads to all of them. Under 761 px the header wraps and every link is back. */
 @media (min-width: 761px) and (max-width: 1799px) { header .also span { display: none; } }
 @media (min-width: 761px) and (max-width: 1559px) { header .also a.c { display: none; } }
 @media (min-width: 761px) and (max-width: 1399px) { header .also a.o { display: none; } }
 @media (max-width: 760px) { header .also { flex-basis: 100%; flex-wrap: wrap; } }
+/* Keep all three destinations at 12px on phones. Give the longer title room by
+   omitting the introductory word and tightening the spacing before the links wrap. */
+@media (max-width: 520px) {
+  header .also span { display: none; }
+  header .also { column-gap: 12px; letter-spacing: normal; }
+  header .also a.up { padding-inline: 6px; }
+}
 
 /* Found while checking the header at more widths than round 5's check had (4 December 2026): between 761 and 1,200 px A's two
    sentences need a third line and the fixed band cut it. This was so before the links were added. There the band now grows with

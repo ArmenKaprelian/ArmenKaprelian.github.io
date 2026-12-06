@@ -245,7 +245,7 @@ The ending _fit in place of the coordinates fits the country, as in #cells_share
 
 13.4. INSIGHTS lists the sources of each region's and city window's profile sentence (6.4) by publisher, type and date: government press releases and notices, sanctions list entries, news reports and analyses.
 
-13.5. LINKS includes the walkthrough film Who stays visible?, the Research edition of the dissertation, the author's email address, website and X account, a share-on-X link, and a video: James K. Galbraith, "Sanctions: To Russia with Love", Institute for New Economic Thinking, 2024.
+13.5. LINKS includes the walkthrough film Sight Unseen, the Research edition of the dissertation, the author's email address, website and X account, a share-on-X link, and a video: James K. Galbraith, "Sanctions: To Russia with Love", Institute for New Economic Thinking, 2024.
 
 13.6. SUPERUSER holds a one-line quotation in Armenian attributed to Nzhdeh. In English it reads roughly "Some notice the sun only during an eclipse." The translation is this guide's, not the atlas's.
 

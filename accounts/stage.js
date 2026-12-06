@@ -58,14 +58,14 @@
       const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
       const W = Math.max(1, r.width), H = Math.max(1, r.height);
       if (W !== st.W || H !== st.H || dpr !== st.dpr) {
-        st.W = W; st.H = H; st.dpr = dpr; canvas.width = Math.ceil(W * dpr); canvas.height = Math.ceil(H * dpr);      // round 8: never smaller than its box (see c-truba.js)
+        st.W = W; st.H = H; st.dpr = dpr; canvas.width = Math.ceil(W * dpr); canvas.height = Math.ceil(H * dpr);      // round 8: never smaller than its box (see nothing-to-declare.js)
         if (onsize) onsize(st); touch();
       }
     }
     function render() {
       size();
       // round 8: the ground is painted over the whole canvas in its own pixels, so that no column at the edge can keep an earlier frame
-      // where the screen's ratio is a fraction (the fault found on Truba? on 4 December)
+      // where the screen's ratio is a fraction (the fault found on Nothing to Declare on 4 December)
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = theme.stage; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);

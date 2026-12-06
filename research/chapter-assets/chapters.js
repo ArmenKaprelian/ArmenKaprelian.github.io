@@ -7,7 +7,7 @@
   }
   scaleType();
   addEventListener('resize', scaleType);
-  const host = document.getElementById('truba');
+  const host = document.getElementById('nothing-to-declare');
   if (!host) return;
   const chapter = new URL('.', location.href);
   const script = path => new Promise((resolve, reject) => {
@@ -21,11 +21,11 @@
   async function open() {
     if (loading) return loading;
     loading = Promise.all([
-      window.CH3 ? null : script('../../translation/data/c.js'),
-      window.Truba ? null : script('../chapter-assets/truba.js')
+      window.CH3 ? null : script('../../accounts/data/c.js'),
+      window.NothingToDeclare ? null : script('../chapter-assets/nothing-to-declare.js')
     ]).then(() => {
-      window.__truba = Truba.mount(host, window.CH3);
-      host.insertAdjacentHTML('afterend', Truba.numbers(window.CH3));
+      window.__nothingToDeclare = NothingToDeclare.mount(host, window.CH3);
+      host.insertAdjacentHTML('afterend', NothingToDeclare.numbers(window.CH3));
       host.dataset.ready = '1';
     }).catch(() => {
       loading = null;
@@ -33,13 +33,13 @@
       const retry = document.createElement('button');
       retry.type = 'button';
       retry.className = 'btn';
-      retry.textContent = 'Reload Truba?';
+      retry.textContent = 'Reload Nothing to Declare';
       retry.addEventListener('click', open, {once:true});
       host.append(retry);
     });
     return loading;
   }
-  if (location.hash === '#truba' || !('IntersectionObserver' in window)) {
+  if (location.hash === '#nothing-to-declare' || !('IntersectionObserver' in window)) {
     open();
   } else {
     const observer = new IntersectionObserver(entries => {

@@ -25,10 +25,10 @@ window.WIM = (() => {
     const w = block.clientWidth; if (!w) return null;
     c1.classList.remove('stacked'); c1.textContent = one0; c1.style.fontSize = '';
     const cs = getComputedStyle(c1), room = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2, one = Math.floor(10 * room / (0.6 * n)) / 10;
-    // Truba?'s own first sentence is the model for the size. REF is its length, and ref is the size at which it fills this block on
+    // The first sentence of Nothing to Declare is the model for the size. REF is its length, and ref is the size at which it fills this block on
     // one line. Where that is 26 px or more (a wide block), no other block's sentence is set larger than that line would be, and a
     // sentence that would be under three quarters of it on one line is cut into lines. So the blocks of a page stay within a
-    // quarter of one size, and Truba?'s is the largest. On narrower blocks the approved rule applies as it is, and on a block
+    // quarter of one size, and the one in Nothing to Declare is the largest. On narrower blocks the approved rule applies as it is, and on a block
     // narrower than 560 px (a phone) 19 px is enough for a line and 30 px is the most.
     const REF = 58, ref = Math.floor(10 * room / (0.6 * REF)) / 10, wide = ref >= 26, small = w < 560;
     const top1 = wide ? Math.min(48, ref) : 48, keep = wide ? 0.75 * top1 : 26;

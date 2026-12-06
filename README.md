@@ -1,6 +1,6 @@
 # armenkaprelian.com
 
-Armen G. Kaprelian's personal site: a home page, the Visibility Atlas, the film *Who stays visible?*, and short subpages.
+Armen G. Kaprelian's personal site: a home page, the Visibility Atlas, the film *Sight Unseen*, and short subpages.
 Plain HTML, one stylesheet, four small scripts and the font files. Nothing is built or installed: what is in this folder is what the site serves, and no page loads anything from another server.
 Served by GitHub Pages from the public repository `ArmenKaprelian.github.io` since 29 October 2026.
 

@@ -10,7 +10,6 @@
   const n1 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const END = 4.3;                                             // choreography time for all four opening stages
   const RUN = document.documentElement.hasAttribute('data-research-legibility') ? END / 2 : END;
-  const WORD = '\u0422\u0420\u0423\u0411\u0410?';            // the Russian word of the exhibit's name, for ?type=alt
   const SLOT = 3;                                              // round 7: the empty place in the closing column stands this far under the closing total's frame, so the two lines do not run together
   const DIM = 0.22;                                            // what is not the pair in focus keeps about a fifth of its strength (a half until round 5: the author asked for a stronger difference)
   const NAMES = y => ({ fj: ['Still foreign or joint', 'Foreign or joint'], private: ['Recorded as privately owned', 'Recorded as private'], other: ['Other recorded ownership', 'Other ownership'],
@@ -18,54 +17,53 @@
   const MARK = '<svg class="tmark" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8V2h6M16 2h6v6M22 16v6h-6M8 22H2v-6"/><circle cx="12" cy="12" r="3.6"/></svg>';      // the site's mark: four corner brackets and a dot
 
   const CSS = `
-  .truba .truba-canvas { position: relative; width: 100%; margin: 4px 0 0; }
-  .truba .truba-canvas canvas { display: block; width: 100%; height: 100%; }
-  .truba .truba-canvas.act canvas { cursor: pointer; }
-  .truba .ctl { margin-top: 16px; }
-  .truba .twin { display: flex; flex: 0 1 auto; min-width: 0; }
-  .truba .twin .btn + .btn { margin-left: -3px; }
-  .truba .tplay { margin-left: auto; }
+  .nothing-to-declare .nothing-to-declare-canvas { position: relative; width: 100%; margin: 4px 0 0; }
+  .nothing-to-declare .nothing-to-declare-canvas canvas { display: block; width: 100%; height: 100%; }
+  .nothing-to-declare .nothing-to-declare-canvas.act canvas { cursor: pointer; }
+  .nothing-to-declare .ctl { margin-top: 16px; }
+  .nothing-to-declare .twin { display: flex; flex: 0 1 auto; min-width: 0; }
+  .nothing-to-declare .twin .btn + .btn { margin-left: -3px; }
+  .nothing-to-declare .tplay { margin-left: auto; }
   /* The four stages: a list of buttons. The bullet is the site's mark. A line in focus is at full strength and the others at
      a little over half. A held stage has the mark's dot. */
-  .truba-read .t-lead, .ed section.finding .truba-read p.t-lead { margin: 0 0 14px; color: var(--ink); font-weight: 500; }
-  .truba-read .tstages { list-style: none; margin: 0; padding: 0; }
-  .truba-read .tstage { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 13px; row-gap: 3px; width: 100%; margin: 0; padding: 9px 0 10px; border: 0; border-radius: 0; background: none; font: inherit; text-align: left; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .22s linear; }
-  .truba-read .tstage .tmark { grid-row: 1 / span 2; width: 18px; height: 18px; margin-top: 1px; }
-  .truba-read .tmark path { fill: none; stroke: var(--dim); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .22s linear; }
-  .truba-read .tmark circle { fill: var(--cursor); opacity: 0; transition: opacity .22s linear; }
-  .truba-read .tstage b { font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--cursor); }
-  .truba-read .tstage span { grid-column: 2; font-size: 15px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
-  .truba-read .tstage.dim { opacity: .28; }
-  .truba-read .tstage.lit .tmark path, .truba-read .tstage.cur .tmark path { stroke: var(--cursor); }
-  .truba-read .tstage.cur .tmark circle { opacity: 1; }
-  .truba-read .tstage:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 3px; }
-  .truba-read .tstage:focus-visible .tmark path { stroke: var(--cursor-live); }
-  @media (hover: hover) { .truba-read .tstage:hover b { color: var(--cursor-live); } .truba-read .tstage:hover .tmark path { stroke: var(--cursor-live); } }
-  .truba-read .ref { margin-top: 12px; }
+  .nothing-to-declare-read .t-lead, .ed section.finding .nothing-to-declare-read p.t-lead { margin: 0 0 14px; color: var(--ink); font-weight: 500; }
+  .nothing-to-declare-read .tstages { list-style: none; margin: 0; padding: 0; }
+  .nothing-to-declare-read .tstage { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 13px; row-gap: 3px; width: 100%; margin: 0; padding: 9px 0 10px; border: 0; border-radius: 0; background: none; font: inherit; text-align: left; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .22s linear; }
+  .nothing-to-declare-read .tstage .tmark { grid-row: 1 / span 2; width: 18px; height: 18px; margin-top: 1px; }
+  .nothing-to-declare-read .tmark path { fill: none; stroke: var(--dim); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .22s linear; }
+  .nothing-to-declare-read .tmark circle { fill: var(--cursor); opacity: 0; transition: opacity .22s linear; }
+  .nothing-to-declare-read .tstage b { font-size: 13px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--cursor); }
+  .nothing-to-declare-read .tstage span { grid-column: 2; font-size: 15px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+  .nothing-to-declare-read .tstage.dim { opacity: .28; }
+  .nothing-to-declare-read .tstage.lit .tmark path, .nothing-to-declare-read .tstage.cur .tmark path { stroke: var(--cursor); }
+  .nothing-to-declare-read .tstage.cur .tmark circle { opacity: 1; }
+  .nothing-to-declare-read .tstage:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 3px; }
+  .nothing-to-declare-read .tstage:focus-visible .tmark path { stroke: var(--cursor-live); }
+  @media (hover: hover) { .nothing-to-declare-read .tstage:hover b { color: var(--cursor-live); } .nothing-to-declare-read .tstage:hover .tmark path { stroke: var(--cursor-live); } }
+  .nothing-to-declare-read .ref { margin-top: 12px; }
   /* The note under the drawing also carries the readout of a pipe pointed at. Two lines are kept for it, so pointing never
      moves the page. */
-  .ed figure.truba p.labnote, .truba p.labnote { max-width: none; min-height: 3.1em; }
-  .ed figure.truba p.labnote.on, .truba p.labnote.on { color: var(--ink); }      /* a readout stands at full strength */
-  .truba p.labnote b.vnote { font-weight: inherit; color: var(--ink); }      /* round 7: so does the sentence a click on the valve brings */
+  .ed figure.nothing-to-declare p.labnote, .nothing-to-declare p.labnote { max-width: none; min-height: 3.1em; }
+  .ed figure.nothing-to-declare p.labnote.on, .nothing-to-declare p.labnote.on { color: var(--ink); }      /* a readout stands at full strength */
+  .nothing-to-declare p.labnote b.vnote { font-weight: inherit; color: var(--ink); }      /* round 7: so does the sentence a click on the valve brings */
   /* ?type=alt. The claim, as a block of display type across the exhibit: the site's green frame for a panel that reads, its
      striped display style, and one word in the colour of the firms the record cannot see. */
-  .truba-claim { grid-column: 1 / -1; margin: 0; border: 3px solid var(--context, #9CC466); background: var(--panel, #091023); }
-  .truba-claim b { display: block; padding: 4px 12px 3px; font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--context, #9CC466); background: var(--bar, #020307); }
-  .ed section.finding .truba-claim p, .truba-claim p { margin: 0; max-width: none; padding: 0 clamp(14px, 1.8cqi, 30px); color: var(--ink); text-wrap: balance; }
-  .ed section.finding .truba-claim p.c1, .truba-claim p.c1 { padding-top: clamp(12px, 1.4cqi, 22px); font-size: 30px; line-height: 1.14; font-weight: 700; }
-  .ed section.finding .truba-claim p.c2, .truba-claim p.c2 { padding-top: clamp(6px, .7cqi, 12px); padding-bottom: clamp(12px, 1.4cqi, 22px); font-size: clamp(15px, 1.35cqi, 21px); line-height: 1.4; font-weight: 500; color: var(--muted); }
-  .truba-claim p.c2 span { display: inline-block; }      /* each sentence is a unit: a break falls between the sentences before it falls inside one */
-  .truba-claim p em { font-style: normal; color: var(--fall, #F39523); }
-  .truba-alt .truba-read .t-lead { display: none; }
+  .nothing-to-declare-claim { grid-column: 1 / -1; margin: 0; border: 3px solid var(--context, #9CC466); background: var(--panel, #091023); }
+  .nothing-to-declare-claim b { display: block; padding: 4px 12px 3px; font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--context, #9CC466); background: var(--bar, #020307); }
+  .ed section.finding .nothing-to-declare-claim p, .nothing-to-declare-claim p { margin: 0; max-width: none; padding: 0 clamp(14px, 1.8cqi, 30px); color: var(--ink); text-wrap: balance; }
+  .ed section.finding .nothing-to-declare-claim p.c1, .nothing-to-declare-claim p.c1 { padding-top: clamp(12px, 1.4cqi, 22px); font-size: 30px; line-height: 1.14; font-weight: 700; }
+  .ed section.finding .nothing-to-declare-claim p.c2, .nothing-to-declare-claim p.c2 { padding-top: clamp(6px, .7cqi, 12px); padding-bottom: clamp(12px, 1.4cqi, 22px); font-size: clamp(15px, 1.35cqi, 21px); line-height: 1.4; font-weight: 500; color: var(--muted); }
+  .nothing-to-declare-claim p.c2 span { display: inline-block; }      /* each sentence is a unit: a break falls between the sentences before it falls inside one */
+  .nothing-to-declare-claim p em { font-style: normal; color: var(--fall, #F39523); }
+  .nothing-to-declare-alt .nothing-to-declare-read .t-lead { display: none; }
   /* ---- the typecraft trials of 3 December (craft=...) */
-  .truba-claim p.c2 strong { font-weight: 700; color: var(--context, #9CC466); }
-  .truba-claim p.c1.stacked { text-wrap: nowrap; }
-  .truba-claim p.c1.stacked .ln { display: block; white-space: nowrap; }
-  /* The headword: the exhibit's name in Russian letters at the head of the list, in the striped display type. */
-  .truba-head { --s: clamp(26px, 2.5cqi, 34px); --t: .3; margin: 0 0 16px; }
-  .ed section.finding .truba-head p, .truba-head p { margin: 0; max-width: none; }
-  .truba-head .th-word { line-height: 1; }
-  .truba-head .th-cyr { display: block; font-size: var(--s); line-height: 1; font-weight: 700; letter-spacing: calc(var(--s) * var(--t)); color: var(--ink); white-space: nowrap;
+  .nothing-to-declare-claim p.c2 strong { font-weight: 700; color: var(--context, #9CC466); }
+  .nothing-to-declare-claim p.c1.stacked { text-wrap: nowrap; }
+  .nothing-to-declare-claim p.c1.stacked .ln { display: block; white-space: nowrap; }
+  /* The 18 characters occupy 16.2 em in Geist Mono, including .3 em of tracking per character.
+     Keep the chapter's display size where possible and fit the heading to the reading column elsewhere. */
+  .nothing-to-declare-head { container-type: inline-size; font-size: clamp(26px, 2.5cqi, 34px); margin: 0 0 16px; }
+  .nothing-to-declare-head .th-title { display: block; font-size: min(1em, calc((100cqi - 1px) / 16.2)); line-height: 1; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--ink); white-space: nowrap;
     -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, .5) 2px 3px); mask-image: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, .5) 2px 3px); }
   /* The account as a schematic in type, in the table of numbers. */
   .tplan-wrap { container-type: inline-size; margin: 0 0 14px; }
@@ -89,34 +87,34 @@
     const OPT = { valve: 'open', alt: true, craft: ALL, flat: false };
     const VM = OPT.valve === 'out' ? 'out' : OPT.valve ? 'open' : '', V = !!VM, CARRY = VM === 'open';      // the valve's form: it opens (the default), it stays shut and a click leaves the firms out, or there is none
     // The typecraft trials. Each is a switch on the alternative lettering and does nothing without it.
-    //   head    the exhibit's name in Russian letters at the head of the list
+    //   head    the exhibit's name above the four stages
     //   stack   where the claim cannot stand on one line at 26 px, lines of near-equal length are set to the full measure, 44 px at most
     //   nums    the figures of the claim's second paragraph in the page's colour for a figure that is read
-        //   plan    the account as a schematic in type, at the head of the table of numbers (Truba.numbers(D, {plan: true}))
+        //   plan    the account as a schematic in type, at the head of the table of numbers (NothingToDeclare.numbers(D, {plan: true}))
     //   zero    the plain zero of the typeface in the striped figures
     const CR = k => OPT.alt && OPT.craft.indexOf(k) >= 0;
     const NUM = t => (CR('nums') ? '<strong>' + t + '</strong>' : t);
-    layout.classList.toggle('truba-headed', CR('head'));
-    if (!document.getElementById('truba-css')) { const st = document.createElement('style'); st.id = 'truba-css'; st.textContent = CSS; document.head.appendChild(st); }
-    layout.classList.toggle('truba-alt', OPT.alt);
-    const HEAD = CR('head') ? '<div class="truba-head"><p class="th-word"><span class="th-cyr" lang="ru" aria-label="Truba?">' + WORD + '</span></p></div>' : '';      // the Russian word alone. The row of Latin letters over it and the dictionary line under it were taken out on the author's word (3 December 2026, marks file, part 17)
-    layout.innerHTML = (OPT.alt ? '<div class="truba-claim"><b>What it means</b><p class="c1">Appraising a drop strictly through <em>reported</em> sales may be generous.</p><p class="c2"><span>Firms with no statement three years later began with ' + NUM('17.0%') + ' of 2021 sales, up from ' + NUM('7.5%') + ' of 2015 sales.</span> <span>They add nothing to the 2024 total, and account for about half of the total ' + NUM('34.7%') + ' decline.</span></p></div>' : '') + `
-      <figure class="fig truba" data-fig="truba">
+    layout.classList.toggle('nothing-to-declare-headed', CR('head'));
+    if (!document.getElementById('nothing-to-declare-css')) { const st = document.createElement('style'); st.id = 'nothing-to-declare-css'; st.textContent = CSS; document.head.appendChild(st); }
+    layout.classList.toggle('nothing-to-declare-alt', OPT.alt);
+    const HEAD = CR('head') ? '<div class="nothing-to-declare-head"><span class="th-title">Nothing to Declare</span></div>' : '';
+    layout.innerHTML = (OPT.alt ? '<div class="nothing-to-declare-claim"><b>What it means</b><p class="c1">Appraising a drop strictly through <em>reported</em> sales may be generous.</p><p class="c2"><span>Firms with no statement three years later began with ' + NUM('17.0%') + ' of 2021 sales, up from ' + NUM('7.5%') + ' of 2015 sales.</span> <span>They add nothing to the 2024 total, and account for about half of the total ' + NUM('34.7%') + ' decline.</span></p></div>' : '') + `
+      <figure class="fig nothing-to-declare" data-fig="nothing-to-declare">
         <div class="yearline"><span class="label"></span></div>
-        <div class="truba-canvas"><canvas role="img"></canvas></div>
+        <div class="nothing-to-declare-canvas"><canvas role="img"></canvas></div>
         <p class="labnote"></p>
         <div class="ctl"><span class="label">Window</span>
           <div class="twin" role="radiogroup" aria-label="Window"><button type="button" class="btn" role="radio" data-w="w2021" aria-checked="true">2021 to 2024</button><button type="button" class="btn" role="radio" data-w="w2015" aria-checked="false">2015 to 2018</button></div>
           <button type="button" class="btn tplay" aria-label="Play the four stages from the start">Play</button>
         </div>
       </figure>
-      <div class="interpretation truba-read">
+      <div class="interpretation nothing-to-declare-read">
         <p class="t-lead">Appraising a drop strictly through reported sales may be generous.</p>${HEAD}
         <ol class="tstages">${[1, 2, 3, 4].map(k => '<li><button type="button" class="tstage" data-stage="' + k + '" aria-pressed="false">' + MARK + '<b></b><span></span></button></li>').join('')}</ol>
         <p class="ref">In the dissertation: Section 3.5.2, Section 3.5.6, Table 3.5, Figure 3.7</p>
       </div>`;
     if (OPT.alt) {                                              // the claim's first sentence: the largest size at which it stands on one line, between 22 and 48 px. Every letter of the typeface is 0.6 of its size wide
-      const cb = layout.querySelector('.truba-claim'), c1 = cb.querySelector('.c1'), n = c1.textContent.length; let last = 0;
+      const cb = layout.querySelector('.nothing-to-declare-claim'), c1 = cb.querySelector('.c1'), n = c1.textContent.length; let last = 0;
       // craft=stack: where one line would be under 26 px, the sentence is cut into lines of near-equal length (the fewest at which the
       // size reaches 24 px, four at most, and never with one line much shorter than the rest), every line is set at the size at which the longest fills the measure, and a line that is a
       // letter or two short is spaced out to the same width. The words keep their order and nothing is hyphenated.
@@ -132,7 +130,7 @@
         c1.innerHTML = pick.lines.map(ws => { const m = len(ws), extra = (room - 0.6 * pick.s * m) / m; return '<span class="ln"' + (extra > 0.05 && extra <= 0.09 * pick.s ? ' style="letter-spacing:' + extra.toFixed(2) + 'px"' : '') + '>' + ws.map(q => (q.em ? '<em>' + q.t + '</em>' : q.t)).join(' ') + '</span>'; }).join(''); };
       new ResizeObserver(() => requestAnimationFrame(fitClaim)).observe(layout); fitClaim();
     }
-    const fig = layout.querySelector('figure'), box = fig.querySelector('.truba-canvas'), canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d');
+    const fig = layout.querySelector('figure'), box = fig.querySelector('.nothing-to-declare-canvas'), canvas = box.querySelector('canvas'), ctx = canvas.getContext('2d');
     const items = [...layout.querySelectorAll('.tstage')], css = getComputedStyle(fig), tok = (n, d) => (css.getPropertyValue(n).trim() || d);
     const T = { stage: tok('--stage', '#03060E'), ink: tok('--ink', '#ECEEF1'), muted: tok('--muted', '#B4C0D0'), dim: tok('--dim', '#7D889C'), flow: tok('--accent', '#79CDBF'), pale: tok('--accent-strong', '#C7F8E7'),
       deep: tok('--accent-deep', '#1C8383'), gone: tok('--slate', '#6B7482'), warn: tok('--fall', '#F39523'), cursor: tok('--cursor', '#DB78B1'), live: tok('--cursor-live', '#EB9AC6'), font: css.fontFamily || 'monospace' };
@@ -558,5 +556,5 @@
     return '<details class="nums"><summary>Numbers</summary>' + ((o && o.plan != null ? o.plan : crafts().indexOf('plan') >= 0) ? plan(D) : '') + '<p class="tcap">Sales of firms with foreign or joint ownership at the start, by status three years later. Trillion 2021 rubles except where billions are shown</p><div class="tablewrap"><table class="t2"><thead><tr><th>Status three years later</th><th>Window</th><th>Share of opening sales</th><th>Opening year</th><th>Three years later</th><th>Three years later, share of opening sales</th></tr></thead><tbody>' + body
       + '</tbody></table></div><p class="ref">A firm without a statement adds nothing to a year’s total. The closing amounts in the three ownership groups are recorded sales at firms with sales at both dates. The 2024 total includes a further 83 billion rubles.</p></details>';
   }
-  window.Truba = { mount, numbers, account, plan };
+  window.NothingToDeclare = { mount, numbers, account, plan };
 })();
