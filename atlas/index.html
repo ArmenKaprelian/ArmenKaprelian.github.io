@@ -19,7 +19,7 @@
 <title>Visibility Atlas ⌜Armen Kaprelian⌟</title>
 <meta name="description" content="Visibility Atlas: which Russian firms stay visible under sanctions, and which do not. Financial statements of Russian firms by place, year and group, 2012 to 2025.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="build" content="local preview 7b6cc82d5b92">
+<meta name="build" content="local preview 096b5b0272c9">
 <style>
 /* The atlas's and the explainer's Geist Mono, served from their own fonts/ folder (round 36, the author's decision of 2 November 2026, in
    place of IBM Plex Mono's fifteen subset files of round 20): Vercel's variable file, one face for every weight the pages use (400, 500 and
@@ -90,11 +90,11 @@ button, select { font: inherit; }
    variant on hover, the pressed state the solid accent fill with the stage colour as text; no left-edge bar anywhere; the side column's cards 3 px,
    the map overlays their quieter widths; squared corners everywhere but the round listed-state glyphs; focus shows the mark's four corner brackets
    instead of a ring. Fuchsia: a control acts on the map (the Layer and Go to cards, the zoom box, the REFERENCES and pulse buttons, the tile); green:
-   a panel only reads (the Under the cursor and chart cards, the legend, the note, the mix box, the scale bar, the strip, the method button). */
+   a panel only reads (the Under the cursor card, the legend, the note, the scale bar, the strip, the method button). */
 .btn { background: var(--control); color: var(--ink); border: 3px solid var(--cursor); border-radius: 0; padding: 4px 9px; cursor: pointer; position: relative; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }   /* interface labels in tracked capitals (round 10, the author's widening of T4) */
 .btn:hover { border-color: var(--cursor-live); }
 .btn:disabled { opacity: 0.4; cursor: default; }
-.ui { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }   /* the same for spans: the year label and value, the mix box title, the view label, the note's label */
+.ui { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }   /* the same for spans: the year label and value, the view label, the note's label */
 .u { text-transform: none; }   /* a unit symbol inside a tracked label keeps its case (km, m) */
 .btn[aria-pressed="true"], .btn.on { background: var(--cursor); color: var(--stage); border-color: var(--cursor); }
 .btn[aria-pressed="true"]:hover, .btn.on:hover { background: var(--cursor-live); border-color: var(--cursor-live); }
@@ -119,7 +119,11 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 .mapwrap { --lift: 0px; }
 .mapwrap.strip-open { --lift: 34px; }   /* the open line lifts the legend clear of itself (round 9's strip at 26 px, 34 px since round 10); since round 37 the zoom buttons sit inside the bar on a wide map and only a phone-width map's zoom column lifts with it */
 .mapwrap.strip-open.narrow { --lift: 58px; }   /* the two-line form on a phone-width map (round 12, part D) */
-.maplegend { position: absolute; left: 12px; bottom: calc(12px + var(--lift)); background: color-mix(in srgb, var(--panel) 92%, transparent); padding: 6px 8px; border-radius: 0; border: 2px solid var(--context); font-size: 12px; line-height: 1.3; max-width: calc(100% - 136px); max-height: calc(100% - 24px - var(--lift)); overflow-y: auto; box-sizing: border-box; }   /* a legend taller than the map (the industry legend on a phone) scrolls inside it (round 9) */   /* clears the right-hand column (the zoom box and the scale bar, 100 px) with margins */
+/* NOTE and the legend share the left edge. Only the panels accept pointer events.
+   The legend scrolls when its rows would reach the note on a short map. */
+.mapkeys { position: absolute; inset: 12px 0 calc(12px + var(--lift)); display: flex; flex-direction: column; align-items: flex-start; gap: 12px; pointer-events: none; }
+.mapkeys > * { margin-left: 12px; pointer-events: auto; }
+.maplegend { margin-top: auto; min-height: 0; background: color-mix(in srgb, var(--panel) 92%, transparent); padding: 6px 8px; border-radius: 0; border: 2px solid var(--context); font-size: 12px; line-height: 1.3; max-width: calc(100% - 136px); overflow-y: auto; box-sizing: border-box; }   /* a legend taller than the map (the industry legend on a phone) scrolls inside it (round 9) */   /* clears the right-hand column (the zoom box and the scale bar, 100 px) with margins */
 .lhead { display: flex; align-items: center; gap: 6px; }
 .lhead .ltitle { flex: 1 1 auto; min-width: 0; }
 .toggle { background: transparent; color: var(--muted); border: 3px solid var(--context); border-radius: 0; width: 26px; height: 24px; padding: 0; cursor: pointer; font-size: 12px; line-height: 1; flex: 0 0 auto; position: relative; display: grid; place-items: center; }
@@ -136,21 +140,11 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 .maplegend .row.p { text-transform: none; letter-spacing: 0; font-weight: 400; padding-left: 0; text-indent: 0; }   /* the legend's sentence lines stay mixed case */
 .lhead .ltitle { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; color: var(--context); }   /* the overlays' titles in the neon green (25 October) */
 .lhead .ltitle b { font-weight: 500; }
-.mapnote { position: absolute; right: 12px; top: 12px; background: color-mix(in srgb, var(--panel) 92%, transparent); padding: 6px 10px; border-radius: 0; border: 2px solid var(--context); font-size: 13px; color: var(--muted); max-width: 43%; box-sizing: border-box; }   /* 43 percent beside the legend's 53 (round 10: the wider type) */
+.mapnote { order: -1; flex: none; background: color-mix(in srgb, var(--panel) 92%, transparent); padding: 6px 10px; border-radius: 0; border: 2px solid var(--context); font-size: 13px; color: var(--muted); max-width: 43%; box-sizing: border-box; }
 .mapnote .nhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }   /* the title row with the toggle at the top right, as on every other panel (round 15, the author's rule of 26 October 2026; the toggle had stood at the left) */
 .mapwrap.narrow .mapnote { font-size: 11.5px; line-height: 1.3; max-width: 62%; }   /* a phone-width map: a smaller, wider note that ends above the scale bar (round 10) */
-.mapwrap:not(.narrow) .maplegend { max-width: min(calc(100% - 256px), 53%); }   /* the legend and the note never share the map's width (round 10) */
-.mapwrap.mix-on .maplegend { max-height: calc(100% - 74px - var(--lift)); }   /* with the mix box present the legend ends below its stub and scrolls inside (round 10) */
+.mapwrap:not(.narrow) .maplegend { max-width: min(calc(100% - 256px), 53%); }
 .mapnote .nlabel { color: var(--context); }
-.mixbox { position: absolute; left: 12px; top: 12px; z-index: 3; background: color-mix(in srgb, var(--panel) 92%, transparent); padding: 6px 10px 8px; border-radius: 0; border: 2px solid var(--context); font-size: 13px; width: 340px; max-width: calc(100% - 24px); box-sizing: border-box; }   /* the revenue mix (round 9: the industry layer's live breakdown */
-.mixbox .mhead { display: flex; align-items: center; gap: 6px; }
-.mixbox .mhead b { flex: 1 1 auto; min-width: 0; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; color: var(--context); }
-.mixbox .r { display: flex; align-items: baseline; gap: 6px; line-height: 1.45; }
-.mixbox .r .sw { flex: 0 0 auto; width: 12px; height: 12px; border-radius: 0; align-self: center; }
-.mixbox .r .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mixbox .r .pc { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.mixbox #mixrows { min-height: calc(9 * 1.45em); }
-.mixbox.closed { width: auto; }
 .zoombox { position: absolute; right: 12px; bottom: calc(12px + var(--lift)); z-index: 4; width: 220px; box-sizing: border-box; display: flex; flex-direction: row; gap: 4px; padding: 4px; border-radius: 0; border: 2px solid var(--cursor); background: color-mix(in srgb, var(--panel) 92%, transparent); }
 .zoombox .btn { flex: 0 0 40px; width: 40px; min-width: 0; height: 40px; padding: 0; display: grid; place-items: center; font-size: 22px; line-height: 1; font-weight: 500; }
 .zoombox #zoom-fit { flex: 1 1 auto; width: auto; display: flex; align-items: center; justify-content: center; gap: 10px; }   /* the fit button takes the row's remaining width and shows the zoom as a factor of the country view (round 12, part D) */
@@ -168,8 +162,11 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 @media (pointer: coarse) { .ctx > .zoombox .btn { height: 36px; } .ctx:not(.narrow) { height: 44px; } .mapwrap.strip-open:not(.narrow) { --lift: 44px; } }
 /* The cursor tile (round 9): the glance view that follows the cursor, its border in the cursor colour (muted at rest, full while
    the cursor moves), tabular monospace figures, a class-mix bar on the industry layer and a footer with the coordinate and the scale. */
-.tooltip { position: absolute; pointer-events: none; background: var(--panel); color: var(--ink); border: 2px solid var(--cursor); border-radius: 0; padding: 7px 9px; font-size: 13px; line-height: 1.35; max-width: min(320px, calc(100% - 16px)); display: none; z-index: 5; font-variant-numeric: tabular-nums; transition: border-color .15s; }
+/* A tile must wrap the same way before and after its left coordinate changes. */
+.tooltip { position: absolute; width: max-content; pointer-events: none; background: var(--panel); color: var(--ink); border: 2px solid var(--cursor); border-radius: 0; padding: 7px 9px; font-size: 13px; line-height: 1.35; max-width: min(320px, calc(100% - 16px)); display: none; z-index: 5; font-variant-numeric: tabular-nums; transition: border-color .15s; }
 .tooltip b { font-variant-numeric: tabular-nums; }
+.tooltip.refit { box-sizing: border-box; max-width: calc(50% - 18px); }  /* half a short map, less the pointer clearance and a small edge gap */
+.mapwrap.narrow .tooltip.docked.tight { line-height: 1.24; }  /* only if a full-width tile would cover the selected mark */
 .mapwrap.cursor-live .tooltip { border-color: var(--cursor-live); }
 .mapwrap.narrow .tooltip { max-width: 64%; font-size: 12px; padding: 5px 7px; line-height: 1.3; }
 .mapwrap.narrow .tooltip.docked { max-width: none; box-sizing: border-box; }   /* the docked tile on a phone map (round 14): the map's width less 12 px margins, set by the script as its outer width */
@@ -262,7 +259,7 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 .card.go .btn.info { border-color: var(--context); } .card.go .btn.info:hover { border-color: var(--context-live); }   /* the GO TO card's i in the green of every i (round 15, the author's item 5.3) */
 .card.go .btn[aria-pressed="true"]:hover { background: var(--go-live); border-color: var(--go-live); }
 .card h2 { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--context); margin: 0; font-weight: 500; }
-/* Collapse toggles on the six cards (the author's addition of 25 October, before step 5): the map overlays' square toggle at the right of the title row, in the neon green with the
+/* Collapse toggles on the cards (three since 6 December 2026, six before; the author's addition of 25 October, before step 5): the map overlays' square toggle at the right of the title row, in the neon green with the
    fuchsia focus corners; collapsed, a card shows its title row only; the state remembered per viewer; all open by default on every screen. */
 .chead { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
 .chead h2 { flex: 1 1 auto; min-width: 0; }
@@ -273,8 +270,6 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 .cread p { margin: 0 0 6px; }
 .cread p:last-child { margin-bottom: 0; }
 .cread .h { color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; font-size: 11px; }
-.mixbox .mread { font-size: 12px; line-height: 1.4; color: var(--muted); }
-.mixbox .mread p { margin: 0 0 6px; }
 .ctoggle { color: var(--context); }
 .card .cbody { margin-top: 8px; }   /* the card titles in the neon green at rest (the author's correction of 25 October; 14.4:1 on the panel) */
 .card .prov { color: var(--dim); font-size: 12px; margin-top: 6px; line-height: 1.35; }
@@ -286,12 +281,12 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 /* The surface grain (round 10, the author's item 22): one 128 px fractal-noise tile (feTurbulence, two octaves, stitched, desaturated) as a second background layer on every
    chrome surface, each pixel black or white with an alpha sized to the theme's surface so the lift and the drop are equal (about 6 levels, 2.5 percent of the range; the header and footer bands with their own alphas), composited normally; never on the map
    canvas or in the video; the audit's guard measures the text contrast on a grained patch against the plain surface (within 0.05). The nograin class clears it for that measure. */
-.card, .maplegend, .tooltip, .mixbox, .ctx, .zoombox, .mapnote, .popout, header, footer { background-image: var(--grain); background-size: 128px 128px; background-repeat: repeat; }
+.card, .maplegend, .tooltip, .ctx, .zoombox, .mapnote, .popout, header, footer { background-image: var(--grain); background-size: 128px 128px; background-repeat: repeat; }
 header, footer { background-color: var(--band); background-image: var(--grain-band); }   /* the bands (round 15): the stage and the panel grain */
 /* The title bars (round 15, the author's revision of 26 October 2026, for every panel): the row with the title, the i and the toggle on a bar halfway from the stage to black
    (#020307, the sRGB midpoint of #03060E and #000000). The bar spans the panel
    inside its border, as its top layer: over the GO TO card's graticule, which runs on under it. A collapsed panel is its bar. */
-.card > .chead, .maplegend > .lhead, .mapnote > .nhead, .mixbox > .mhead, .popout > .pohead { background-color: var(--bar); background-image: var(--grain-bar); background-size: 128px 128px; background-repeat: repeat; }
+.card > .chead, .maplegend > .lhead, .mapnote > .nhead, .popout > .pohead { background-color: var(--bar); background-image: var(--grain-bar); background-size: 128px 128px; background-repeat: repeat; }
 .card > .chead { margin: -8px -10px 0; padding: 8px 10px; }
 .card.collapsed > .chead { margin-bottom: -8px; }
 .maplegend > .lhead { margin: -6px -8px 0; padding: 5px 8px; }
@@ -300,11 +295,8 @@ header, footer { background-color: var(--band); background-image: var(--grain-ba
 .mapnote > .nhead { margin: -6px -10px 0; padding: 6px 10px; }
 .mapnote > .lbody { margin-top: 6px; }
 .mapnote:has(> .lbody[hidden]) > .nhead { margin-bottom: -6px; }
-.mixbox > .mhead { margin: -6px -10px 0; padding: 6px 10px; }
-.mixbox > #mixbody { margin-top: 6px; }
-.mixbox.closed > .mhead { margin-bottom: -8px; }
 .popout > .pohead { margin: -8px -10px 0; padding: 8px 10px; }
-.nograin .card, .nograin .maplegend, .nograin .tooltip, .nograin .mixbox, .nograin .ctx, .nograin .zoombox, .nograin .mapnote, .nograin .popout, .nograin header, .nograin footer, .nograin .card > .chead, .nograin .maplegend > .lhead, .nograin .mapnote > .nhead, .nograin .mixbox > .mhead, .nograin .popout > .pohead { background-image: none; }
+.nograin .card, .nograin .maplegend, .nograin .tooltip, .nograin .ctx, .nograin .zoombox, .nograin .mapnote, .nograin .popout, .nograin header, .nograin footer, .nograin .card > .chead, .nograin .maplegend > .lhead, .nograin .mapnote > .nhead, .nograin .popout > .pohead { background-image: none; }
 
 .method .mtext p { margin: 0 0 6px; }
 .method .mtext h3 { font-size: 12px; margin: 6px 0 2px; color: var(--muted); }
@@ -408,11 +400,8 @@ header, footer { background-color: var(--band); background-image: var(--grain-ba
 @media (max-width: 900px) { .minimap { display: none; } }
 @media (min-width: 901px) { .presets { display: none; } }
 @media (prefers-reduced-motion: reduce) { .minimap.drawn .city .ld { animation: none; } }
-.groupnote { color: var(--muted); font-size: 12px; line-height: 1.4; margin: 8px 0 0; }
 canvas.chart { width: 100%; height: 170px; display: block; }
-@media (min-width: 901px) { canvas.chart.pop { height: 124px; cursor: zoom-in; } canvas.chart.pop.out { outline: 2px solid var(--context); outline-offset: 2px; } #groupchart { height: 170px; } }   /* round 15 (the author's item 5.4): compact in the column, a click enlarges the chart over the map */
-#oddschart.chart { height: 540px; } /* Two separately labelled samples, at the existing readable type size. */
-@media (min-width: 901px) { #cellchart { cursor: zoom-in; } #cellchart.out { outline: 2px solid var(--context); outline-offset: 2px; } }   /* round 17 (the author's request): the Under the cursor chart pops out like the three above, at its own 170 px in the card */
+@media (min-width: 901px) { #cellchart { cursor: zoom-in; } #cellchart.out { outline: 2px solid var(--context); outline-offset: 2px; } }   /* round 17 (the author's request): the Under the cursor chart pops out over the map, at its own 170 px in the card (the column's three chart cards went on 6 December 2026) */
 /* The pop-out (round 15): the chart enlarged over the map beside its card, joined to the card by a short line across the gap; a click on it, on its card's chart or
    Escape puts it back. No dragging. */
 .popout { position: absolute; right: 12px; z-index: 7; box-sizing: border-box; background-color: color-mix(in srgb, var(--panel) 95%, transparent); border: 3px solid color-mix(in srgb, var(--context) 28%, var(--panel)); padding: 8px 10px 6px; cursor: zoom-out; opacity: 1; transition: opacity 0.15s; }   /* the panel at 95 percent, the map faint through it (the author's pick of 27 October 2026, after 80 and 90; opaque before); at rest the border the green at 28 percent over the panel (40 before), the card's green under the pointer */
@@ -433,7 +422,7 @@ canvas.chart { width: 100%; height: 170px; display: block; }
 .kv .sub { display: block; color: var(--muted); font-weight: 400; font-size: 12px; line-height: 1.3; }
 .ksw { display: inline-block; width: 11px; height: 11px; vertical-align: -1px; margin-right: 6px; }
 .kv .full { grid-column: 1 / -1; min-width: 0; }
-.kv .mix { display: grid; gap: 1px; }
+.kv .mix { display: grid; gap: 1px; align-content: start; min-height: calc(8 * 16.8px + 7px); }   /* the revenue mix under the LEADING row (6 December 2026; in a box on the map before): seven divisions and "other divisions" at 12 px and a line height of 1.4, so the block keeps the height of its eight lines and the chart under it stays where it is */
 .kv .mix .r { display: flex; align-items: baseline; gap: 6px; font-size: 12px; color: var(--muted); line-height: 1.4; }
 .kv .mix .r .ksw { flex: 0 0 auto; align-self: center; margin-right: 0; }
 .kv .mix .r .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -537,16 +526,17 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
     <canvas id="field" aria-hidden="true"></canvas>
     <canvas id="marks" aria-hidden="true"></canvas>
     <canvas id="overlay"></canvas>
-    <div class="maplegend" id="legend"><div class="lhead"><div class="ltitle" id="legendtitle"></div><button class="btn info linfo" id="legendinfo" type="button" aria-pressed="false" aria-controls="legendbody" aria-label="Show how to read the legend" title="Show how to read the legend" hidden>i</button><button class="toggle" id="legendtoggle" type="button" aria-expanded="true" aria-controls="legendbody" aria-label="Collapse the legend"></button></div><div class="lbody" id="legendbody"></div></div>
-    <div class="mixbox" id="mixbox" hidden><div class="mhead"><b id="mixtitle">Revenue mix</b><button class="btn info linfo" id="mixinfo" type="button" aria-pressed="false" aria-controls="mixread" aria-label="Show how to read the revenue mix" title="SHOW HOW TO READ THE REVENUE MIX">i</button><button class="toggle" id="mixtoggle" type="button" aria-expanded="true" aria-controls="mixbody" aria-label="Collapse the revenue mix"></button></div><div id="mixbody"><div class="mread" id="mixread" hidden></div><div class="mkey" id="mixkey"><div class="r muted" id="mixunit"></div><div id="mixrows"></div></div></div></div>
-    <div class="mapnote" id="mapnote"><div class="nhead"><span class="nlabel ui" id="notelabel">Note</span><button class="toggle" id="notetoggle" type="button" aria-expanded="true" aria-controls="notebody" aria-label="Collapse the note"></button></div><div class="lbody" id="notebody"></div></div>
+    <div class="mapkeys">
+      <div class="maplegend" id="legend"><div class="lhead"><div class="ltitle" id="legendtitle"></div><button class="btn info linfo" id="legendinfo" type="button" aria-pressed="false" aria-controls="legendbody" aria-label="Show how to read the legend" title="Show how to read the legend" hidden>i</button><button class="toggle" id="legendtoggle" type="button" aria-expanded="true" aria-controls="legendbody" aria-label="Collapse the legend"></button></div><div class="lbody" id="legendbody"></div></div>
+      <div class="mapnote" id="mapnote"><div class="nhead"><span class="nlabel ui" id="notelabel">Note</span><button class="toggle" id="notetoggle" type="button" aria-expanded="true" aria-controls="notebody" aria-label="Collapse the note"></button></div><div class="lbody" id="notebody"></div></div>
+    </div>
     <div class="zoombox" id="zoombox" role="group" aria-label="Zoom">
       <button class="btn" type="button" id="zoom-in" aria-label="Zoom in" title="ZOOM IN (+)">+</button>
       <button class="btn" type="button" id="zoom-out" aria-label="Zoom out" title="ZOOM OUT (−)">−</button>
       <button class="btn" type="button" id="zoom-fit" aria-label="Fit the whole country" title="FIT THE WHOLE COUNTRY (0)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="zf" id="zoomfactor" aria-hidden="true">×1.0</span></button>
     </div>
     <div class="ctx" id="ctxstrip"><svg class="glyph" id="ctxglyph" viewBox="0 0 22 22" aria-hidden="true"><path id="ctxpathA" pathLength="100" d=""></path><path id="ctxpathB" pathLength="100" d="" class="out"></path></svg><div class="ctxt" id="ctxtext"><div class="lead" id="ctxlead"><span class="t" id="ctxA"></span><span class="t hid" id="ctxB"></span></div></div><button class="toggle" id="ctxtoggle" type="button" aria-expanded="true" aria-controls="ctxtext" aria-label="Collapse the context line"></button></div>
-    <div class="popout" id="popout" hidden role="dialog" aria-modal="false" aria-labelledby="potitle"><div class="pohead"><span class="potitle" id="potitle"></span><span class="pohint">Click to put back</span></div><canvas id="pochart" aria-hidden="true"></canvas><p class="groupnote" id="pogroupnote" hidden></p></div>
+    <div class="popout" id="popout" hidden role="dialog" aria-modal="false" aria-labelledby="potitle"><div class="pohead"><span class="potitle" id="potitle"></span><span class="pohint">Click to put back</span></div><canvas id="pochart" aria-hidden="true"></canvas></div>
     <div class="tooltip tile" id="tip"><div id="tipbody"></div><div class="t-foot" id="tipfoot"><span class="coord"><span class="num" id="tlat"></span> <span id="tlatH"></span>, <span class="num" id="tlon"></span> <span id="tlonH"></span></span><span class="scale">1 px = <span class="num" id="tscale"></span><span id="tunit"></span></span><span class="firms" id="tfirmsw" hidden><span class="num" id="tfirms"></span> firms in view</span></div></div>
   </div>
   <aside class="side">
@@ -578,30 +568,8 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
       <div class="cbody" id="cb-cursor">
       <div class="cread" id="cr-cursor" hidden></div>
       <div class="kv" id="cellinfo"><span class="muted">Hover a cell</span><b></b></div>
-      <canvas class="chart" id="cellchart" aria-label="Share with a statement in the hovered cell, by year"></canvas>
+      <canvas class="chart" id="cellchart" aria-label="Share with a statement by year, in the cell under the cursor or in Russia"></canvas>
       <div class="profile" id="cellprofile" hidden></div>
-      </div>
-    </section>
-    <section class="card" id="card-odds">
-      <div class="chead" id="ch-odds"><h2 id="h2-odds">Adjusted odds ratios for statement availability</h2><button class="btn info cinfo" id="ci-odds" type="button" aria-expanded="false" aria-controls="cr-odds" aria-label="How to read this chart" title="HOW TO READ THIS CHART">i</button><button class="toggle ctoggle" id="ct-odds" type="button" aria-expanded="true" aria-controls="cb-odds" aria-label="Collapse the card"></button></div>
-      <div class="cbody" id="cb-odds">
-      <div class="cread" id="cr-odds" hidden></div>
-      <canvas class="chart pop" id="oddschart" aria-label="Adjusted odds ratios for statement availability on a logarithmic scale. The upper panel covers firms that had a statement the year before and remained registered and eligible. It compares preceding-year asset quintiles Q5 (largest) and Q2 with Q1 (smallest) in 2020–2024. The lower panel compares eligible firms on the sanctions list alone with firms on no list in the annual model for 2019–2024. One means equal adjusted odds."></canvas>
-      </div>
-    </section>
-    <section class="card" id="card-national">
-      <div class="chead" id="ch-national"><h2 id="h2-national">National availability by year</h2><button class="btn info cinfo" id="ci-national" type="button" aria-expanded="false" aria-controls="cr-national" aria-label="How to read this chart" title="HOW TO READ THIS CHART">i</button><button class="toggle ctoggle" id="ct-national" type="button" aria-expanded="true" aria-controls="cb-national" aria-label="Collapse the card"></button></div>
-      <div class="cbody" id="cb-national">
-      <div class="cread" id="cr-national" hidden></div>
-      <canvas class="chart pop" id="natchart" aria-label="Share of firms with a statement by year"></canvas>
-      </div>
-    </section>
-    <section class="card" id="card-groups">
-      <div class="chead" id="ch-groups"><h2 id="h2-groups">Groups, 2021 to 2024</h2><button class="btn info cinfo" id="ci-groups" type="button" aria-expanded="false" aria-controls="cr-groups" aria-label="How to read this chart" title="HOW TO READ THIS CHART">i</button><button class="toggle ctoggle" id="ct-groups" type="button" aria-expanded="true" aria-controls="cb-groups" aria-label="Collapse the card"></button></div>
-      <div class="cbody" id="cb-groups">
-      <div class="cread" id="cr-groups" hidden></div>
-      <canvas class="chart pop" id="groupchart" aria-label="Share with a statement by ownership and legal form, 2021 and 2024" aria-describedby="groupnote"></canvas>
-      <p class="groupnote" id="groupnote"></p>
       </div>
     </section>
   </aside>
@@ -622,7 +590,7 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
 <script src="data/basemap.js"></script>
 <script src="data/cells100.js"></script>
 <script src="data/series.js"></script>
-<script src="data/statesplit.js"></script>   <!-- the Groups card's state-run row (round 24, M14) -->
+<script src="data/statesplit.js"></script>   <!-- the state-run figures in the state-related layer's reading text (round 24, M14; the Groups card went on 6 December 2026) -->
 <script src="data/cellsyears.js"></script>
 <script src="data/atlas-grids.js" onerror="this.remove()"></script>
 <script src="data/regions.js" onerror="this.remove()"></script>

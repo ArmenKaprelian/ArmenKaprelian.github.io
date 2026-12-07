@@ -274,13 +274,14 @@
       function label(k, of, strip) { var lab = svgLabel(names, k, { name: NAME[k], of: of ? count(cfg.n(k, year, plot)) : null, strip: strip, plate: true, platePad: 2.5 }); lab.H = lab.fs * 1.4; return lab; }      // H: the plate's height
       // A flag: a thread straight up (or down) from one of the firm's discs, and the name on a hairline at its end, in
       // the free space nearest the firm's last disc.
-      function flag(k, lab) {
+      function flag(k, lab, only) {
         var ms = all[k], w = lab.w, H = lab.fs * 1.06 + 5, last = ms[ms.length - 1], best = null;          // H: from the hairline up to the plate's top
         ms.forEach(function (m) {
           [-1, 1].forEach(function (side) {
             var x0 = side < 0 ? m.x - w - 5 : m.x, x1 = side < 0 ? m.x : m.x + w + 5;
             if (x0 < f.m.l + 2 || x1 > f.W - 2) return;
             [-1, 1].forEach(function (dir) {
+              if (only && dir !== only) return;
               var eraRow = f.y1 - 5.5, levels = [], ys0;
               for (ys0 = m.y + dir * (dir < 0 ? 13 : 13 + H); dir < 0 ? ys0 - H >= f.y1 + 1.5 : ys0 <= f.y0 - 4; ys0 += dir * 3) levels.push(ys0);
               if (dir < 0) levels.push(eraRow);          // above the plot, on the base line of the era labels
@@ -299,6 +300,10 @@
           });
         });
         if (!best) return false;
+        // No name belongs on a panel heading row. On the desktop size chart, WebKit
+        // can also fit the practice above an earlier disc inside the plot in 2023.
+        var practiceBelow = k === 'b' && fig.dataset.fig === 'o3' && matchMedia('(min-width: 78rem)').matches;
+        if (!only && ((eras.length && best.ys === f.y1 - 5.5) || (practiceBelow && best.dir < 0))) return flag(k, lab, 1);
         var tx = best.side < 0 ? best.m.x - 5 - w : best.m.x + 5, shelfTo = best.side < 0 ? best.m.x - w - 5 : best.m.x + w + 5;
         lab.at(tx, best.ys - 4.5);
         thread(names, k, 'M' + best.m.x.toFixed(1) + ' ' + (best.m.y + best.dir * 5.5).toFixed(1) + 'V' + best.ys.toFixed(1) + 'H' + shelfTo.toFixed(1));      // after the name: its plate ends at the hairline
@@ -341,7 +346,7 @@
               return !!box;
             });
           }
-          if (!box && marked) {            // the row of the era labels, the name alone
+          if (!box && marked && !eras.length) {            // the row of the era labels, the name alone, and only in a plot with no panel head: the heads' row is never the last resort
             lab.g.remove(); lab = label(k, false, false);
             var right = f.W - f.m.r - 2 - (taken.length && taken[taken.length - 1].y1 < f.y1 ? taken[taken.length - 1].x1 - taken[taken.length - 1].x0 + 14 : 0);
             box = { x0: right - lab.w, x1: right, y0: f.y1 - 6 - lab.H, y1: f.y1 - 6 };

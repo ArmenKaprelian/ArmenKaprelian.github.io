@@ -1,6 +1,6 @@
 # Visibility Atlas: a guide for AI agents
 
-Rebuilt from the atlas’s data when the atlas was published on 6 December 2026.
+Rebuilt from the atlas’s data when the atlas was published on 7 December 2026.
 
 You are helping someone who is looking at the Visibility Atlas, at https://armenkaprelian.com/atlas/ on the author's site. This guide describes everything the atlas shows: its data and terms, each view and layer, every panel and control, the findings it states and the limits it sets. Its paragraphs are numbered so you can cite them (for example, "guide 5.3").
 
@@ -28,15 +28,15 @@ You are helping someone who is looking at the Visibility Atlas, at https://armen
 
 2.4. Statement availability. A statement is available when the release holds the firm's filing for that year. Files not explicitly identified as imputed by the RFSD authors are treated as non-imputed. A share with a statement is the fraction of a group's eligible firms in a year that have one. Every share in the atlas is of one year's population. It compares years, not the same firms followed over time, unless a text says it follows firms (2.16).
 
-2.5. Registered at year-end. Eligible firms that are also registered at the end of the financial year. It is the second population in the national chart (9.3) and the second line of the Statement share tile (5.2).
+2.5. Registered at year-end. Eligible firms that are also registered at the end of the financial year. It is the second line of the Statement share tile (5.2).
 
-2.6. Providers and years. Rosstat supplied the statements before 2019 and the Federal Tax Service (FNS) supplies them from 2019. The national chart shades the FNS years and breaks its lines between 2018 and 2019. 2011 has no statements. 2012 and 2013 have statements but no coordinates, so the map starts in 2014. 2025 is the flagged latest-year extension, written 2025* in most titles, notes and the context line.
+2.6. Providers and years. Rosstat supplied the statements before 2019 and the Federal Tax Service (FNS) supplies them from 2019. The Under the cursor chart shades the FNS years and breaks its lines between 2018 and 2019. 2011 has no statements. 2012 and 2013 have statements but no coordinates, so the map starts in 2014. 2025 is the flagged latest-year extension, written 2025* in most titles, notes and the context line.
 
 2.7. The five sources are the sanctions list, the Russian government's list of strategic firms, the Russian president's list of strategic firms, the 2020 filing-exemption list, and the decree list. The RFSD's authors provided them on request. They are fixed memberships, not dated designations: a firm on a list stays in the group in every year.
 - Firms on the five lists (treated): firms on at least one list. "Treated" names the study's group, not an effect.
 - Comparison group: firms with no match on any of the five lists.
 - Firms whose membership is unknown are kept apart from the comparison group.
-- Sanctions list only: firms matched to the sanctions list and none of the other four (9.2).
+- Sanctions list only: firms matched to the sanctions list and none of the other four (11.4).
 
 2.8. List years on the map. The map uses the earliest sanctions-list year, including inferred dates. Earlier years are shown from 2014. The map assigns 2020 to filing-exemption-only matches and shows other undated matches in red from 2014. The replay button excludes undated matches and counts only firms present in the selected year. Of the 4,803 firms on the lists, 594 are on lists without dates and are red from 2014.
 
@@ -50,7 +50,7 @@ You are helping someone who is looking at the Visibility Atlas, at https://armen
 
 2.13. Ownership and legal form come from the registry's codes (OKFS and OKOPF), grouped as the chapter groups them.
 - State-related firms: ownership code for state or municipal ownership, mixed ownership with state participation, or state-corporation ownership.
-- State and municipal enterprises: These enterprises operate assets owned by the federal government, a region, or a municipality and issue no shares. The registry calls this legal form a “unitary enterprise.” The group shown here includes those also recorded as state-related. They are about half of the state-related firms, and 86% of those shown were municipal in 2024.
+- State and municipal enterprises: These enterprises operate assets owned by the federal government, a region, or a municipality and issue no shares. The registry calls this legal form a “unitary enterprise.” The atlas's figures for them count those also recorded as state-related. They are about half of the state-related firms, and 86% of them were municipal in 2024.
 - The codes do not establish operational control or disclosure protection.
 
 2.14. Industry. Firms are classed by division, the two-digit OKVED 2 code, which is identical to NACE Rev. 2 at two digits. The atlas uses NACE Rev. 2 division names and shows the code in brackets, as in "Wholesale trade (46)." The industry layer groups divisions into nine classes (5.7).
@@ -67,9 +67,9 @@ You are helping someone who is looking at the Visibility Atlas, at https://armen
 
 3.1. The header gives the title, the subtitle, the author line and the dissertation's title. Where it has room it also gives the chapter the atlas belongs to, "Chapter 2: Opacity," a link to that chapter on the author's site. REFERENCES at its right opens the reference panel (13), and HOME beside it leads to the author's site.
 
-3.2. The map fills the left. Over it sit the legend (7.1), the revenue mix box on the industry layer (7.2), the NOTE (7.3), the zoom buttons (7.5), and along its bottom edge the context line (7.4), the map's footer, with the zoom buttons at its right end (7.5).
+3.2. The map fills the left. Over it sit the legend (7.1), the NOTE (7.2), the zoom buttons (7.4), and along its bottom edge the context line (7.3), the map's footer, with the zoom buttons at its right end (7.4).
 
-3.3. The side column holds six cards: LAYER (8.1), GO TO (8.4), UNDER THE CURSOR (6.2), ADJUSTED ODDS RATIOS FOR STATEMENT AVAILABILITY (9.2), NATIONAL AVAILABILITY BY YEAR (9.3) and GROUPS, 2021 TO 2024 (9.4). Each card's i button opens its reading text. On the three chart cards it gives what the chart shows, its findings, the question behind it and its source. On LAYER it opens the METHOD text (8.1), on GO TO the instructions for moving the map (10.1 to 10.3), and on UNDER THE CURSOR an account of its rows, chart and disclosure rules. The legend and the mix box have i buttons of their own. The triangle buttons collapse the cards, the legend, the mix box and the NOTE.
+3.3. The side column holds three cards: LAYER (8.1), GO TO (8.4) and UNDER THE CURSOR (6.2). Each card's i button opens its reading text. On LAYER it opens the METHOD text (8.1), on UNDER THE CURSOR an account of its rows, revenue mix, chart and disclosure rules, and on GO TO the instructions for moving the map (10.1 to 10.3). The legend has an i button of its own. The triangle buttons collapse the cards, the legend and the NOTE.
 
 3.4. The footer holds the author's name, the email address with a copy button, TEACH YOUR AGENT, which copies the link to this guide, a link to the author's website, buttons for the author's X account and for sharing on X, and the data credit line: "RFSD v3.1.0, CC BY 4.0 · geoBoundaries gbOpen, CC BY 4.0 · OpenStreetMap, ODbL 1.0."
 
@@ -133,9 +133,10 @@ The atlas computes this comparison from its address files. The chapter does not 
 
 ## 6. Hovering: the tile and Under the cursor
 
-6.1. The tile. Hovering the map opens a tile at the cursor. Its first line names the region and, in the Cells view on every layer but Change: state-related, ends with a red number: the firms on the five lists present in the layer's year at coordinates inside the hovered cell, counted at the cell's own size. A cell without them shows 0. The next lines give the layer's values for the cell, square, pixel, pair or region, with counts of firms. Then come the coordinates and the pixel size ("1 px = 7.4 km"). The tile gives the values of the cell, square or pixel. The region's own figures appear on the context line (7.4).
+6.1. The tile. Hovering the map opens a tile at the cursor. Its first line names the region and, in the Cells view on every layer but Change: state-related, ends with a red number: the firms on the five lists present in the layer's year at coordinates inside the hovered cell, counted at the cell's own size. A cell without them shows 0. The next lines give the layer's values for the cell, square, pixel, pair or region, with counts of firms. Then come the coordinates and the pixel size ("1 px = 7.4 km"). The tile gives the values of the cell, square or pixel. The region's own figures appear on the context line (7.3).
 
-6.2. UNDER THE CURSOR repeats the tile's values as labelled rows and adds a chart and the profile. The card and its enlarged chart update as the pointer crosses each cell. When the pointer enters the sidebar or the enlarged chart, both keep showing the last cell crossed. In the Firms view it also lists the firms on the five lists nearby. Every share comes with its count of firms. The chart plots the share of located eligible firms with a statement in that cell by financial year, leaving out years with fewer than 50 firms. On a 1 km square it plots the surrounding 25 km cell. The 1 km city cells plot 2019 to 2024. The 250 m cells and the 5 km density cells carry 2021 only and have no chart. On the shared-pairs layer it plots the firms at shared pairs against those elsewhere. The state-related layer shows a note in place of a chart.
+6.2. UNDER THE CURSOR repeats the tile's values as labelled rows and adds a chart and the profile. The card and its enlarged chart update as the pointer crosses each cell. When the pointer enters the sidebar or the enlarged chart, both keep showing the last cell crossed. In the Firms view it also lists the firms on the five lists nearby. Every share comes with its count of firms. On Leading industry by year the rows under LEADING give the revenue mix of the cell, square, pixel or pair under the cursor: each division's share of nominal revenue among firms with a statement and a positive revenue value, the eight largest divisions and then the rest, in the layer's colours. The chart plots the share of located eligible firms with a statement in that cell by financial year, leaving out years with fewer than 50 firms. On a 1 km square it plots the surrounding 25 km cell. The 1 km city cells plot 2019 to 2024. The 250 m cells and the 5 km density cells carry 2021 only and have no chart. On the shared-pairs layer it plots the firms at shared pairs against those elsewhere. The state-related layer shows a note in place of a chart.
+With the cursor on no cell or mark, the card describes Russia. This is its state when the atlas opens, after a change of view, layer or year, and once the pointer has stayed for half a second on a part of the map where nothing is drawn. REGION reads Russia, and the rows give the national figures the layer has for its year. Statement share by year and Firm density, 2021 give the located firms and their share with a statement. Change, 2024 against 2021 and Change: state-related give both years and the change. Leading industry by year gives the firms with a revenue value, the leading division, the revenue mix summed over every 100 km cell of the year, and the share of revenue of firms on the five lists. Locations shared by 100+ firms gives the firms at shared pairs and the share with a statement there and elsewhere. List members, 2021 gives the located firms and those on the five lists, and Usable 2021 accounts gives the size of the 2021 cash sample. Median revenue change has no national figure, so the card shows the region alone. In the Firms view the rows give the year's firms on no list, their coordinate pairs, their statements and the firms on the five lists, and on Leading industry by year the mix summed over every coordinate pair. The chart then plots Russia's share with a statement by year, among located eligible firms in the Cells view and among firms on no list in the Firms view. On the shared-pairs layer it plots the firms at shared pairs against those elsewhere.
 
 6.3. In the Firms view the tile describes the pixel or pair at the cursor: its firms on no list and their coordinate pairs, how many have a statement that year, on the industry layer the leading division's share of revenue there, and the firms on the five lists nearby, split into red (with a statement), hollow (without) and "List: later" (the map’s list year is later than the slider year). A line gives the firms in view. Under the cursor gives their count and the radius it searched.
 
@@ -154,15 +155,13 @@ Display names come from the list files, in Latin letters, with the legal form ab
 
 7.1. The legend (bottom left of the map) gives the layer's title with its year and grid, its classes, and the grey and red keys. Its i button shows the reading side: how the colour, the red number and the pixel blocks are read at the current zoom.
 
-7.2. REVENUE MIX appears on Leading industry by year. It gives the revenue mix of what lies under the cursor, or of the whole view when the cursor is off the map. It shows each division's share of nominal revenue among firms with a statement and a positive revenue value, the eight largest divisions and then the rest, in the industry layer's colours. Its first line says what it sums: 100 km cells, 1 km squares or coordinate pairs in view.
+7.2. NOTE states the layer's national figures for the year shown, such as the year's share with a statement and the data provider, or the Firms view's totals.
 
-7.3. NOTE states the layer's national figures for the year shown, such as the year's share with a statement and the data provider, or the Firms view's totals.
+7.3. The context line runs along the bottom of the map as its footer, with the outline of the place it describes at its left and the zoom buttons (7.4) at its right end. It gives one sentence about the place under the camera for the layer and year shown: the country at the national view, the region under the cursor or at the map's centre, or a city window when zoomed into one. On most layers the sentence gives the place's firms and its share with a statement, and in years other than 2021 the change against 2021. On Change, 2024 against 2021 it gives the shares in 2021 and 2024, on Leading industry by year the leading division and its share of revenue, on List members, 2021 how many of the place's firms are on the five lists, and in the Firms view the year's firms on no list, their coordinate pairs and the firms on the lists. A region's figures count the firms registered in the region. On a narrow map, such as a phone's, the line starts collapsed, opens in two rows with a shorter sentence, and the triangle at its right end collapses it. On a wider map it is always shown. Once in a while, when nothing moves, a tip on using the page takes its place.
 
-7.4. The context line runs along the bottom of the map as its footer, with the outline of the place it describes at its left and the zoom buttons (7.5) at its right end. It gives one sentence about the place under the camera for the layer and year shown: the country at the national view, the region under the cursor or at the map's centre, or a city window when zoomed into one. On most layers the sentence gives the place's firms and its share with a statement, and in years other than 2021 the change against 2021. On Change, 2024 against 2021 it gives the shares in 2021 and 2024, on Leading industry by year the leading division and its share of revenue, on List members, 2021 how many of the place's firms are on the five lists, and in the Firms view the year's firms on no list, their coordinate pairs and the firms on the lists. A region's figures count the firms registered in the region. On a narrow map, such as a phone's, the line starts collapsed, opens in two rows with a shorter sentence, and the triangle at its right end collapses it. On a wider map it is always shown. Once in a while, when nothing moves, a tip on using the page takes its place.
+7.4. The zoom buttons, at the right end of the context line (in a column above it on a narrow map): + and − zoom, and the bracket button fits the country. The ×1.0 readout gives the zoom relative to that fit.
 
-7.5. The zoom buttons, at the right end of the context line (in a column above it on a narrow map): + and − zoom, and the bracket button fits the country. The ×1.0 readout gives the zoom relative to that fit.
-
-7.6. City names are printed on the map. A watermark of the author's initials sits near the bottom of the map.
+7.5. City names are printed on the map. A watermark of the author's initials sits near the bottom of the map.
 
 ## 8. The LAYER and GO TO cards
 
@@ -176,25 +175,9 @@ Display names come from the list files, in Latin letters, with the legal form ab
 
 8.5. FIND searches the firms on the five lists by name, in Latin or Cyrillic letters. Arrow keys move through the matches, and Enter or a click chooses one. The atlas then switches to the Firms view, moves to a year in which the firm is present if needed, and flies to it. Escape closes the list, then clears the text.
 
-## 9. The chart cards
+## 9. The enlarged chart
 
-9.1. On screens wider than 900 px, a click on any chart in the column, the Under the cursor chart included, enlarges it over the map. A click or Escape puts it back.
-
-9.2. ADJUSTED ODDS RATIOS FOR STATEMENT AVAILABILITY. Two panels show adjusted odds ratios from the chapter's binary logit models with industry, region, legal-form and ownership fixed effects and year effects. Both logarithmic axes span 0.3 to 5, with ticks at 0.5, 1, 2 and 4. Each reference line reads '1 = equal odds'. Values below 1 mean lower adjusted odds than the reference group, and values above 1 mean higher odds. Whiskers show 95% confidence intervals, with standard errors clustered by industry and region. The upper panel covers firms that had a statement the year before and remained registered and eligible. Each year, firms are ranked by their preceding-year total assets, from Q1 (smallest) to Q5 (largest). The lower panel covers eligible firms in the annual list membership model.
-- Q5 (largest) vs Q1 compares the odds of having a statement again the following year in the largest and smallest asset quintiles (Table B.4). Dots for 2020 to 2024 fall between 3 and 4, highest in 2022 and 2023.
-- Q2 vs Q1 compares the second asset quintile with the smallest in the same years and sample. Dots are near 2, without whiskers.
-- Sanctions list only compares the odds of an available statement for firms on the sanctions list alone with those for firms on none of the five lists (Figure 2.8 and Table B.6). Dots for 2019 to 2024 start above 1, fall below 1 in 2021 and reach their lowest level in 2024.
-The chart prints no values. Read levels from its axis and do not quote exact ratios beyond those in the card's text.
-In 2014–2018 and 2020–2024, larger firms had higher adjusted odds of having a statement again the following year. Compared with 2021, the Q5 vs Q1 odds ratio was 13.1% higher in 2022 (95% confidence interval, 6.2% to 20.4%) and 9.2% higher on average in 2023–2024 (95% confidence interval, 2.0% to 16.9%). Excluding wholesale trade reduced the estimated increase for 2023–2024. Among eligible firms in the 2024 model, firms on the sanctions list alone had 43% lower adjusted odds of an available statement than firms on no list (95% confidence interval, 10% to 64% lower).
-
-9.3. NATIONAL AVAILABILITY BY YEAR. The share of firms with a statement by financial year, 2012 to 2025*, for two populations: the year's eligible firms and those of them registered at year-end (Table B.1). The FNS years from 2019 are shaded, and the lines break between 2018 and 2019. On Statement share by year and Leading industry by year, a dashed line marks the year shown. The chart prints its end values: eligible 64.3% and registered 72.1% in 2025*. The NOTE on Statement share by year gives the eligible share for each year on the slider, for example 36.9% in 2014, 63.4% in 2021 and 66.3% in 2024.
-
-9.4. GROUPS, 2021 TO 2024. The share of eligible firms with a statement in 2021 and 2024, by ownership and legal form, with the change in percentage points (the column header reads "change (pp)"):
-- joint-stock companies: 73.0% to 78.2%, +5.2
-- private firms: 64.2% to 67.2%, +3.0
-- state-related firms: 69.8% to 61.3%, −8.5
-- state and municipal enterprises: 70.1% to 48.8%, −21.3
-The state and municipal enterprises shown here are about half of the state-related firms and carry the whole decline. The other state-related firms rise, from 69.5% to 73.7%. The visible note explains their public ownership and absence of shares, and gives the municipal share. The card's i text adds that the declines are concentrated in 2024 (Figures 2.2 and 2.3).
+9.1. On screens wider than 900 px, a click on the Under the cursor chart enlarges it over the map. A click or Escape puts it back.
 
 ## 10. Driving the atlas
 
@@ -213,17 +196,17 @@ The ending _fit in place of the coordinates fits the country, as in #cells_share
 
 10.5. City anchors. #Moscow opens the Moscow view and #Moscow-firms the same in the Firms view. Every city under GO TO works the same way, with hyphens for spaces (#St-Petersburg, #Nizhny-Novgorod, #Rostov-on-Don). #Russia fits the country, and #Central-Moscow opens the 250 m cells.
 
-## 11. Findings as the atlas states them
+## 11. Findings
 
-11.1. National availability rises from 63.4% of eligible firms in 2021 to 66.3% in 2024 (Table B.1). This series is the national level against which the group, size and list comparisons are read.
+11.1. National availability rises from 63.4% of eligible firms in 2021 to 66.3% in 2024 (Table B.1). The NOTE on Statement share by year gives the eligible share for each year on the slider, for example 36.9% in 2014 (7.2). This series is the national level against which the group, size and list comparisons are read.
 
-11.2. Groups. From 2021 to 2024 availability falls among state-related firms, all of it among the state and municipal enterprises shown here, and rises among private firms and joint-stock companies (9.4). The atlas calls these population comparisons the chapter's clearest findings on the sanctions period. It says the chapter's opacity model organizes them without predicting them.
+11.2. Groups. From 2021 to 2024 availability falls among state-related firms, all of it among the state and municipal enterprises, and rises among private firms and joint-stock companies (Figures 2.2 and 2.3). The LAYER card's text for Change: state-related gives the fall: 69.8% to 61.3% among state-related firms and 70.1% to 48.8% among the state and municipal enterprises, with a rise from 69.5% to 73.7% among the other state-related firms (5.4). It counts the fall among the chapter's clearest findings on the sanctions period. The atlas does not show the figures for private firms and joint-stock companies.
 
-11.3. Size. Among firms that had a statement the year before and remained registered and eligible, larger firms had higher adjusted odds of having a statement again. The Q5 vs Q1 odds ratio rose after 2021 (9.2).
+11.3. Size. Among firms that had a statement the year before and remained registered and eligible, larger firms had higher adjusted odds of having a statement again. The Q5 vs Q1 odds ratio rose after 2021 (Figure 2.6 and Tables B.4 and B.5). This is the chapter's finding, and the atlas does not chart it.
 
-11.4. The lists. See the 2024 adjusted odds comparison in 9.2 (Figure 2.8 and Table B.6). The atlas calls this comparison the most direct test of the chapter's opacity prediction: under the chapter's assumptions, firms exposed to sanctions value withholding more.
+11.4. The lists. In the chapter's 2024 model, firms on the sanctions list alone had lower adjusted odds of an available statement than firms on no list (Figure 2.8 and Table B.6). This is the chapter's finding, and the atlas does not chart it.
 
-11.5. The chapter asks whether sanctions increase the incentive to withhold financial information. The national chart measures statement availability in the RFSD release among all eligible firms and among eligible firms registered at year-end. A statement may be absent for several reasons, including a failure to file or a restriction on public access.
+11.5. The chapter asks whether sanctions increase the incentive to withhold financial information. The atlas measures statement availability in the RFSD release among each year's eligible firms. A statement may be absent for several reasons, including a failure to file or a restriction on public access.
 
 11.6. Shared registrations. In the four years quoted in 5.9, firms at coordinate pairs shared by 100 or more firms have a statement less often than firms elsewhere. The atlas computes this itself and marks it as descriptive, outside the chapter.
 
@@ -239,7 +222,7 @@ The ending _fit in place of the coordinates fits the country, as in #cells_share
 
 13.1. REFERENCES has seven tabs: DATA, DEFINITIONS, METHODS, INSIGHTS, TYPE AND SOFTWARE, LINKS and SUPERUSER.
 
-13.2. DATA gives the sources in 2.2, the five lists' provenance, the GDP deflator (World Bank, NY.GDP.DEFL.ZS.AD, rebased to 2021) and the industry and ownership classifications. DEFINITIONS gives the terms in section 2. METHODS names the chapter (chapter 2 of the dissertation in 2.1) and the tables and figures behind the panels: Table B.1 (availability), Figures 2.2 and 2.3 (groups), Figure 2.6 and Tables B.4 and B.5 (asset quintiles), Figure 2.8 and Table B.6 (sanctions list), Figure 2.7 (statement availability on the map), and Figure 2.9 (entry into the 2021 cash sample). It also restates the models (9.2) and that they give associations, not effects.
+13.2. DATA gives the sources in 2.2, the five lists' provenance, the GDP deflator (World Bank, NY.GDP.DEFL.ZS.AD, rebased to 2021) and the industry and ownership classifications. DEFINITIONS gives the terms in section 2. METHODS names the chapter (chapter 2 of the dissertation in 2.1) and its tables and figures: Table B.1 (availability), Figures 2.2 and 2.3 (groups), Figure 2.6 and Tables B.4 and B.5 (asset quintiles), Figure 2.8 and Table B.6 (sanctions list), Figure 2.7 (statement availability on the map), and Figure 2.9 (entry into the 2021 cash sample). It also restates the models behind 11.3 and 11.4 and that they give associations, not effects.
 
 13.3. TYPE AND SOFTWARE: Geist Mono (Vercel, SIL Open Font License 1.1), DejaVu Sans Mono for Armenian letters, data passes in R 4.5.2 and DuckDB 1.5.6, with Python 3 for the shared pairs, the insights and the definitions. The page draws with the browser's canvas and WebGL and loads no outside library.
 
