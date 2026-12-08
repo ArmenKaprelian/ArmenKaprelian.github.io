@@ -1,19 +1,103 @@
 /* The defense deck's engine. No library. A slide is a .cell holding a 1600 by 900 .slide and its .notes.
    Views: presenting (one slide scaled to the window), the overview (O), the reading form (R), the presenter window (P opens
    it; it follows this window and can drive it). The deck opens on the core path, and C widens it to the full run and back. The address carries the slide's id and step.
-   M turns the motion of the charts off and on. L runs a slide's live figure. Every word a viewer sees is in the page, not here. */
+   M turns the motion of the charts off and on. L runs a slide's live figure. */
 (() => {
   'use strict';
   const body = document.body, stage = document.getElementById('stage');
   const cells = [...document.querySelectorAll('.cell')], slides = cells.map(c => c.querySelector('.slide'));
   const hud = document.querySelector('.hud'), clock = document.querySelector('.clock');
   const q = new URLSearchParams(location.search), isPresenter = q.has('presenter');
-  let i = 0, s = 1, peer = null, started = 0, typed = '';
+  // i and s identify the complete slide on screen. Inputs advance the requested
+  // position even if an earlier slide is still downloading.
+  let i = -1, s = 1, peer = null, started = 0, typed = '';
+  let requested = {i: 0, s: 1}, pending = false;
+  let mode = isPresenter ? 'presenter' : q.has('read') ? 'read' : q.has('overview') ? 'overview' : 'present';
+  let core = !q.has('full') || q.has('core');
 
   const steps = k => +(slides[k].dataset.steps || 1);
   const path = k => cells[k].dataset.path;                       // c core, e extra, x backup
-  const allowed = k => !body.classList.contains('core') || path(k) !== 'e';
+  const allowed = k => !core || path(k) !== 'e';
   const view = () => ['overview', 'read', 'presenter'].find(v => body.classList.contains(v)) || 'present';
+  function adjacent(k, direction = 1) {
+    do { k += direction; } while (cells[k] && !allowed(k));
+    return k;
+  }
+
+  // Leave both URLs inert until the slide is needed. A picture selects its own
+  // format. A failed WebP request also gets a chance to use the original PNG.
+  const images = slides.map(sl => [...sl.querySelectorAll('.deck-image img')]);
+  const loads = new WeakMap();
+  function load(img, png) {
+    const source = img.previousElementSibling;
+    return new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      if (png) source.removeAttribute('srcset');
+      else source.srcset = source.dataset.srcset;
+      img.src = img.dataset.src;
+    }).then(() => img.decode && img.decode()).finally(() => {
+      img.onload = img.onerror = null;
+    });
+  }
+  async function fetchImage(img, k) {
+    try {
+      try { await load(img, false); }
+      catch (error) {
+        if (img.currentSrc === img.src) throw error;
+        await load(img, true);
+      }
+      img.hidden = false;
+      const label = img.parentNode.nextElementSibling;
+      if (label?.matches('.image-failure')) label.remove();
+    } catch {
+      if (img.hidden) return;
+      img.hidden = true;
+      const label = document.createElement('span');
+      label.className = 'image-failure';
+      label.setAttribute('role', 'status');
+      label.textContent = 'Image unavailable. ' + img.alt;
+      img.parentNode.after(label);
+      if (slides[k].querySelector('.retry')) return;
+      const retry = document.createElement('button');
+      retry.className = 'retry';
+      retry.textContent = 'Retry images';
+      retry.onclick = async () => {
+        retry.disabled = true;
+        images[k].filter(image => image.hidden).forEach(image => loads.delete(image));
+        await prepare(k, 'high');
+        if (images[k].every(image => !image.hidden)) retry.remove();
+        else retry.disabled = false;
+      };
+      slides[k].querySelector('.rail').append(retry);
+    } finally {
+      loads.set(img, null);
+    }
+  }
+  function prepare(k, priority = 'low') {
+    const waiting = [];
+    for (const img of images[k]) {
+      if (!loads.has(img) || priority === 'high') img.fetchPriority = priority;
+      if (!loads.has(img)) loads.set(img, fetchImage(img, k));
+      if (loads.get(img)) waiting.push(loads.get(img));
+    }
+    return waiting.length ? Promise.all(waiting) : null;
+  }
+
+  // Reading and overview expose many slides at once. Observe their fixed-size
+  // frames only while scrolling is possible, including dimmed overview slides.
+  const nearby = new IntersectionObserver(entries => {
+    if (mode !== 'read' && mode !== 'overview') return;
+    for (const entry of entries) {
+      const k = cells.indexOf(entry.target);
+      if (entry.isIntersecting && (mode === 'overview' || allowed(k))) prepare(k);
+    }
+  }, {rootMargin: '75% 0px'});
+  function preparePrint() {
+    return Promise.all(cells.map((_, k) => view() !== 'read' || allowed(k) ? prepare(k) : null));
+  }
+  addEventListener('beforeprint', preparePrint);
+  matchMedia('print').addEventListener('change', e => { if (e.matches) preparePrint(); });
 
   function fit() {
     if (view() !== 'present') { stage.style.transform = ''; return; }
@@ -21,18 +105,45 @@
     stage.style.transform = 'translate(' + Math.round((innerWidth - 1600 * k) / 2) + 'px,' + Math.round((innerHeight - 900 * k) / 2) + 'px) scale(' + k + ')';
   }
 
+  // WebKit can refuse history writes during a long run of repeated keys.
+  // Keep navigation live and retry only the last still-current address.
+  let addressRetry;
+  function updateAddress(id, target, hash) {
+    clearTimeout(addressRetry);
+    if (requested !== target || location.hash !== hash || hash.slice(1) === id) return;
+    try {
+      history.replaceState(null, '', location.pathname + location.search + '#' + id);
+    } catch (error) {
+      if (error.name !== 'SecurityError') throw error;
+      addressRetry = setTimeout(() => updateAddress(id, target, hash), 500);
+    }
+  }
+
   function paint() {
+    const changed = view() !== mode;
+    body.classList.toggle('core', core);
+    if (changed) {
+      nearby.disconnect();
+      ['overview', 'read', 'present', 'presenter'].forEach(x => body.classList.toggle(x, x === mode));
+      if (mode === 'overview' || mode === 'read') {
+        images.forEach((list, k) => { if (list.length) nearby.observe(cells[k]); });
+      }
+      fit();
+    }
     cells.forEach((c, k) => { c.classList.toggle('on', k === i); c.classList.remove('next'); });
     slides[i].querySelectorAll('[data-at]').forEach(e => e.classList.toggle('later', +e.dataset.at > s));
-    const core = body.classList.contains('core');
     slides[i].querySelectorAll('.count').forEach(e => { e.textContent = core && e.dataset.core ? e.dataset.core : e.dataset.full; });
     if (isPresenter) {
-      let n = i + 1; while (n < cells.length && !allowed(n)) n++;
-      if (n < cells.length) cells[n].classList.add('next');
+      const n = adjacent(i), target = requested;
+      if (cells[n]) {
+        const preview = () => { if (target === requested) cells[n].classList.add('next'); };
+        const ready = prepare(n, 'high');
+        if (ready) ready.then(preview); else preview();
+      }
       tick();
     }
     const id = slides[i].id + (s > 1 ? '-' + s : '');
-    if (location.hash.slice(1) !== id) history.replaceState(null, '', location.pathname + location.search + '#' + id);
+    updateAddress(id, requested, location.hash);
     if (view() === 'overview' || view() === 'read') cells[i].scrollIntoView({block: 'nearest'});
   }
 
@@ -64,6 +175,7 @@
     slides[k].classList.remove('is-live');
   }
   function live(on) {
+    if (i < 0) return;
     const sl = slides[i], src = document.querySelector('script.livepage[data-for="' + sl.id + '"]');
     if (!sl.dataset.live || !src || view() !== 'present') return;
     if (on === undefined) on = !sl.classList.contains('is-live');
@@ -93,46 +205,98 @@
   }
 
   function show(k, st, quiet) {
-    const from = i;
-    i = Math.max(0, Math.min(cells.length - 1, k)); s = Math.max(1, Math.min(steps(i), st || 1));
-    if (i !== from) { liveOff(from); cells.forEach(c => c.classList.remove('play')); }
-    if (i > from) cells[i].classList.add('play');                // a chart's marks arrive only when its slide is reached going forward
-    paint();
-    if (!quiet) tell({i, s});
+    if (!quiet && relay('jump', {i: k, s: st})) return;
+    k = Math.max(0, Math.min(cells.length - 1, k));
+    if (mode === 'read' && !allowed(k)) core = false;
+    const hash = location.hash;
+    const target = requested = {i: k, s: Math.max(1, Math.min(steps(k), st || 1))};
+    // Both windows receive the request immediately. Each can finish independently.
+    if (!quiet) tell({...target});
+    const ready = prepare(k, 'high');
+    pending = !!ready;
+    function display() {
+      // A new fragment can already be in the address bar before hashchange runs.
+      if (target !== requested || hash !== location.hash) return;
+      pending = false;
+      const from = i;
+      if (from >= 0 && (from !== k || mode !== 'present')) liveOff(from);
+      if (from !== k) {
+        if (from >= 0) cells[from].classList.remove('play');
+        cells[k].classList.toggle('play', k > Math.max(0, from));
+      }
+      i = k; s = target.s;
+      paint();
+      // A direct jump gets the connection first. Only the winning destination
+      // prepares its next eligible slide, including the first backup after G7.
+      if (mode === 'present') {
+        const n = adjacent(k);
+        if (cells[n]) prepare(n);
+      }
+    }
+    if (ready) ready.then(display); else display();
   }
   function next() {
+    if (relay('next')) return;
     if (!started) started = Date.now();
-    if (view() === 'present' && s < steps(i)) return show(i, s + 1);
-    let k = i + 1; while (k < cells.length && !allowed(k)) k++;
+    const {i, s} = requested;
+    if ((mode === 'present' || isPresenter) && s < steps(i)) return show(i, s + 1);
+    const k = adjacent(i);
     if (k < cells.length) show(k, 1);
   }
   function prev() {
-    if (view() === 'present' && s > 1) return show(i, s - 1);
-    let k = i - 1; while (k >= 0 && !allowed(k)) k--;
-    if (k >= 0) show(k, view() === 'present' ? steps(k) : 1);
+    if (relay('prev')) return;
+    const {i, s} = requested, reveals = mode === 'present' || isPresenter;
+    if (reveals && s > 1) return show(i, s - 1);
+    const k = adjacent(i, -1);
+    if (k >= 0) show(k, reveals ? steps(k) : 1);
   }
   function setView(v) {
-    if (v !== 'present') liveOff(i);
-    ['overview', 'read', 'present'].forEach(x => body.classList.toggle(x, x === v));
-    fit(); paint();
+    mode = v;
+    show(requested.i, requested.s);
   }
-  function fromHash() {
+  function togglePath() {
+    if (relay('path')) return;
+    core = !core;
+    if (allowed(requested.i)) show(requested.i, requested.s);
+    else show(adjacent(requested.i), 1);
+  }
+  function fromHash(initial = false) {
     const m = /^#([A-Za-z0-9]+)(?:-(\d+))?$/.exec(location.hash);
     const k = m ? slides.findIndex(x => x.id === m[1]) : -1;
-    if (k >= 0) show(k, m[2] ? +m[2] : 1, true); else paint();
+    if (k >= 0) show(k, m[2] ? +m[2] : 1, initial);
+    else show(requested.i, requested.s, initial);
   }
 
-  // The presenter window and this one talk through postMessage, which also works for a page opened from disk.
+  // Resolve relative commands in one window, so two quick presses from different
+  // windows cannot both advance from the same slide. A standalone presenter can
+  // still navigate locally if its opener is gone.
+  function relay(command, position) {
+    if (!isPresenter || !window.opener || window.opener.closed) return false;
+    tell({command, ...position});
+    return true;
+  }
   function tell(msg) {
-    msg.deck = 1; msg.core = body.classList.contains('core'); msg.started = started;
+    msg.deck = 1; msg.core = core; msg.started = started;
     const to = isPresenter ? window.opener : peer;
     if (to && !to.closed) to.postMessage(msg, '*');
   }
   addEventListener('message', e => {
     const d = e.data; if (!d || d.deck !== 1) return;
-    if (d.hello) { peer = e.source; return tell({i, s}); }
+    if (e.origin !== location.origin || !e.source) return;
+    // After an audience reload the presenter still has its opener. Accept its
+    // first command even if the clock has not sent the new handshake yet.
+    if (!isPresenter && !peer && e.source.opener === window) peer = e.source;
+    if (e.source !== (isPresenter ? window.opener : peer)) return;
+    if (!isPresenter) {
+      if (d.hello) tell({...requested});
+      else if (d.command === 'next') next();
+      else if (d.command === 'prev') prev();
+      else if (d.command === 'path') togglePath();
+      else if (d.command === 'jump') show(d.i, d.s);
+      return;
+    }
     if (d.started && !started) started = d.started;
-    if (typeof d.core === 'boolean') body.classList.toggle('core', d.core);
+    if (typeof d.core === 'boolean') core = d.core;
     if (typeof d.i === 'number') show(d.i, d.s, true);
   });
   function tick() {
@@ -144,8 +308,14 @@
   }
 
   addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p') {
+      e.preventDefault();
+      if (!e.repeat) preparePrint().then(() => window.print());
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
+    if ((k === ' ' || k === 'Enter') && e.target.closest?.('.retry')) return;
     if (/^\d$/.test(k)) { typed += k; return; }
     if (k === 'Enter' && typed) {                               // a number, then Enter: that slide of the run
       const n = +typed; typed = '';
@@ -158,25 +328,28 @@
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || k === 'ArrowUp') prev();
     else if (k === 'Home') show(cells.findIndex((c, n) => allowed(n)), 1);
     else if (k === 'End') { let n = cells.length - 1; while (n > 0 && (path(n) === 'x' || !allowed(n))) n--; show(n, 1); }
-    else if (k === 'o' || k === 'O') { if (!isPresenter) setView(view() === 'overview' ? 'present' : 'overview'); }
-    else if (k === 'r' || k === 'R') { if (!isPresenter) setView(view() === 'read' ? 'present' : 'read'); }
-    else if (k === 'Escape') { if (slides[i].classList.contains('is-live')) live(false); else if (!isPresenter) setView('present'); }
+    else if (k === 'o' || k === 'O') { if (!isPresenter) setView(mode === 'overview' ? 'present' : 'overview'); }
+    else if (k === 'r' || k === 'R') { if (!isPresenter) setView(mode === 'read' ? 'present' : 'read'); }
+    else if (k === 'Escape') { if (slides[i]?.classList.contains('is-live')) live(false); else if (!isPresenter) setView('present'); }
     else if (k === 'l' || k === 'L') { if (!isPresenter) live(); }
-    else if (k === 'c' || k === 'C') { body.classList.toggle('core'); if (!allowed(i)) next(); paint(); tell({i, s}); }
+    else if (k === 'c' || k === 'C') togglePath();
     else if (k === 'm' || k === 'M') { body.classList.toggle('still'); }
     else if (k === 'f' || k === 'F') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => 0); }
     else if (k === 'p' || k === 'P') {
       if (isPresenter) return;
-      peer = window.open(location.pathname + '?presenter' + location.hash, 'deck-presenter', 'width=1280,height=860');
+      const id = slides[requested.i].id + (requested.s > 1 ? '-' + requested.s : '');
+      peer = window.open(location.pathname + '?presenter' + (core ? '' : '&full') + '#' + id, 'deck-presenter', 'width=1280,height=860');
     } else return;
     e.preventDefault();
   });
 
   stage.addEventListener('click', e => {
+    if (e.target.closest('.retry')) return;
     if (e.target.closest('.livebtn')) return live();
     if (view() !== 'overview') return;
     const c = e.target.closest('.cell'); if (!c) return;
-    i = cells.indexOf(c); s = 1; setView('present'); tell({i, s});
+    mode = 'present';
+    show(cells.indexOf(c), 1);
   });
   let tx = null;
   addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive: true});
@@ -188,16 +361,23 @@
   let hudTimer = 0;
   addEventListener('mousemove', () => { if (!hud) return; hud.classList.add('show'); clearTimeout(hudTimer); hudTimer = setTimeout(() => hud.classList.remove('show'), 1800); });
   addEventListener('resize', fit);
-  addEventListener('hashchange', fromHash);
+  addEventListener('hashchange', () => fromHash());
 
   if (isPresenter) {
-    body.classList.remove('present'); body.classList.add('presenter');
-    if (window.opener) window.opener.postMessage({deck: 1, hello: 1}, '*');
-    setInterval(tick, 500);
-  } else if (q.has('read')) setView('read');
-  else if (q.has('overview')) setView('overview');
-  if (q.has('full')) body.classList.remove('core');            // the deck opens on the core path, which is the talk. ?full opens the full run
-  if (q.has('core')) body.classList.add('core');
-  fit(); fromHash();
-  window.__deck = {show, next, prev, setView, live, ids: slides.map(x => x.id), steps: slides.map((x, k) => steps(k)), state: () => ({i, s, view: view()})};
+    let audience;
+    function connect() {
+      if (!window.opener || window.opener.closed) return;
+      let deck;
+      try { deck = window.opener.__deck; }
+      catch { return; } // The audience tab has navigated to another origin.
+      if (!deck || audience === deck) return;
+      audience = deck;
+      tell({hello: true});
+    }
+    connect();
+    setInterval(() => { connect(); tick(); }, 500);
+  }
+  fit(); fromHash(true);
+  window.__deck = {show, next, prev, setView, live, preparePrint, ids: slides.map(x => x.id), steps: slides.map((x, k) => steps(k)),
+                   state: () => ({i, s, view: view(), requested: {...requested}, pending})};
 })();

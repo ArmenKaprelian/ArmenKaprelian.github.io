@@ -3,7 +3,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A ruble for a ruble</title>
 <style>
-@font-face { font-family: "Geist Mono"; src: url('../assets/GeistMono.woff2') format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url('/fonts/GeistMono-Variable.woff2') format("woff2"); font-weight: 100 900; }
 :root { --stage:#03060E; --panel:#091023; --ink:#ECEEF1; --muted:#B4C0D0; --dim:#7D889C; --cursor:#DB78B1; --cursor-live:#EB9AC6; --context:#9CC466; --line:#2E333D; --below:#3C4852; --data:#79CDBF; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--stage); color: var(--muted); font: 400 15px/1.55 "Geist Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace; }
@@ -66,8 +66,8 @@ input[type=range]:disabled { cursor: default; }
   const x = v => X0 + (v - LO) / (HI - LO) * (X1 - X0);
   const svg = document.getElementById('svg'), g = document.getElementById('guess'), out = document.getElementById('out'), unit = document.getElementById('unit');
   const show = document.getElementById('show'), skip = document.getElementById('skip'), again = document.getElementById('again'), reads = document.getElementById('reads'), you = document.getElementById('you');
-  let moved = false, shown = false, ghostV = 0.3, raf = 0;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let moved = false, shown = false;
+  const hint = svg.sliderHint = { value: .3, rest: .3, x, at: phase => .32 + .3 * Math.sin(phase) };
   const fmt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
   function draw() {
     let s = '';
@@ -77,8 +77,8 @@ input[type=range]:disabled { cursor: default; }
     s += `<line x1="${x(1)}" x2="${x(1)}" y1="${Y - 40}" y2="${Y + 6}" stroke="#B4C0D0"/><text class="mk" x="${x(1)}" y="${Y - 49}" text-anchor="middle">full replacement</text>`;
     // the hint, as on the hub's drawing exercise: a hollow mark that slides away from the handle and back until the reader moves the slider
     if (!moved && !shown) {
-      s += `<line id="hint-line" x1="${x(0)}" x2="${x(ghostV)}" y1="${Y}" y2="${Y}" stroke="#DB78B1" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
-      s += `<rect id="hint-mark" x="${x(ghostV) - 6.5}" y="${Y - 6.5}" width="13" height="13" fill="#03060E" stroke="#DB78B1" stroke-width="2" opacity=".55"/>`;
+      s += `<line id="hint-line" x1="${x(0)}" x2="${x(hint.value)}" y1="${Y}" y2="${Y}" stroke="#DB78B1" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
+      s += `<rect id="hint-mark" x="${x(hint.value) - 6.5}" y="${Y - 6.5}" width="13" height="13" fill="#03060E" stroke="#DB78B1" stroke-width="2" opacity=".55"/>`;
       s += `<text class="you" x="${x(0.52)}" y="${Y - 16}" text-anchor="middle">MOVE THE SLIDER</text>`;
     }
     if (shown) {
@@ -104,26 +104,11 @@ input[type=range]:disabled { cursor: default; }
       you.textContent = 'You set ' + fmt(v) + '. ' + verdict; you.hidden = false; } else { you.hidden = true; }
     draw();
   }
-  g.addEventListener('input', () => { moved = true; out.textContent = fmt(+g.value); unit.hidden = false; show.disabled = false; draw(); });
+  g.addEventListener('input', () => { if (!moved) { moved = true; draw(); } out.textContent = fmt(+g.value); unit.hidden = false; show.disabled = false; });
   show.addEventListener('click', reveal); skip.addEventListener('click', reveal);
-  again.addEventListener('click', () => { shown = false; moved = false; g.disabled = false; g.value = 0; out.textContent = 'move the slider'; unit.hidden = true; show.hidden = false; show.disabled = true; skip.hidden = false; again.hidden = true; reads.hidden = true; draw(); startHint(); });
-  let inView = false;
-  function hint(now) {
-    raf = 0;
-    if (moved || shown || !inView || document.hidden || still) return;
-    ghostV = .32 + .3 * Math.sin((now % 3200) / 3200 * Math.PI * 2);
-    svg.querySelector('#hint-line').setAttribute('x2', x(ghostV));
-    svg.querySelector('#hint-mark').setAttribute('x', x(ghostV) - 6.5);
-    raf = requestAnimationFrame(hint);
-  }
-  function startHint() {
-    if (!raf && inView && !document.hidden && !still && !shown && !moved) raf = requestAnimationFrame(hint);
-  }
+  again.addEventListener('click', () => { shown = false; moved = false; g.disabled = false; g.value = 0; out.textContent = 'move the slider'; unit.hidden = true; show.hidden = false; show.disabled = true; skip.hidden = false; again.hidden = true; reads.hidden = true; draw(); });
   resizeScale();
   new ResizeObserver(resizeScale).observe(svg);
-  new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; startHint(); }).observe(svg);
-  document.addEventListener('visibilitychange', startHint);
-  window.__hold = v => { cancelAnimationFrame(raf); raf = 0; ghostV = v; draw(); };   // a fixed hint position, so a frame can be taken
   window.__demo = v => { g.value = v; g.dispatchEvent(new Event('input')); reveal(); };
 })();
 </script>

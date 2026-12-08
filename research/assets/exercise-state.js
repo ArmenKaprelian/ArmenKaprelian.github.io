@@ -1,3 +1,51 @@
+// Both chapter sliders use the same gesture. Each page supplies its own scale,
+// resting value and path, and redraws its axes only when the layout or state changes.
+(() => {
+  const svg = document.getElementById('svg');
+  const hint = svg.sliderHint;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const chapter = window.frameElement ? parent : null;
+  let frame = 0, held = false, visible = !('IntersectionObserver' in window);
+
+  function move(value) {
+    hint.value = value;
+    const line = document.getElementById('hint-line');
+    if (!line) return;
+    const position = hint.x(value);
+    line.setAttribute('x2', position);
+    document.getElementById('hint-mark').setAttribute('x', position - 6.5);
+  }
+  function tick(now) {
+    move(hint.at(now % 3200 / 3200 * Math.PI * 2));
+    frame = requestAnimationFrame(tick);
+  }
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+  }
+  function sync() {
+    stop();
+    if (held || !document.getElementById('hint-line')) return;
+    if (motion.matches || chapter?.Edition?.reduced()) move(hint.rest);
+    else if (visible && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      visible = entries[entries.length - 1].isIntersecting;
+      sync();
+    }).observe(svg);
+  }
+  document.addEventListener('visibilitychange', sync);
+  motion.addEventListener('change', sync);
+  chapter?.document.addEventListener('edition:motionchange', sync);
+  document.getElementById('guess').addEventListener('input', stop);
+  document.getElementById('show').addEventListener('click', stop);
+  document.getElementById('skip').addEventListener('click', stop);
+  document.getElementById('again').addEventListener('click', () => { held = false; sync(); });
+  window.__hold = value => { held = true; stop(); move(value); };
+  sync();
+})();
+
 (() => {
   const q=s=>document.querySelector(s), get=()=>({assetFifth:Number(q('[data-q][aria-checked=true]')?.dataset.q ?? 0)+1,guess:Number(q('#guess').value),revealed:!q('#reads').hidden});
   let applying=false;

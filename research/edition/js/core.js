@@ -280,6 +280,7 @@
 
   // For the lab's checks and frames: mount everything, put a figure in a named state.
   window.__edition = {
+    mountVisibleSection: function (section) { return Promise.all(figs.filter(function(fig){return fig.closest('section.finding')===section;}).map(mount)); },
     mountAll: function () { return Promise.all(figs.map(mount)).then(function () { return figs.map(function (f) { return f.dataset.fig; }); }); },
     state: function (name, s) {
       var f = figs.filter(function (x) { return x.dataset.fig === name; })[0];

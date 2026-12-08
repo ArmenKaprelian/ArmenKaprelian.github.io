@@ -26,6 +26,7 @@
     ]).then(() => {
       window.__nothingToDeclare = NothingToDeclare.mount(host, window.CH3);
       host.insertAdjacentHTML('afterend', NothingToDeclare.numbers(window.CH3));
+      host.querySelector('figure[data-fig]').dataset.ready = '1';
       host.dataset.ready = '1';
     }).catch(() => {
       loading = null;
@@ -39,6 +40,8 @@
     });
     return loading;
   }
+  // The figure audit requests every chart, including the separately loaded exhibit.
+  host.mountFigure = open;
   if (location.hash === '#nothing-to-declare' || !('IntersectionObserver' in window)) {
     open();
   } else {

@@ -176,7 +176,7 @@
       if (y === year || all.indexOf(y) < 0) return;
       year = y;
       redraw();
-      if (!quiet && o.onYear) o.onYear(y);
+      if (!quiet && o.onYear) { o.onYear(y); document.dispatchEvent(new Event('research-control')); }
     }
     function at(e) {
       var r = svg.getBoundingClientRect();
@@ -193,6 +193,7 @@
     });
     if ('ResizeObserver' in window) new ResizeObserver(layout).observe(plot); else window.addEventListener('resize', layout);
     layout();
+    plot.reviewYear = function(value){if(value!=null&&all.indexOf(Number(value))>=0)set(Number(value));return year;};
     return { layout: layout, redraw: redraw, set: set, year: function () { return year; } };
   };
 })();

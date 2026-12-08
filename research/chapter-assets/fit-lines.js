@@ -60,11 +60,12 @@ window.WIM = (() => {
   function start() {
     fitAll();
     let pending = 0;
-    const ro = new ResizeObserver(() => {
+    const schedule = () => {
       if (!pending) pending = requestAnimationFrame(() => { pending = 0; fitAll(); });
-    });
+    };
+    const ro = new ResizeObserver(schedule);
     document.querySelectorAll('.wim').forEach(b => ro.observe(b));
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   // what the check reads: every block's place, lines, size, and whether any line runs past its block

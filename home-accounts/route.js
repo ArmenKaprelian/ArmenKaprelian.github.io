@@ -63,7 +63,13 @@ const ROUTES = {
 };
 
   const HOME = 'upu';
-  const ORDER = ['druzhba', 'baku', 'yamal', 'baltic', 'blue', 'nord', 'espo', 'power'];
+  // Keep the December 7 destinations attached to entries when the index moves.
+  const destination = {
+    resume: 'druzhba', film: 'baku', research: 'yamal', atlas: 'baltic',
+    sales: 'blue', writing: 'nord', github: 'espo', contact: 'power'
+  };
+  const root = document.documentElement;
+  const selectedRoute = () => destination[root.dataset.item] || HOME;
 
   // ---- geometry that does not depend on the window ----
   function unit(lat, lon) { const a = lat * RAD, o = lon * RAD; return [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)]; }
@@ -113,7 +119,7 @@ const ROUTES = {
   }
 
   // ---- state ----
-  let row = 0, target = HOME, named = false;
+  let target = HOME;
   const view = Object.assign({cx: 0, cy: 0, r: 1}, ROUTES[HOME].view);
   let tween = null, fit = null, started = false, request = 0, last = 0, arriving = false;
 
@@ -185,7 +191,10 @@ const ROUTES = {
     beginBitmap(paper, w, h, ratio);
     if (h < 150) { paper.restore(); return; }                                   // a very short window keeps the panel clear
     const had = fit; layout(w, h);
-    if (fit !== had && !tween) Object.assign(view, resting(target));
+    if (fit !== had) {
+      if (tween) tween.b = resting(target);
+      else Object.assign(view, resting(target));
+    }
     const k = fit.k, to = (lat, lon) => { const q = project(lat, lon, view); return [view.cx + view.r * q[0], view.cy + view.r * q[1], q[2]]; };
     grid(to, w, h, k);
     ctx = film; beginBitmap(film, w, h, ratio);
@@ -301,6 +310,7 @@ const ROUTES = {
     // Places: a solid mark at the source, an open one elsewhere, which is how the direction reads when nothing moves. Each
     // label takes the position round its mark that keeps it clear, chosen once at the route's resting view.
     const fade = alpha, size = 11.5 * k, small = size * .8, s = 3.6 * k;
+    const named = target !== HOME;
     const text = !named && route.length ? route.length : '', plan = fit.plans[route.key + (named ? '|named|' : '|') + text] || (fit.plans[route.key + (named ? '|named|' : '|') + text] = arrange(route, w, h, k, size, small, s, text));
     ctx.textBaseline = 'alphabetic';
     lines.forEach((l, li) => l.pts.forEach(node => {
@@ -449,17 +459,26 @@ const ROUTES = {
   }
 
   // ---- motion: one timer for everything that moves. It stops when nothing does. ----
-  const ease = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  // The camera leaves the last displayed pose and slows to rest at the same endpoint.
+  const turn = root.dataset.turn || 'strong';
+  function ease(t, interrupted) {
+    if (turn === 'current') return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    if (turn === 'strong' && interrupted) return 2 * t - t * t;
+    return t + t * t * (1 - t);
+  }
   const DRAW = 120, LAY = 400;
   function tick(now) {
     const dt = Math.min(64, now - (last || now)); last = now; let busy = false;
     const route = ROUTES[target];
     if (tween) {                                              // the camera: one easing for position and roll. The radius never changes.
-      tween.t = Math.min(1, tween.t + dt / tween.ms); const e = ease(tween.t), a = tween.a, b = tween.b, dl = ((b.lon - a.lon + 540) % 360) - 180;
+      // The frame timestamp can precede the input that interrupted the turn.
+      // Read the clock at drawing time so the first frame includes that work.
+      const t = clamp((performance.now() - tween.start) / tween.ms);
+      const e = ease(t, tween.interrupted), a = tween.a, b = tween.b, dl = ((b.lon - a.lon + 540) % 360) - 180;
       view.lat = a.lat + (b.lat - a.lat) * e; view.lon = a.lon + dl * e; view.roll = a.roll + (b.roll - a.roll) * e;
       view.cx = a.cx + (b.cx - a.cx) * e; view.cy = a.cy + (b.cy - a.cy) * e; view.r = a.r * Math.pow(b.r / a.r, e);
-      if (tween.t >= 1) tween = null;
-      busy = true;
+      if (t >= 1) tween = null;
+      else busy = true;
     }
     for (const key in ROUTES) {
       const r = ROUTES[key], want = key === target ? 1 : 0;
@@ -468,7 +487,7 @@ const ROUTES = {
     if (route.grown < 1) {                                    // the line draws on, briefly, as the camera comes to rest
       route.grown = Math.min(1, route.grown + dt / (arriving ? LAY : DRAW));
       if (route.grown >= 1) arriving = false;
-      busy = true;
+      else busy = true;
     }
     draw();
     request = busy ? requestAnimationFrame(tick) : 0; if (!busy) last = 0;
@@ -476,6 +495,8 @@ const ROUTES = {
   const wake = () => { if (!request) request = requestAnimationFrame(tick); };
   // The preferred reduced-motion state is visible immediately.
   function settle() {
+    if (request) cancelAnimationFrame(request);
+    request = last = 0;
     tween = null; arriving = false;
     for (const key in ROUTES) { ROUTES[key].alpha = key === target ? 1 : 0; ROUTES[key].grown = 1; }
     if (fit) Object.assign(view, resting(target));
@@ -486,36 +507,40 @@ const ROUTES = {
     const r = ROUTES[target];
     frame.setAttribute('aria-label', r.name + ', ' + r.year + (r.milestone ? ', ' + r.milestone : '') + ', ' + r.what.toLowerCase() + ' pipeline.');
   }
-  function select(position) {
+  function select(event) {
     const before = target;
-    row = position;
-    target = row ? ORDER[row - 1] : HOME; named = row > 0;
+    target = selectedRoute();
     labelPanel();
-    if (!started || !frame.clientWidth) return;
+    if (!started) return;
+    if (!frame.clientWidth) { settle(); return; }
     layout(frame.clientWidth, frame.clientHeight);
     if (still.matches) { settle(); return; }
     const route = ROUTES[target];
     if (target !== before) {
       const b = resting(target), dl = Math.abs(((b.lon - view.lon + 540) % 360) - 180), far = Math.hypot(dl * Math.cos(view.lat * RAD), b.lat - view.lat);
-      tween = {a: Object.assign({}, view), b, t: 0, ms: 640 + Math.min(700, far * 8)};
+      tween = {a: Object.assign({}, view), b, start: event.detail?.timeStamp ?? event.timeStamp,
+        interrupted: Boolean(tween), ms: 640 + Math.min(700, far * 8)};
       arriving = false; ROUTES[before].grown = 1;
-      route.grown = row && DRAW ? 0 : 1;                              // back at rest the photograph's pipeline is simply there
+      route.grown = target !== HOME && DRAW ? 0 : 1;                  // back at rest the photograph's pipeline is simply there
     } else {
-      if (arriving && row) arriving = false;                  // a row chosen while the line is still being laid: finish it at the short pace
+      if (arriving && target !== HOME) arriving = false;
     }
     wake();
   }
-  document.addEventListener('home-preview', e => select(e.detail.position || 0));
-  new ResizeObserver(() => { if (!started && frame.clientWidth) begin(); else if (started && !request) draw(); }).observe(frame);
+  document.addEventListener('home-preview', select);
+  new ResizeObserver(() => {
+    if (!frame.clientWidth) { if (started && request) settle(); }
+    else if (!started) begin();
+    else if (!request) draw();
+  }).observe(frame);
   still.addEventListener('change', settle);
   function begin() {
     started = true;
-    const position = [...document.querySelectorAll('.index a[data-k]')].findIndex(a => a.hasAttribute('data-on')) + 1;
-    row = position; target = row ? ORDER[row - 1] : HOME; named = row > 0;
+    target = selectedRoute();
     labelPanel();
     layout(frame.clientWidth, frame.clientHeight); Object.assign(view, resting(target));
     for (const key in ROUTES) ROUTES[key].alpha = key === target ? 1 : 0;
-    if (still.matches || row) { settle(); return; }
+    if (still.matches || target !== HOME) { settle(); return; }
     ROUTES[HOME].grown = LAY ? 0 : 1; arriving = Boolean(LAY); wake();          // on arrival the photograph's pipeline is laid from the gas field to the border, once
   }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { if (frame.clientWidth && !started) begin(); else if (started) { fit = null; draw(); } });

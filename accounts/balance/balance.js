@@ -592,6 +592,16 @@
     if (!G.narrow && K.width(ctx, note, G.note, 500, true) + K.width(ctx, hint, G.note, 500, true) + 64 <= G.W) K.text(ctx, hint, G.W - 16, G.H - 12, { size: G.note, caps: true, color: T.dim, align: 'right' });
   }
   const st = K.stage(canvas, draw, resize);
+  // The first frame can use fallback metrics. Both the widths and the lines
+  // chosen from them need recomputing, even when the canvas hasn't resized.
+  document.fonts.addEventListener('loadingdone', () => {
+    tokW.clear();
+    wordW.clear();
+    plainW.clear();
+    laid.clear();
+    barLaid.clear();
+    st.touch();
+  });
 
   // ---- the cards
   const TIMES = ['', '', 'twice', 'three times', 'four times', 'five times', 'six times', 'seven times', 'eight times', 'nine times', 'ten times'];

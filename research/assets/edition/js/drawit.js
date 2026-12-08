@@ -27,7 +27,8 @@
     var svg = E.svg('svg', { role: 'img', 'aria-label': fig.getAttribute('aria-label') || '' }, plot);
     var gStatic = E.svg('g', {}, svg), gDyn = E.svg('g', { 'pointer-events': 'none' }, svg);
     var ghost = E.svg('g', { 'pointer-events': 'none' }, svg), ghostLine = E.svg('path', { fill: 'none', stroke: FUCHSIA, 'stroke-width': 2, 'stroke-dasharray': '5 4', opacity: 0.55 }, ghost);
-    var ghostMark = E.svg('rect', { width: 13, height: 13, fill: STAGE, stroke: FUCHSIA, 'stroke-width': 2 }, ghost), demoRaf = 0, demoFixed = null;
+    var ghostMark = E.svg('rect', { width: 13, height: 13, fill: STAGE, stroke: FUCHSIA, 'stroke-width': 2 }, ghost);
+    var inView = !('IntersectionObserver' in window), demoFixed = null, clipRect;
     var zone = E.svg('rect', { 'class': 'zone', fill: 'transparent' }, svg);
     var handles = GY.map(function (y) {
       return E.svg('rect', { 'class': 'handle', tabindex: 0, role: 'slider', 'aria-label': (L.lGuess || '') + ' ' + y,
@@ -53,7 +54,7 @@
       sy = shareView() ? E.scale(0, 100, H - m.b, m.t) : E.scale(0, st.range === 'long' ? 5.5e6 : 4.5e6, H - m.b, m.t);
       zone.setAttribute('x', sx(Y0 + 0.5)); zone.setAttribute('y', m.t - 10);
       zone.setAttribute('width', Math.max(0, sx(GY[2] + 0.5) - sx(Y0 + 0.5))); zone.setAttribute('height', H - m.b - m.t + 20);
-      drawStatic(); draw(); demo();
+      drawStatic(); draw(); syncMotion();
     }
 
     function drawStatic() {
@@ -109,19 +110,31 @@
       ghostMark.setAttribute('x', x - 6.5); ghostMark.setAttribute('y', y - 6.5);
       ghostLine.setAttribute('d', 'M' + sx(Y0).toFixed(1) + ' ' + sy(v0).toFixed(1) + 'L' + x.toFixed(1) + ' ' + y.toFixed(1));
     }
-    function demo() {
-      cancelAnimationFrame(demoRaf);
-      var on = st.phase === 'draw' && !Object.keys(st.guess).length && W;
-      ghost.style.display = on ? '' : 'none';
-      if (!on) return;
-      if (demoFixed != null || E.reduced()) { demoAt(demoFixed != null ? demoFixed : 0.5); return; }
-      demoRaf = requestAnimationFrame(function step(now) {
-        if (E.reduced()) { demoAt(0.5); return; }
-        if (st.phase !== 'draw' || Object.keys(st.guess).length) { ghost.style.display = 'none'; return; }
-        demoAt((now % 3200) / 3200);
-        demoRaf = requestAnimationFrame(step);
+    // The hint and reveal are mutually exclusive. Re-entry resumes the reveal
+    // from its last painted width, even if the figure resized while offscreen.
+    function syncMotion() {
+      cancelAnimationFrame(raf);
+      var hint = st.phase === 'draw' && !Object.keys(st.guess).length && W;
+      ghost.style.display = hint ? '' : 'none';
+      if (hint && (demoFixed != null || E.reduced())) {
+        demoAt(demoFixed != null ? demoFixed : 0.5);
+        return;
+      }
+      if (!hint && (st.phase !== 'shown' || st.prog === 1 || !W)) return;
+      if (E.reduced()) { st.prog = 1; updateClip(); return; }
+      if (!inView || document.hidden) return;
+      var start = performance.now() - 1100 * st.prog;
+      raf = requestAnimationFrame(function step(now) {
+        if (hint) demoAt((now % 3200) / 3200);
+        else {
+          st.prog = E.clamp((now - start) / 1100, 0, 1);
+          updateClip();
+          if (st.prog === 1) return;
+        }
+        raf = requestAnimationFrame(step);
       });
     }
+    function updateClip() { clipRect.setAttribute('width', (W - m.l + 60) * E.ease(st.prog)); }
     // The key above the chart names the lines once there are two or more. Its words are in the page.
     var key = fig.querySelector('.key');
     function showKey(entries) {
@@ -152,7 +165,8 @@
         });
       } else {
         var clip = E.svg('clipPath', { id: clipId }, gDyn);
-        E.svg('rect', { x: m.l - 8, y: 0, width: (W - m.l + 60) * E.ease(st.prog), height: H }, clip);
+        clipRect = E.svg('rect', { x: m.l - 8, y: 0, height: H }, clip);
+        updateClip();
         var g = E.svg('g', { 'clip-path': 'url(#' + clipId + ')' }, gDyn), s = span();
         if (shareView()) {
           var sel = st.pop, other = sel === 'eligible' ? 'registered' : 'eligible';
@@ -210,7 +224,7 @@
       Array.prototype.forEach.call(sec.querySelectorAll('[data-when]'), function (p) {
         p.hidden = !(p.dataset.when === key || (p.dataset.when === 'long' && st.range === 'long'));
       });
-      sec.querySelectorAll('[data-counted]').forEach(function(el){el.hidden=el.dataset.counted!==st.pop;});
+      sec.querySelectorAll('[data-counted]').forEach(function (el) { el.hidden = el.dataset.counted !== st.pop; });
       if (you) {
         you.hidden = !(shown && complete());
         if (complete()) {
@@ -220,21 +234,12 @@
           you.querySelector('[data-close]').hidden = Math.abs(g - at('eligible', 'share', 2024)) > 2;
         }
       }
-      demo();
     }
 
-    function reveal(instant) {
+    function reveal() {
       st.phase = 'shown';
-      sync();
-      cancelAnimationFrame(raf);
-      if (instant || E.reduced()) { st.prog = 1; draw(); return; }
-      var t0 = performance.now();
-      st.prog = 0; draw();
-      raf = requestAnimationFrame(function tick(now) {
-        st.prog = E.reduced() ? 1 : E.clamp((now - t0) / 1100, 0, 1);
-        draw();
-        if (st.prog < 1) raf = requestAnimationFrame(tick);
-      });
+      st.prog = E.reduced() ? 1 : 0;
+      sync(); draw(); syncMotion();
     }
 
     // Drawing: a press or a stroke across the three years sets each year the pointer crosses.
@@ -243,7 +248,7 @@
       var x = (e.clientX - r.left) * (W / r.width), y = (e.clientY - r.top) * (H / r.height);
       var yr = E.clamp(Math.round(sx.inv(x)), GY[0], GY[2]);
       st.guess[yr] = Math.round(E.clamp(sy.inv(y), 0, 100));
-      sync(); draw();
+      sync(); draw(); syncMotion();
     }
     zone.addEventListener('pointerdown', function (e) { if (st.phase !== 'draw') return; dragging = true; zone.setPointerCapture(e.pointerId); put(e); e.preventDefault(); });
     zone.addEventListener('pointermove', function (e) { if (dragging) put(e); });
@@ -256,11 +261,11 @@
         e.preventDefault();
         var yy = GY[k];
         st.guess[yy] = E.clamp(guessAt(yy) + step, 0, 100);
-        sync(); draw();
+        sync(); draw(); syncMotion();
       });
     });
-    bShow.addEventListener('click', function () { reveal(false); });
-    bSkip.addEventListener('click', function () { st.guess = {}; reveal(false); });
+    bShow.addEventListener('click', reveal);
+    bSkip.addEventListener('click', function () { st.guess = {}; reveal(); });
     bAgain.addEventListener('click', function () {                 // back to the empty chart, for another try
       cancelAnimationFrame(raf);
       st = { phase: 'draw', pop: 'eligible', show: 'share', range: 'short', guess: {}, prog: 1, seenReg: false };
@@ -273,6 +278,14 @@
       sync(); layout();
     });
 
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[entries.length - 1].isIntersecting;
+        syncMotion();
+      }).observe(plot);
+    }
+    document.addEventListener('visibilitychange', syncMotion);
+    document.addEventListener('edition:motionchange', syncMotion);
     if ('ResizeObserver' in window) new ResizeObserver(layout).observe(plot); else window.addEventListener('resize', layout);
     sync(); layout();
 

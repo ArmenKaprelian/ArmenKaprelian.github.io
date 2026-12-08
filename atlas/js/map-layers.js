@@ -13,14 +13,24 @@
     return { xs, ys };
   };
   M.partsToPath = function (parts) {
-    const p = new Path2D();
+    // Appending vertices to a long path is expensive. Batch whole rings, then
+    // keep one compound path so fills and clips still see every ring together.
+    const outline = new Path2D();
+    let batch = new Path2D(), vertices = 0;
     for (const part of parts) for (const ring of part.rings) {
       const r = M.decodeRing(ring); if (r.xs.length < 3) continue;
-      p.moveTo(r.xs[0], r.ys[0]);
-      for (let i = 1; i < r.xs.length; i++) p.lineTo(r.xs[i], r.ys[i]);
-      p.closePath();
+      batch.moveTo(r.xs[0], r.ys[0]);
+      for (let i = 1; i < r.xs.length; i++) batch.lineTo(r.xs[i], r.ys[i]);
+      batch.closePath();
+      vertices += r.xs.length;
+      if (vertices >= 1000) {
+        outline.addPath(batch);
+        batch = new Path2D();
+        vertices = 0;
+      }
     }
-    return p;
+    if (vertices) outline.addPath(batch);
+    return outline;
   };
   M.b64Int16 = function (b64) { const bin = atob(b64); const buf = new ArrayBuffer(bin.length); const u8 = new Uint8Array(buf); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Int16Array(buf); };
   M.b64Float32 = function (b64) { const bin = atob(b64); const buf = new ArrayBuffer(bin.length); const u8 = new Uint8Array(buf); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return new Float32Array(buf); };   // NaN marks no value (round 9)

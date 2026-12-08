@@ -3,7 +3,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exercise: a firm like this one</title>
 <style>
-@font-face { font-family: "Geist Mono"; src: url('../assets/GeistMono.woff2') format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Geist Mono"; src: url('/fonts/GeistMono-Variable.woff2') format("woff2"); font-weight: 100 900; }
 :root { --stage:#03060E; --panel:#091023; --ink:#ECEEF1; --muted:#B4C0D0; --dim:#7D889C; --cursor:#DB78B1; --cursor-live:#EB9AC6; --context:#9CC466; --line:#2E333D; --below:#3C4852; --data:#79CDBF; --pale:#C7F8E7; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin: 0; padding: 22px 24px 26px; background: var(--stage); color: var(--muted); font: 400 15px/1.55 "Geist Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace; }
@@ -68,11 +68,10 @@ input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline
   // shares with a statement for 2025, among firms with a 2024 statement that remained eligible and registered, by fifths of 2024 assets (final edition, note under Figure 2.6)
   const SH = [84.9, 91.2, 92.6, 93.8, 95.2], FJ = [76.9, 83.9, 87.3, 90.4, 94.6],   // FJ: firms with foreign or joint ownership, counted for the preview
          NAME = ['the smallest fifth', 'the second fifth', 'the middle fifth', 'the fourth fifth', 'the largest fifth'];
-  const X0 = 30, X1 = 930, LO = 50, HI = 100, Y = 70;
-  const x = v => X0 + (v - LO) / (HI - LO) * (X1 - X0);
+  const LO = 50, HI = 100, Y = 70;
   const $ = id => document.getElementById(id), svg = $('svg'), g = $('guess'), out = $('out'), unit = $('unit');
-  let q = 0, moved = false, shown = false, ghostV = 80, raf = 0;
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let q = 0, moved = false, shown = false;
+  const hint = svg.sliderHint = { value: 82, rest: 82, at: phase => 82 + 6 * Math.sin(phase) };
   function story() { $('story').innerHTML = 'It is the end of 2024. A Russian firm has a public statement for the year, and a year later it is still registered. Ranked by total assets, it is in <b>' + NAME[q] + '</b> of such firms. Of 100 firms like it, how many have a public statement again for 2025?'; }
   function draw() {
     // a narrow chart is drawn on half the coordinate width with larger lettering and the row names above the rows. The slider's
@@ -84,8 +83,9 @@ input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline
     let s = `<line x1="${X0}" x2="${X1}" y1="${Y}" y2="${Y}" stroke="#3C4852" stroke-width="3"/>`;
     for (let v = 50; v <= 100; v += 10) s += `<line x1="${x(v)}" x2="${x(v)}" y1="${Y - 6}" y2="${Y + 6}" stroke="#7D889C"/><text x="${x(v)}" y="${Y + 24}" text-anchor="middle"${fs(12)}>${v}</text>`;
     if (!moved && !shown) {            // the hint of the hub's drawing exercise
-      s += `<line x1="${x(75)}" x2="${x(ghostV)}" y1="${Y}" y2="${Y}" stroke="#DB78B1" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
-      s += `<rect x="${x(ghostV) - 6.5}" y="${Y - 6.5}" width="13" height="13" fill="#03060E" stroke="#DB78B1" stroke-width="2" opacity=".55"/>`;
+      hint.x = x;
+      s += `<line id="hint-line" x1="${x(75)}" x2="${x(hint.value)}" y1="${Y}" y2="${Y}" stroke="#DB78B1" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
+      s += `<rect id="hint-mark" x="${x(hint.value) - 6.5}" y="${Y - 6.5}" width="13" height="13" fill="#03060E" stroke="#DB78B1" stroke-width="2" opacity=".55"/>`;
       s += `<text class="you" x="${x(82)}" y="${Y - 16}" text-anchor="middle"${fs(12)}>MOVE THE SLIDER</text>`;
     }
     if (shown) {          // two rows on one scale: all firms in the fifth, and firms with foreign or joint ownership. Ten marks, so none fades
@@ -111,14 +111,12 @@ input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline
     $('own').innerHTML = 'Among firms with foreign or joint ownership in this fifth it was <b>' + FJ[q].toFixed(1) + '</b> of 100. Their share is lower in every fifth, and the gap closes with size. These are observed shares, with nothing held constant.';
     draw();
   }
-  function hint(now) { if (moved || shown) { draw(); return; } ghostV = still ? 82 : 82 + 6 * Math.sin((now % 3200) / 3200 * Math.PI * 2); draw(); if (!still) raf = requestAnimationFrame(hint); }
   document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { if (shown) return; q = +b.dataset.q; document.querySelectorAll('[data-q]').forEach(o => o.setAttribute('aria-checked', o === b)); story(); }));
-  g.addEventListener('input', () => { moved = true; out.textContent = g.value; unit.hidden = false; $('show').disabled = false; draw(); });
+  g.addEventListener('input', () => { if (!moved) { moved = true; draw(); } out.textContent = g.value; unit.hidden = false; $('show').disabled = false; });
   $('show').addEventListener('click', reveal); $('skip').addEventListener('click', reveal);
   $('again').addEventListener('click', () => { shown = false; moved = false; g.disabled = false; g.value = 75; out.textContent = 'move the slider'; unit.hidden = true; $('show').hidden = false; $('show').disabled = true; $('skip').hidden = false; $('again').hidden = true; $('reads').hidden = true;
-    document.querySelectorAll('[data-q]').forEach(b => b.disabled = false); draw(); raf = requestAnimationFrame(hint); });
-  story(); draw(); raf = requestAnimationFrame(hint); window.addEventListener('resize', draw);
-  window.__hold = v => { cancelAnimationFrame(raf); ghostV = v; draw(); };
+    document.querySelectorAll('[data-q]').forEach(b => b.disabled = false); draw(); });
+  story(); draw(); window.addEventListener('resize', draw);
   window.__demo = (fifth, v) => { document.querySelector('[data-q="' + fifth + '"]').click(); g.value = v; g.dispatchEvent(new Event('input')); reveal(); };
 })();
 </script>
