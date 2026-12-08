@@ -19,7 +19,7 @@
 <title>Visibility Atlas ⌜Armen Kaprelian⌟</title>
 <meta name="description" content="Visibility Atlas: which Russian firms stay visible under sanctions, and which do not. Financial statements of Russian firms by place, year and group, 2012 to 2025.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="build" content="local preview 298219b02258">
+<meta name="build" content="local preview eb8ba6242511">
 <style>
 /* The atlas's and the explainer's Geist Mono, served from their own fonts/ folder (round 36, the author's decision of 2 November 2026, in
    place of IBM Plex Mono's fifteen subset files of round 20): Vercel's variable file, one face for every weight the pages use (400, 500 and
@@ -300,6 +300,7 @@ header, footer { background-color: var(--band); background-image: var(--grain-ba
 .nograin .card, .nograin .maplegend, .nograin .tooltip, .nograin .ctx, .nograin .zoombox, .nograin .mapnote, .nograin .popout, .nograin header, .nograin footer, .nograin .card > .chead, .nograin .maplegend > .lhead, .nograin .mapnote > .nhead, .nograin .popout > .pohead { background-image: none; }
 
 .method .mtext p { margin: 0 0 6px; }
+#methodintro, #methodread { white-space: pre-line; }
 .method .mtext h3 { font-size: 12px; margin: 6px 0 2px; color: var(--muted); }
 .method .mtext.clamped { max-height: calc(2 * 1.35 * 12px); overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, black 45%, transparent 100%); mask-image: linear-gradient(to bottom, black 45%, transparent 100%); }
 .method .mtext.clamped h3, .method .mtext.clamped #methodread, .method .mtext.clamped #methodintro { display: none; }   /* show the active layer first, within the existing two-line clamp */
@@ -522,7 +523,7 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
   <div class="hright" id="hright"><button class="btn" id="refsbtn" type="button" aria-haspopup="dialog" aria-controls="refs" aria-expanded="false" title="THE ATLAS’S REFERENCES, LINKS AND NOTES">References</button><a class="btn homelink" id="homelink" href="../">Home</a></div>
 </header>
 <main>
-  <div class="mapwrap" id="mapwrap" tabindex="0" role="group" aria-label="Map of Russia. Plus and minus zoom, 0 fits the whole country, the arrow keys pan; click a cell to zoom to it.">
+  <div class="mapwrap" id="mapwrap" tabindex="0" role="group" aria-label="Map of Russia. Use plus and minus to zoom, the arrow keys to move, and 0 to see all of Russia. Click a cell to zoom in.">
     <canvas id="map" aria-label="Map of Russia with firm cells"></canvas>
     <canvas id="field" aria-hidden="true"></canvas>
     <canvas id="marks" aria-hidden="true"></canvas>
@@ -548,7 +549,7 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
       <div class="controls" id="modes"></div>
       <div class="controls" id="layers"></div>
       <div class="yearrow" id="yearrow">
-      <div class="yline"><span class="rlabel" id="yearui">Year</span><button class="btn ybtn yrun" id="yearrun" type="button" aria-pressed="false" aria-label="Run the years from 2014 to 2025" title="RUN THE YEARS FROM 2014 TO 2025, ONE A SECOND" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="play" d="M4 2.5v11l9-5.5z" fill="currentColor"/><path class="pause" d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg></button><span class="slider" id="yearslider"><input id="year" type="range" min="2014" max="2025" step="1" value="2024" aria-label="Financial year"><svg class="thumb" id="yearthumb" viewBox="-2.4 -2.4 28.8 28.8" aria-hidden="true" focusable="false"><path class="tl" d="M2 8V2h6"/><path class="tr" d="M16 2h6v6"/><path class="br" d="M22 16v6h-6"/><path class="bl" d="M8 22H2v-6"/><circle class="dot" cx="12" cy="12" r="2.5"/></svg></span><span class="yr ui" id="yearlabel">2024</span></div>
+      <div class="yline"><span class="rlabel" id="yearui">Year</span><button class="btn ybtn yrun" id="yearrun" type="button" aria-pressed="false" aria-label="Play 2014 to 2025, one year per second" title="PLAY 2014 TO 2025, ONE YEAR PER SECOND" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="play" d="M4 2.5v11l9-5.5z" fill="currentColor"/><path class="pause" d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/></svg></button><span class="slider" id="yearslider"><input id="year" type="range" min="2014" max="2025" step="1" value="2024" aria-label="Financial year"><svg class="thumb" id="yearthumb" viewBox="-2.4 -2.4 28.8 28.8" aria-hidden="true" focusable="false"><path class="tl" d="M2 8V2h6"/><path class="tr" d="M16 2h6v6"/><path class="br" d="M22 16v6h-6"/><path class="bl" d="M8 22H2v-6"/><circle class="dot" cx="12" cy="12" r="2.5"/></svg></span><span class="yr ui" id="yearlabel">2024</span></div>
       <div class="yline2" id="yline2"><span class="rlabel" id="pulseui">Lists</span><button class="btn pulse" id="pulse" type="button" hidden aria-label="Replay the 2021 blink" title="We’re eyeball to eyeball, and I think the other fellow just blinked"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="2.6" fill="currentColor"/><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.8"/></svg></button><span class="plabel" id="pulselabel" aria-live="polite"></span></div>
       </div>
       </div>
@@ -560,7 +561,7 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
       <div class="find" id="find"><label class="ui flabel" for="findinput" id="findlabel">Find</label><div class="fbox"><input id="findinput" type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="List members, Latin | кириллица" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="findlist"><div class="flist" id="findlist" role="listbox" aria-labelledby="findlabel" hidden></div></div></div>
       <svg class="minimap" id="minimap" viewBox="0 0 376 232" role="group" aria-label="Minimap of the preset cities"></svg>
       <div class="presets" id="presets"></div>
-      <div class="linkrow"><button class="btn" id="copylink" type="button" title="Copy a link to the current view: the view, the layer, the year and the camera"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.5 9.5l3-3M7.2 4.6l1.1-1.1a2.6 2.6 0 0 1 3.7 3.7l-1.1 1.1M8.8 11.4l-1.1 1.1a2.6 2.6 0 0 1-3.7-3.7l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Link to current view</button><span class="lstatus" id="linkstatus" aria-live="polite"></span></div>
+      <div class="linkrow"><button class="btn" id="copylink" type="button" title="Copy a link with the current view, layer, year, map centre, and zoom level"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.5 9.5l3-3M7.2 4.6l1.1-1.1a2.6 2.6 0 0 1 3.7 3.7l-1.1 1.1M8.8 11.4l-1.1 1.1a2.6 2.6 0 0 1-3.7-3.7l1.1-1.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Link to current view</button><span class="lstatus" id="linkstatus" aria-live="polite"></span></div>
       <input class="linkfield" id="linkfield" type="text" readonly hidden aria-label="The link to the current view">
       </div>
     </section>

@@ -185,33 +185,33 @@
   const NAT = { cx: (BM.extents.national.x[0] + BM.extents.national.x[1]) / 2, cy: (BM.extents.national.y[0] + BM.extents.national.y[1]) / 2 };
   const state = { layer: 'share', year: 2024, cam: { cx: NAT.cx, cy: NAT.cy, k: 0.2 }, hover: null, mode: 'cells' };
   const hoverUnit = { key: null, tw: 0, th: 0, foot: '', prof: '' };   // the hovered unit's key and the tile's measured size (round 14): a pointer move inside the same unit moves the tile and writes the footer only   // the landing (round 10): the Cells view, 2024, the leading-industry layer when its data exist (set below), the national zoom
-  const FIVE_LISTS_ROW = '<div class="row p">The five lists: the sanctions list, the decree list, the 2020 filing-exemption list, the government strategic list and the presidential strategic list.</div>';   // round 32 (1 November 2026): the term defined on the legend’s reading side wherever the red marks show
+  const FIVE_LISTS_ROW = '<div class="row p">The five lists are the sanctions list, the decree list, the 2020 filing-exemption list, and the government and presidential strategic lists.</div>';   // round 32 (1 November 2026): the term defined on the legend’s reading side wherever the red marks show
   const LAYERS = [
-    { id: 'density', label: 'Firm density, 2021', prov: 'Located eligible firms at registered addresses in 2021, counted per 5 km cell nationally and per 250 m cell in 22 city windows (M3 pass over the production point layer), and closer in per 1 km square of the 2021 address file (firms on no list with a house- or street-level geocode, M9). Shares are shown only for cells with 50 or more firms.' },
-    { id: 'share', label: 'Statement share by year', prov: 'Share of located eligible firms with a statement, per 100 km cell and closer in per 25 km cell, financial years 2014 to 2025 (M5 and M10 passes over the foundation registry and payload partitions, production projection and located rule). 2012 and 2013 carry no coordinates. Closer still, 1 km squares from the address files for every year (firms on no list with a house- or street-level geocode, M9), and 250 m cells in 22 city windows for 2021.' },
-    { id: 'change', label: 'Change, 2024 against 2021', prov: 'Figure 2.7 lower panel: change in the located share with a statement, 2024 against 2021, 100 km cells with 50 or more located firms in both years, in six classes at ±2 and ±5 percentage points (presentation-finalization-20261019/data/availability-change-cells.csv). Closer in, 25 km cells under the same rule (M10 pass), which the chapter’s figure does not show.' },
-    { id: 'cohort', label: 'Usable 2021 accounts', prov: 'Figure 2.9 shows the share of each cell’s located eligible firms that entered the 2021 cash sample. These nonfinancial firms reported positive sales, positive assets, and cash on unflagged statements. The pooled quintile cutpoints for supported cells are 33.3%, 38.3%, 43.0%, and 47.6%.' },
-    { id: 'lists', label: 'List members, 2021', prov: 'Located members of the sanctions list and of the government strategic list per 100 km cell in 2021 (geography-review-20261006 cells), and per 25 km cell closer in (M10 pass). Cells with fewer than 5 members of a list show no count. The lists are fixed memberships, not dated designations. Treated: a firm on at least one of the five lists (sanctions, decree, 2020 filing-exemption, government strategic, presidential strategic). The word names the study’s group, not an effect.' },
-    { id: 'fin', label: 'Median revenue change (descriptive)', prov: 'The map compares each cell’s 2024 median real revenue with its 2021 median. Each year must have at least 50 firms from the fixed 2021 cash sample with positive sales from unflagged statements. The median can change as firms’ revenues change and as different firms report. Not a Chapter 3 estimate.' },
+    { id: 'density', label: 'Firm density, 2021', prov: 'Each cell counts eligible firms whose registered addresses have map coordinates. The national grid uses 5 km cells. Zoom in for 1 km squares, then 250 m cells in 22 city windows. The 5 km and 250 m cells include all eligible firms with mapped addresses. The 1 km squares count only firms on no list with a house- or street-level geocode. Shares are shown only for cells with 50 or more firms.' },
+    { id: 'share', label: 'Statement share by year', prov: 'What share of eligible firms with a mapped address had a financial statement each year? The map covers financial years 2014 to 2025. The records for 2012 and 2013 lack coordinates. Zoom in from 100 km cells to 25 km cells, then to 1 km squares. The 1 km squares count only firms on no list with a house- or street-level geocode. For 2021, 22 city windows also show 250 m cells.' },
+    { id: 'change', label: 'Change, 2024 against 2021', prov: 'Each cell compares the share of located firms with a statement in 2024 with the share in 2021. Both years must have at least 50 located firms. The six colour bands separate gains from losses, with breaks at ±2 and ±5 percentage points. The 100 km grid reproduces the lower panel of Figure 2.7. Zoom in for 25 km cells under the same rule. The chapter shows only the 100 km grid.' },
+    { id: 'cohort', label: 'Usable 2021 accounts', prov: 'Figure 2.9 shows what share of the eligible firms with a mapped address in each cell entered the 2021 cash sample. These nonfinancial firms reported positive sales, positive assets, and cash on statements with no anomaly flag. The atlas ranks 100 km cells with at least 50 eligible firms by this share. The cutoffs for the five groups (quintiles) are 33.3%, 38.3%, 43.0%, and 47.6%.' },
+    { id: 'lists', label: 'List members, 2021', prov: 'For firms with mapped addresses in 2021, each cell gives separate counts for the sanctions list and the government strategic list. A count appears only if at least 5 firms in the cell belong to that list. Zoom in from 100 km cells to 25 km cells. Membership stays fixed across years, regardless of when a firm joined a list. The other three lists are the decree list, the 2020 filing-exemption list, and the presidential strategic list. The study calls firms matched to at least one of these five lists “treated”. This term identifies the group and says nothing about the effect of being on a list.' },
+    { id: 'fin', label: 'Median revenue change (descriptive)', prov: 'The map compares median real revenue in each cell in 2024 with the median in 2021. In each year, at least 50 firms from the fixed 2021 cash sample must report positive sales on statements with no anomaly flag. The median can change because firms’ revenues change or because different firms report. This descriptive comparison is separate from the Chapter 3 estimates.' },
   ];
 
   if (INDD && IND_T) state.layer = 'industry';
   if (INDD && IND_T) LAYERS.push({ id: 'industry', label: 'Leading industry by year',
-    prov: 'The industry division with the largest share of nominal revenue among located eligible firms with a statement and a positive revenue value, per 100 km and 25 km cell for 2014 to 2025 (M11 pass over the foundation registry and payload partitions), and per 1 km square of the address files for every year. Nine classes: ' + IND_T.classes.label.map((l, i) => `${l} (divisions ${IND_T.classes.divisions[i]})`).join(' · ') + '. Division names: NACE Rev. 2, Eurostat codelist NACE_R2 version 20.1, which OKVED 2 (OK 029-2014) mirrors at the two-digit level. Shares are within the year. Firms matched to any of the five lists are included in the cells and their share of a cell’s revenue is given in the hover. In the Firms view the colour is the division with the largest share of revenue at the coordinate pair, over every firm registered there with a statement and a positive revenue value, including firms matched to any of the five lists. A coordinate pair without a firm with a revenue value is neutral.' });
+    prov: 'The leading industry in a cell is the division with the largest share of that year’s nominal revenue. The calculation includes located eligible firms whose statements report positive revenue. Hover over a cell to see how much of its revenue comes from firms on any of the five lists. For 2014 to 2025 the map uses 100 km and 25 km cells. Zoom in for 1 km squares from each year’s address file. In the Firms view, the colour shows which division accounts for the most revenue at each coordinate pair. This includes every firm registered there whose statement reports positive revenue, even if the firm appears on one of the five lists. A neutral colour marks locations with no revenue value. The map groups divisions into nine classes. ' + IND_T.classes.label.map((l, i) => `${l} (divisions ${IND_T.classes.divisions[i]})`).join(' · ') + '. Division names follow NACE Rev. 2 (Eurostat codelist NACE_R2, version 20.1). Russia’s OKVED 2 (OK 029-2014) uses the same two-digit codes.' });
 
   // The two layers' reading texts in standard terms (round 16); the method block shows them in place of a provenance line.
-  const SHARED_REG = 'Registered legal addresses can be shared business centres or addresses rented for registration and correspondence, rather than production premises. Several firms can therefore share one registered address. The Federal Tax Service tracks mass-registration addresses.';
+  const SHARED_REG = 'Several firms can register at the same business centre or rent the same address for registration and correspondence. They may produce goods or services elsewhere. The Federal Tax Service tracks these “mass-registration addresses”.';
   LAYERS.push({ id: 'shared', label: 'Locations shared by 100+ firms', prov: '', read: () => [
-    ['What it shows', 'The share of a cell’s firms registered at coordinate pairs shared by 100 or more firms, by financial year, among located eligible firms on no list with a house- or street-level geocode, the population of the Firms view. Firms with other geocodes are left out, since a shared city-centre coordinate is not a shared registration.'],
-    ['How to read it', 'A darker cyan means more of the cell’s firms are at such pairs. The tile and Under the cursor give the share with a statement at those pairs and elsewhere in the cell, each with its count of firms, and the card charts both by year.'],
-    ['Support', 'A share needs 50 firms, otherwise grey: 100 km cells at the country, 25 km cells closer in, and 1 km squares inside the 22 city windows.'],
+    ['What it shows', 'What share of firms in each cell are registered at points shared by 100 or more firms? As in the Firms view, the count for each financial year covers eligible firms on no list with a house- or street-level geocode. Less precise matches can place different addresses at the same point in the city centre, so this layer excludes them.'],
+    ['How to read it', 'Darker cyan means a larger share of firms at points shared by 100 or more firms. The box on the map and the Under the cursor card compare the share with a statement at those points and elsewhere in the cell. Both show the firm counts. The chart tracks the two shares by year.'],
+    ['Small groups', 'Grey cells have fewer than 50 firms, too few to show a share. Zoom in from 100 km cells to 25 km cells, then to 1 km squares in 22 city windows.'],
     ['Shared registrations', SHARED_REG],
-    ['Source', 'Computed in the atlas from the address files. The chapter does not report this comparison. It is descriptive.']] });
+    ['Source', 'The Atlas uses the address files for this descriptive comparison. The chapter does not report it.']] });
   const GL_READ = () => [
-    ['What it shows', 'The change in the share of eligible state-related firms with a statement, 2024 against 2021, by region, as the chapter classifies the registry’s ownership codes. Each year compares that year’s state-related firms, not the same firms.'],
-    ['How to read it', 'Amber regions lost availability among state-related firms and cyan regions gained it, in classes of 10 percentage points. The tile and Under the cursor give both years’ shares with their counts of firms.'],
-    ['Support', 'A region is classed only where 50 or more state-related firms are registered in both years, otherwise grey. Firms are counted in the region where they are registered, located or not.'],
-    ['The question', `Availability falls among state-related firms (${fmt.pct(F.own.state[0])} to ${fmt.pct(F.own.state[1])}) from 2021 to 2024, among the chapter’s clearest findings on the sanctions period. The state and municipal enterprises are about half of the state-related firms and carry the whole decline (${fmt.pct(D.statesplit.state_unitary.share[0])} to ${fmt.pct(D.statesplit.state_unitary.share[1])}). The other state-related firms rise (${fmt.pct(D.statesplit.state_other.share[0])} to ${fmt.pct(D.statesplit.state_other.share[1])}). The map shows where in the country the declines sit. The ownership codes do not establish operational control or disclosure protection.`]];
+    ['What it shows', 'In each region, what share of eligible state-related firms had a statement in 2021 and in 2024? The map shows the change. It uses the chapter’s classification of registry ownership codes. The firms in this group can differ between years.'],
+    ['How to read it', 'Amber means the share fell and cyan means it rose. The colour bands mark changes in steps of 10 percentage points. The box on the map and the Under the cursor card show the share and the number of firms in each year.'],
+    ['Small groups', 'Each region needs at least 50 state-related firms in both years. Grey regions fall below that threshold. Firms count in their region of registration even if their address lacks coordinates.'],
+    ['The question', `Where did statement availability fall among state-related firms? Nationally, their share with a statement fell from ${fmt.pct(F.own.state[0])} in 2021 to ${fmt.pct(F.own.state[1])} in 2024, one of the chapter’s clearest findings for the sanctions period. State and municipal enterprises make up about half of all state-related firms and account for the entire decline. Their share fell from ${fmt.pct(D.statesplit.state_unitary.share[0])} to ${fmt.pct(D.statesplit.state_unitary.share[1])}. Among other state-related firms it rose from ${fmt.pct(D.statesplit.state_other.share[0])} to ${fmt.pct(D.statesplit.state_other.share[1])}. The ownership codes do not establish operational control or disclosure protection.`]];
   LAYERS.push({ id: 'gs', label: 'Change: state-related', prov: '', read: GL_READ });
   // Each layer's facts in one place (round 18): its group on the LAYER card, the year it shows (a fixed year, or null where it follows the slider and the year row
   // shows), whether the Cells view's red button pulses on it, whether the 1 km squares draw it, and whether the national chart marked the slider's year (the chart went on 6 December 2026; the fact stays for the audit). The
@@ -1476,18 +1476,18 @@ void main() {
   }
   // Tips on using the page, each once per session, shown only when the strip is open, nothing is moving, the cursor is still and 12 s have passed since the last fact change.
   const TIPS = [   // each at most 68 characters (round 12, part D: in tracked capitals the line at 768 px holds 68, and a phone's two-line form holds 68 in sentence case); round 15 (the author's item 13): plain sentences in place of the compressed notes ("THE CITY WINDOW FROM THE COUNTRY")
-    { text: 'Click a cell to fly to it, or to its city if the cell holds one.', touch: 'Tap a cell for its values, double-tap to zoom, pinch to zoom.' },
-    { text: 'From a city, a click goes to the 20 km scale, then 2.5 times closer.', mouse: true },
-    { text: 'In the Firms view, clicks past the 20 km scale zoom 4 times closer.', mouse: true, firms: true },
-    { text: 'Shift+click zooms back out from the point.', mouse: true },
+    { text: 'Click a cell to zoom in on it or on the city inside it.', touch: 'Tap a cell for its values. Double-tap or pinch to zoom.' },
+    { text: 'In a city, click for the 20 km scale. Click again to zoom in 2.5×.', mouse: true },
+    { text: 'In Firms, each click beyond the 20 km scale zooms in 4×.', mouse: true, firms: true },
+    { text: 'Hold Shift and click to zoom out.', mouse: true },
     { text: 'The red button replays the blink for the year shown.', firms: true },
-    { text: 'The Firms view draws registered addresses, year by year.', firms: true },
-    { text: 'Red marks show firms matched to any of the five lists.', firms: true },
-    { text: 'Add a city to the link, as in #Moscow, to open the atlas there.' },
-    { text: 'Type a name under GO TO to find a firm on the five lists.' },
+    { text: 'Choose Firms to see registered addresses in the selected year.', firms: true },
+    { text: 'Red marks identify firms on one or more of the five lists.', firms: true },
+    { text: 'Add #Moscow to the link to open the atlas in Moscow.' },
+    { text: 'Under GO TO, search by name for a firm on any of the five lists.' },
     { text: 'Five lists: sanctions, decree, 2020 exemption, two strategic lists.' },   // round 32 (1 November 2026): the five lists named where the term shows (67 characters)
-    { text: 'The link button under GO TO copies a link to the current view.' },
-    { text: 'Map focused: + and − zoom, 0 fits the country, the arrows pan.', mouse: true },
+    { text: 'Use LINK TO CURRENT VIEW to share this part of the map.' },
+    { text: 'On the map, press + or − to zoom and 0 to see all of Russia.', mouse: true },
   ];
   const units = h => h.replace(/(\d)\s(km|m)(?![A-Za-z])/g, '$1&nbsp;<span class="u">$2</span>');   // unit symbols keep their case inside tracked capitals (round 10)
   const coarse = () => window.matchMedia('(pointer: coarse)').matches;
@@ -1577,7 +1577,7 @@ void main() {
   // the box is as wide as its longest class label; the green "i" in the title row turns it to the reading side, the sentences that say how to read the colours,
   // wrapped to the key side's width (the key side keeps the box's width while hidden). The choice is remembered per viewer.
   function drawLegend() {
-    const L = state.layer, c = cam(); const popRow = extra => `<div class="row p">1 km squares: firms on no list with a house- or street-level geocode${extra || ''}.</div>`;   // the squares' population (round 14)
+    const L = state.layer, c = cam(); const popRow = extra => `<div class="row p">The 1 km squares count firms on no list whose addresses match a building or street${extra || ''}.</div>`;   // the squares' population (round 14)
     const sw = col => `<span class="sw" style="background:${col}"></span>`, bar = col => `<span class="sw bars" style="--c:${col}"></span>`;   // ramp swatches as bars (round 10)
     let title = '', html = '', read = '', note = '';
     if (state.mode === 'firms') {
@@ -1588,77 +1588,77 @@ void main() {
       title = L === 'fin' ? `<b>Firms on no list (comparison group), ${ys}</b>` : `<b>Firms at registered addresses, ${ys}</b>`;
       if (L === 'fin') {
         const colour = pix
-          ? 'Colour shows the median address class, weighted by the number of firms with both the baseline and revenue for the selected year.'
-          : 'Colour shows the median change at the address among firms with both the baseline and revenue for the selected year.';
-        read = `<div class="row p">Each firm’s real revenue change from its 2019–2021 average is measured relative to the median change among mapped firms on no list that year. ${colour}</div>`;
+          ? 'The colour shows the median band across addresses in the pixel. Each address counts once per firm with both the average and the year’s revenue.'
+          : 'The dot shows the median change among firms at that address with revenue for both periods.';
+        read = `<div class="row p">How far was each firm’s real revenue in ${ys} above or below its 2019–2021 average? The map compares that percentage change with the median change among mapped firms on no list. ${colour}</div>`;
         html = theme.div6.map((col, i) => `<div class="row">${bar(col)}${CLASS_LABELS[i]}</div>`).join('');
         html += pix ? `<div class="row">${faint(theme.neutral)}faint background: all firms on no list</div>`
           : `<div class="row">${sw(theme.zero)}no usable revenue change</div>`;
       }
-      else if (pix && L === 'share') { read = `<div class="row p">Colour: share of the pixel’s firms with a ${ys} statement.</div>`; html = theme.ramp6.map((col, i) => `<div class="row">${bar(col)}${breakLabels(YEAR_BREAKS, 6)[i]}</div>`).join(''); }
-      else if (pix && L === 'industry' && IND_T) { read = `<div class="row p">Colour: the class with the largest revenue in the pixel, each coordinate pair counted in its leading class.</div>`; html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(theme.ind9[i])}${lab}</div>`).join('') + `<div class="row">${faint(theme.neutral)}faint: no revenue value</div>`; }
-      else if (pix) { read = `<div class="row p">Brightness: firms on no list in the pixel (this layer is a cell layer).</div>`; html = MM.countClassLabels.map((lab, i) => `<div class="row">${bar(hexAlpha(theme.density, MM.countAlpha[i]))}${lab}</div>`).join(''); }
-      else if (L === 'share') { read = `<div class="row p">Colour: share of the firms at the coordinate pair with a ${ys} statement. A single firm shows the first colour (no statement) or the last (statement available).</div>`; html = theme.ramp6.map((col, i) => `<div class="row">${bar(col)}${breakLabels(YEAR_BREAKS, 6)[i]}</div>`).join(''); }
-      else if (L === 'industry' && IND_T) { read = `<div class="row p">Colour: the division with the largest share of revenue at the coordinate pair, in nine classes.</div>`; html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(theme.ind9[i])}${lab}</div>`).join('') + `<div class="row">${sw(theme.neutral)}no revenue value</div>`; }
-      else { read = '<div class="row p">This layer is a cell layer: the Firms view draws every coordinate pair in one colour.</div>'; html = `<div class="row">${sw(theme.neutral)}every coordinate pair</div>`; }
+      else if (pix && L === 'share') { read = `<div class="row p">The colour shows the share of firms in each pixel with a statement for ${ys}.</div>`; html = theme.ramp6.map((col, i) => `<div class="row">${bar(col)}${breakLabels(YEAR_BREAKS, 6)[i]}</div>`).join(''); }
+      else if (pix && L === 'industry' && IND_T) { read = `<div class="row p">Each location’s revenue counts toward its leading industry class. The colour shows which class has the most revenue in the pixel.</div>`; html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(theme.ind9[i])}${lab}</div>`).join('') + `<div class="row">${faint(theme.neutral)}faint: no revenue value</div>`; }
+      else if (pix) { read = `<div class="row p">Brighter pixels contain more firms on no list. Switch to Cells to see this layer’s measure.</div>`; html = MM.countClassLabels.map((lab, i) => `<div class="row">${bar(hexAlpha(theme.density, MM.countAlpha[i]))}${lab}</div>`).join(''); }
+      else if (L === 'share') { read = `<div class="row p">The colour shows the share of firms at each point with a statement for ${ys}. For a single firm, the first colour means no statement and the last means a statement is available.</div>`; html = theme.ramp6.map((col, i) => `<div class="row">${bar(col)}${breakLabels(YEAR_BREAKS, 6)[i]}</div>`).join(''); }
+      else if (L === 'industry' && IND_T) { read = `<div class="row p">The division with the most revenue at each point determines the dot’s colour. The nine colours group related divisions.</div>`; html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(theme.ind9[i])}${lab}</div>`).join('') + `<div class="row">${sw(theme.neutral)}no revenue value</div>`; }
+      else { read = '<div class="row p">All dots have the same colour here. Switch to Cells to see this layer’s measure.</div>'; html = `<div class="row">${sw(theme.neutral)}every coordinate pair</div>`; }
       // The listed marks as one group under its header (round 14: the rows had repeated "(treated)" and set the box's width).
       if (markShared) html += `<div class="row"><span class="sw" style="background:transparent;border:1.5px solid ${theme.ink};border-radius:50%"></span>a coordinate pair shared by 100 or more firms</div>`;   // round 16
       html += `<div class="row h">Any of the five lists</div><div class="row">${dot(theme.neutral, 'rgba(227,26,28,0.8)')}before list year shown</div><div class="row">${dot(theme.treated)}from that year, statement available</div><div class="row">${dot(theme.land, theme.treated)}from that year, no statement</div>`;
-      read += pix ? `<div class="row p">${L === 'fin' ? 'Coloured blocks are 2 px wide for 10–99 firms with both values and 3 px for 100 or more.' : 'Blocks of 2 and 3 px: 10 and 100 or more firms in the pixel.'}</div><div class="row p">Each pixel (about ${pixelSize(1 / c.k)} at this zoom) sums the firms on no list at the addresses inside it. Zoom in past 20 px per km for the dots.</div>`
-        : '<div class="row p">Each dot is one coordinate pair. Larger dots hold more firms.</div>';
+      read += pix ? `<div class="row p">${L === 'fin' ? 'Coloured blocks are 2 px wide for 10–99 firms with both values and 3 px for 100 or more.' : 'Blocks are 2 px wide for 10–99 firms in a pixel and 3 px for 100 or more.'}</div><div class="row p">Each pixel covers about ${pixelSize(1 / c.k)} at this zoom and counts firms on no list registered there. Zoom in past 20 px per km to see dots.</div>`
+        : '<div class="row p">Each dot marks one coordinate pair. Larger dots mean more firms registered there.</div>';
       read += FIVE_LISTS_ROW;
-      note = firmStatus || `${ys}: ${fmt.int(by.firms)} firms on no list (comparison group) at ${fmt.int(by.addresses)} coordinate pairs and ${fmt.int(by.listed)} firms matched to any of the five lists. ${fmt.int(by.city_level)} firms with other geocodes, without a verified house or street match, are counted but not drawn.` + (TRN.name ? ' Hover a red mark for the firm’s name.' : '');
+      note = firmStatus || `In ${ys}, ${fmt.int(by.firms)} firms on no list (the comparison group) mapped to ${fmt.int(by.addresses)} points. Another ${fmt.int(by.listed)} firms matched at least one of the five lists. The Atlas also counts ${fmt.int(by.city_level)} firms with other geocodes. They lack a verified building or street match, so the map omits them.` + (TRN.name ? ' Hover over a red mark for the firm’s name.' : '');
     } else if (L === 'density') {
       const micro = microA(c.k, 2021) >= 0.5, f250 = fineA(c.k) >= 0.5;
       title = '<b>Firms per cell</b> <span class="u">(' + (f250 ? '250 m' : micro ? '1 km' : '5 km') + ')</span>';
       html = MM.countClassLabels.map((lab, i) => `<div class="row">${bar(hexAlpha(theme.density, MM.countAlpha[i]))}${lab}</div>`).join(''); if (micro && !f250) read += popRow();
-      note = `2021: ${fmt.int(F.located_2021)} of the ${fmt.int(F.eligible_firms_2021)} eligible firms are located, at ${fmt.int(F.distinct_locations)} coordinate pairs. The most shared pair holds ${fmt.int(F.largest_location_firms)} firms.`;
+      note = `In 2021, ${fmt.int(F.located_2021)} of ${fmt.int(F.eligible_firms_2021)} eligible firms had coordinates for their registered addresses. They mapped to ${fmt.int(F.distinct_locations)} distinct points. The largest number of firms at a single point was ${fmt.int(F.largest_location_firms)}.`;
     } else if (L === 'share') {
       const y = state.year, micro = microA(c.k, y) >= 0.5, f250 = y === 2021 && fineA(c.k) >= 0.5, grid25 = alpha25(c.k) >= 0.5 && !!c25[y];
       const fine = micro || f250, breaks = fine ? FINE_BREAKS : YEAR_BREAKS, ramp = fine ? theme.ramp5 : theme.ramp6;
       const labels = ramp.map((_, i) => i === 0 ? `< ${breaks[0]}%` : i === ramp.length - 1 ? `≥ ${breaks[i - 1]}%` : `${breaks[i - 1]}–${breaks[i]}%`);
       title = `<b>Share with a statement, ${y}</b> <span class="u">(${f250 ? '250 m' : micro ? '1 km' : grid25 ? '25 km' : '100 km'})</span>`;   // the grid's size alone (round 14: the legend's width); the reading side names the squares' population
       html = ramp.map((col, i) => `<div class="row">${bar(col)}${labels[i]}</div>`).join('') + `<div class="row">${sw(theme.below)}fewer than 50 firms, share not shown</div>`; if (micro && !f250) read += popRow();
-      const t = totals[y]; note = t ? `${y}${y === 2025 ? '*' : ''}: ${t.located_stmt_share != null ? `${fmt.pct(t.located_stmt_share)} of the ${fmt.int(t.located)} located firms the map draws have a statement. Among all ${fmt.int(t.eligible)} eligible firms, located or not, the share is ${fmt.pct(t.share)}.` : `${fmt.pct(t.share)} of the ${fmt.int(t.eligible)} eligible firms have a statement, and ${fmt.pct(t.located_share)} are located.`} The statements for ${y} come from ${y <= 2018 ? 'Rosstat' : 'the FNS'}.` : '';   // round 32 (1 November 2026): the map's located share first and the chapter's eligible share beside it, so the two national figures on one screen are told apart
+      const t = totals[y]; note = t ? `In ${y}${y === 2025 ? '*' : ''}, ${t.located_stmt_share != null ? `${fmt.pct(t.located_stmt_share)} of the ${fmt.int(t.located)} firms with mapped addresses had a statement. Among all ${fmt.int(t.eligible)} eligible firms, including those without coordinates, the share was ${fmt.pct(t.share)}.` : `${fmt.pct(t.share)} of the ${fmt.int(t.eligible)} eligible firms had a statement and ${fmt.pct(t.located_share)} had a mapped address.`} ${y <= 2018 ? 'Rosstat' : 'The Federal Tax Service (FNS)'} supplied the statements.` : '';   // round 32 (1 November 2026): the map's located share first and the chapter's eligible share beside it, so the two national figures on one screen are told apart
       if (micro && y !== 2021 && c.k >= 24) note += ' 250 m cells exist for 2021 only.';
     } else if (L === 'change') {
       const labels = ['≤ −5 percentage points', '−5 to −2', '−2 to 0', '0 to +2', '+2 to +5', '> +5 percentage points'];
       const grid25 = chg25 && alpha25(c.k) >= 0.5, counts = grid25 ? chg25.class_cells : C100.change_classes.cells;
       title = `<b>Change in the share, 2024 against 2021</b> <span class="u">(${grid25 ? '25' : '100'} km)</span>`;
       html = [5, 4, 3, 2, 1, 0].map(i => `<div class="row">${bar(theme.change6[i])}${labels[i]} (${fmt.int(counts[i])} cells)</div>`).join('') + `<div class="row">${sw(theme.below)}fewer than 50 firms in a year</div>`;
-      note = `${fmt.int(grid25 ? chg25.supported : C100.change.supported.reduce((t, v) => t + (v ? 1 : 0), 0))} cells have 50 or more located firms in both years. Across all located firms, the share with a statement moves from ${fmt.pct(C100.change_totals.availability_share_percent[0])} in 2021 to ${fmt.pct(C100.change_totals.availability_share_percent[1])} in 2024. Each year counts the firms registered then, not the same firms.`;   // the 100 km count read from the data (round 15; 658 had been typed in)
+      note = `${fmt.int(grid25 ? chg25.supported : C100.change.supported.reduce((t, v) => t + (v ? 1 : 0), 0))} cells have 50 or more located firms in both years. Nationwide, the share of located firms with a statement changed from ${fmt.pct(C100.change_totals.availability_share_percent[0])} in 2021 to ${fmt.pct(C100.change_totals.availability_share_percent[1])} in 2024. The firms registered in each year can differ.`;   // the 100 km count read from the data (round 15; 658 had been typed in)
     } else if (L === 'shared') {   // round 16
       const y = state.year, win = SHD.win[y] && sharedCityA(c.k) >= 0.5, grid25 = SHD.c25[y] && alpha25(c.k) >= 0.5;
       title = `<b>Firms at locations shared by 100+, ${y}</b> <span class="u">(${win ? '1 km in the windows' : grid25 ? '25 km' : '100 km'})</span>`;
       html = theme.ramp6.map((col, i) => `<div class="row">${bar(col)}${SH_LABELS[i]}</div>`).join('') + `<div class="row">${sw(theme.below)}fewer than 50 firms, share not shown</div>`;
-      read = '<div class="row p">Firms on no list with a house- or street-level geocode, as in the Firms view.</div>';
-      if (SHD.nat) { const N = SHD.nat, i = N.year.indexOf(y); if (i >= 0) { const f = N.firms[i], s = N.statements[i], f1 = N.firms_100[i], s1 = N.statements_100[i]; note = `${y}${y === 2025 ? '*' : ''}: ${fmt.int(f1)} of ${fmt.int(f)} such firms (${fmt.pct(100 * f1 / f)}) are at ${fmt.int(N.pairs_100[i])} coordinate pairs shared by 100 or more firms. ${fmt.pct(100 * s1 / f1)} of them have a statement, against ${fmt.pct(100 * (s - s1) / (f - f1))} of the firms elsewhere.`; } }
+      read = '<div class="row p">As in the Firms view, the count covers firms on no list whose addresses match a building or street.</div>';
+      if (SHD.nat) { const N = SHD.nat, i = N.year.indexOf(y); if (i >= 0) { const f = N.firms[i], s = N.statements[i], f1 = N.firms_100[i], s1 = N.statements_100[i]; note = `In ${y}${y === 2025 ? '*' : ''}, ${fmt.int(f1)} of ${fmt.int(f)} firms on no list with a building or street match (${fmt.pct(100 * f1 / f)}) mapped to ${fmt.int(N.pairs_100[i])} points shared by 100 or more firms. At those points ${fmt.pct(100 * s1 / f1)} had a statement, compared with ${fmt.pct(100 * (s - s1) / (f - f1))} elsewhere.`; } }
     } else if (grpLayer()) {   // round 16
       const name = GRP_NAME, counts = [0, 0, 0, 0, 0, 0]; let below = 0;
       if (GRP) for (const [nm, v] of GRP.byRegion) { if (!BM_NAMES.has(nm)) continue; const cl = groupClass(v); if (cl === 'below') below++; else counts[cl]++; }
       title = `<b>Change within ${name}, 2024 against 2021</b> <span class="u">(regions)</span>`;
       html = [5, 4, 3, 2, 1, 0].map(i => `<div class="row">${bar(theme.change6[i])}${GL_LABELS[i]} (${fmt.int(counts[i])} region${counts[i] === 1 ? '' : 's'})</div>`).join('') + `<div class="row">${sw(theme.below)}fewer than 50 state-related firms in a year (${fmt.int(below)} region${below === 1 ? '' : 's'})</div>`;
-      if (GRP) { const t = GRP.totals; note = `Across Russia, ${fmt.pct(100 * t.a21 / t.n21)} of ${fmt.int(t.n21)} ${name} had a statement for 2021 and ${fmt.pct(100 * t.a24 / t.n24)} of ${fmt.int(t.n24)} for 2024. Each year counts the firms registered then.`; }
+      if (GRP) { const t = GRP.totals; note = `Across Russia, ${fmt.pct(100 * t.a21 / t.n21)} of ${fmt.int(t.n21)} ${name} had a statement for 2021 and ${fmt.pct(100 * t.a24 / t.n24)} of ${fmt.int(t.n24)} for 2024. The registered firms can differ between years.`; }
     } else if (L === 'cohort') {
       title = '<b>Usable 2021 accounts: share per cell</b> <span class="u">(100 km)</span>';   // round 32: the plain label; the note names the cohort
       html = theme.ramp5.map((col, i) => `<div class="row">${bar(col)}${C100.cohort_class_labels[i]}</div>`).join('') + `<div class="row">${sw(theme.below)}fewer than 50 eligible firms</div>`;
-      note = `${fmt.int(F.cohorts.revenue_cash)} firms entered the 2021 cash sample nationwide. Each cell shows the percentage of its located eligible firms that entered the sample. The five map classes group cells by this percentage.` + (c.k >= 1.5 ? ' 100 km cells are this layer’s finest resolution.' : '');
+      note = `${fmt.int(F.cohorts.revenue_cash)} firms entered the 2021 cash sample nationwide. The five colours show what share of eligible firms with mapped addresses in each cell entered the sample.` + (c.k >= 1.5 ? ' 100 km cells are this layer’s finest resolution.' : '');
     } else if (L === 'industry' && IND_T) {
       const y = state.year, micro = microA(c.k, y) >= 0.5, grid25 = alpha25(c.k) >= 0.5 && !!ind25[y];
       title = `<b>Leading industry by revenue, ${y}${y === 2025 ? '*' : ''}</b> <span class="u">(${micro ? '1 km' : grid25 ? '25 km' : '100 km'})</span>`;
-      html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(theme.ind9[i])}${lab}</div>`).join('') + `<div class="row">${sw(theme.below)}no firm with a revenue value</div>`; if (micro) read += popRow(', coloured by the class with the largest revenue at their coordinate pairs, firms on the five lists there included');
-      note = `${y}${y === 2025 ? '*' : ''}: each cell takes the division with the largest share of nominal revenue among its located firms with a statement and a positive revenue value. The names are NACE Rev. 2’s, whose two-digit codes OKVED 2 shares.`;
+      html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(theme.ind9[i])}${lab}</div>`).join('') + `<div class="row">${sw(theme.below)}no firm with a revenue value</div>`; if (micro) read += popRow('. Each square takes the colour of the industry class with the most revenue at those points, including revenue from firms on the five lists');
+      note = `In ${y}${y === 2025 ? '*' : ''}, which industry earned the most revenue in each cell? The map compares nominal revenue across divisions for located firms whose statements report positive revenue. Names follow NACE Rev. 2, which shares its two-digit codes with OKVED 2.`;
     } else if (L === 'lists') {
       // Three classes, the ones listClass draws (ramp5[2], [3], [4]), each with its cell count; 1 to 4 members show no count.
       const grid25 = c25[2021] && alpha25(c.k) >= 0.5, counts = grid25 ? list25Counts : listClassCounts;
       title = `<b>Sanctions-list members, 2021</b> <span class="u">(${grid25 ? '25' : '100'} km)</span>`;   // the grid size as a unit phrase (round 10)
       html = ['5–19', '20–49', '≥ 50'].map((lab, i) => `<div class="row">${bar(theme.ramp5[i + 2])}${lab} located members (${fmt.int(counts[i + 1])} cells)</div>`).join('');
-      note = 'Members of the sanctions list per cell in 2021. The lists are fixed memberships. Cells with 1 to 4 members show no count, and the hover also gives the government strategic list.';
+      note = 'Each cell shows how many sanctions-list members it had in 2021. Hover to see the count for the government strategic list as well. Membership stays fixed across years. The map hides counts of 1 to 4 for each list.';
     } else if (L === 'fin') {
       const labels = ['≤ −20%', '−20 to −10%', '−10 to 0%', '0 to +10%', '+10 to +20%', '> +20%'];
       title = '<b>Median real revenue, 2024 against 2021 (descriptive)</b>';
       html = [5, 4, 3, 2, 1, 0].map(i => `<div class="row">${bar(theme.change6[i])}${labels[i]}</div>`).join('');
-      note = 'Cells with at least 50 firms from the 2021 cash sample reporting usable revenue in each year. The firms observed can change between years.' + (c.k >= 1.5 ? ' 100 km cells are this layer’s finest resolution.' : '');
+      note = 'In both 2021 and 2024, at least 50 firms from the 2021 cash sample must report usable revenue in the cell. Which firms report can change.' + (c.k >= 1.5 ? ' 100 km cells are this layer’s finest resolution.' : '');
     }
     if (state.mode === 'cells' && grpLayer() && !GRP) {
       html = '<div class="row p">' + unavailableGrid('groups', 'fixed', 'regional data') + '</div>';
@@ -1678,7 +1678,7 @@ void main() {
     if (state.mode !== 'firms' && TRN && !grpLayer()) {   // the tile's red count (round 14), in the layer's own year: its key row, and its definition on the reading side; none on the state-related layer, whose tile has no red count (round 18)
       const ly = layerYear();
       html += `<div class="row">In the tile · <b class="lcn">N</b> firms on any of the five lists, ${ly}</div>`;
-      read += `<div class="row p">The red number in the tile counts firms matched to any of the five lists and present in ${ly} at coordinates inside the hovered cell, at the cell’s own size. A cell without them shows 0.</div>`;
+      read += `<div class="row p">The red number in the tile counts firms in this cell that matched at least one of the five lists in the study. It uses their ${ly} addresses and the cell boundaries at this zoom. Zero means none.</div>`;
       read += FIVE_LISTS_ROW;
     }
     const body = `<div class="lg-key">${html}</div>` + (read ? `<div class="lg-read">${read}</div>` : '');
@@ -1861,24 +1861,24 @@ void main() {
     }
     if (h.shared) {   // round 16: the firms at coordinate pairs shared by 100 or more, and the shares with a statement there and elsewhere, each with its count
       const unit = h.win ? '1 km square' : `${h.grid} km cell`;
-      if (h.n == null) { lines.push(`No firms on no list at house- or street-level geocodes in this ${unit}`); return lines.join('<br>'); }
-      lines.push(`${unit}, ${num(state.year)}: ${num(fmt.int(h.n))} firms on no list at house- or street-level geocodes`);
+      if (h.n == null) { lines.push(`No comparison firms with a building or street match in this ${unit}`); return lines.join('<br>'); }
+      lines.push(`${unit}, ${num(state.year)}: ${num(fmt.int(h.n))} firms on no list with a building or street match`);
       if (h.n < 50) { lines.push('Shares not shown under 50 firms'); return lines.join('<br>'); }
       lines.push(h.n100 ? `${num(fmt.int(h.n100))} (<b>${fmt.pct(100 * h.n100 / h.n)}</b>) at ${num(fmt.int(h.p100))} coordinate pair${h.p100 === 1 ? '' : 's'} shared by 100 or more` : 'None at coordinate pairs shared by 100 or more');
       const rn = h.n - h.n100; if (h.n100) lines.push(`With a statement: ${h.n100 >= 50 ? fmt.pct(100 * h.a100 / h.n100) : 'not shown'} there, ${rn >= 50 ? fmt.pct(100 * (h.a - h.a100) / rn) : 'not shown'} elsewhere`);
       return lines.join('<br>');
     }
     if (h.grp) {   // round 16: the state-related firms' share with a statement in the region, 2021 and 2024
-      const v = h.gv, name = GRP_NAME, s = (n, a) => (n >= 50 ? fmt.pct(100 * a / n) : 'share not shown');
+      const v = h.gv, name = GRP_NAME, s = (n, a) => (n >= 50 ? fmt.pct(100 * a / n) + ' with a statement' : 'share not shown');
       if (!h.region) { lines.push('Outside the regions'); return lines.join('<br>'); }
       if (!v || !(v.n21 || v.n24)) { lines.push(`No ${name} registered here`); return lines.join('<br>'); }
-      lines.push(`${name[0].toUpperCase() + name.slice(1)}, 2021: ${num(fmt.int(v.n21))} firms, ${s(v.n21, v.a21)} with a statement`);
+      lines.push(`${name[0].toUpperCase() + name.slice(1)}, 2021: ${num(fmt.int(v.n21))} firms, ${s(v.n21, v.a21)}`);
       lines.push(`2024: ${num(fmt.int(v.n24))} firms, ${s(v.n24, v.a24)}`);
-      const ch = groupChange(v); lines.push(ch == null ? 'Fewer than 50 state-related firms in a year: not classed' : `Change <b>${fmt.signed(ch)} percentage points</b>`);
+      const ch = groupChange(v); lines.push(ch == null ? 'Change not shown, fewer than 50 firms in at least one year.' : `Change <b>${fmt.signed(ch)} percentage points</b>`);
       return lines.join('<br>');
     }
     if (h.micro) {   // a 1 km square from the address files (round 14): their population, firms on no list at house- and street-level geocodes
-      if (h.n == null) lines.push(`1 km square, ${num(h.yearShown)}: no firms on no list at house- or street-level geocodes`);
+      if (h.n == null) lines.push(`1 km square, ${num(h.yearShown)}: no comparison firms with a building or street match`);
       else {
         const low = h.n < 50;
         lines.push(`1 km square, ${num(h.yearShown)}: ${num(fmt.int(h.n))} firm${h.n === 1 ? '' : 's'} on no list at ${num(fmt.int(h.p))} coordinate pair${h.p === 1 ? '' : 's'}, ${num(fmt.int(h.a))} with a statement` + (low ? '. Share not shown under 50 firms' : ` (${num(fmt.pct(100 * h.a / h.n))})`));
@@ -1899,10 +1899,10 @@ void main() {
     if (h.fine && h.n == null) { lines.push(`No located firms in this ${h.grid < 1 ? '250 m' : h.grid + ' km'} cell`); return lines.join('<br>'); }
     if (h.fine) { lines.push(`${h.grid < 1 ? '250 m' : h.grid + ' km'} cell: ${band(h.n)} located firms` + (h.a != null ? `, ${fmt.int(h.a)} with a ${h.yearShown || 2021} statement${cellShareSuffix(h.a, h.n)}` : h.n >= 50 ? '' : '. Share not shown under 50 firms')); return lines.join('<br>'); }
     if (L === 'share') { if (h.n == null) lines.push(`No located firms in this ${h.grid} km cell`); else { lines.push(`${state.year}: ${fmt.int(h.n)} located eligible firms, ${fmt.int(h.a)} with a statement` + (h.n >= 50 ? ` (<b>${fmt.pct(100 * h.a / h.n)}</b>)` : ' (share not shown under 50 firms)')); if (h.nr) lines.push(`Registered at year-end: ${fmt.int(h.nr)}, ${fmt.int(h.ar)} with a statement${cellShareSuffix(h.ar, h.nr)}`); if (h.ns != null && h.ns > 0) lines.push(`Sanctions-list members: ${fmt.int(h.ns)}`); } }
-    else if (L === 'change') { if (h.n21 == null) lines.push('No located firms'); else lines.push(`2021: ${fmt.int(h.a21)} of ${fmt.int(h.n21)}${cellShareSuffix(h.a21, h.n21)}<br>2024: ${fmt.int(h.a24)} of ${fmt.int(h.n24)}${cellShareSuffix(h.a24, h.n24)}<br>` + (h.supported ? `Change <b>${fmt.signed(h.change)} percentage points</b>` : 'Fewer than 50 firms in a year: not classed')); }
-    else if (L === 'cohort') { if (h.n == null) lines.push('No located firms'); else lines.push(`${fmt.int(h.c)} of ${fmt.int(h.n)} located eligible firms entered the 2021 cash sample` + (h.supported ? ` (<b>${fmt.pct(h.pct)}</b>)` : ' (fewer than 50 eligible: not classed)')); }
-    else if (L === 'lists') { if (h.n == null) lines.push('No list members shown'); else lines.push(`${fmt.int(h.n)} located eligible firms<br>Sanctions list: ${h.sanctioned == null ? 'under 5 or none' : fmt.int(h.sanctioned)}<br>Government strategic list: ${h.gov == null ? 'under 5 or none' : fmt.int(h.gov)}`); }
-    else if (L === 'fin') { if (h.n_base == null) lines.push('No supported cohort cell'); else lines.push(`${fmt.int(h.n_obs)} of ${fmt.int(h.n_base)} cohort firms observed in 2024<br>Median real revenue <b>${fmt.signed(h.change)}%</b> against the cell’s 2021 median`); }
+    else if (L === 'change') { if (h.n21 == null) lines.push('No located firms'); else lines.push(`2021: ${fmt.int(h.a21)} of ${fmt.int(h.n21)}${cellShareSuffix(h.a21, h.n21)}<br>2024: ${fmt.int(h.a24)} of ${fmt.int(h.n24)}${cellShareSuffix(h.a24, h.n24)}<br>` + (h.supported ? `Change <b>${fmt.signed(h.change)} percentage points</b>` : 'Change not shown. Fewer than 50 firms in at least one year.')); }
+    else if (L === 'cohort') { if (h.n == null) lines.push('No located firms'); else lines.push(`${fmt.int(h.c)} of ${fmt.int(h.n)} located eligible firms entered the 2021 cash sample` + (h.supported ? ` (<b>${fmt.pct(h.pct)}</b>)` : ' (share not shown for fewer than 50 firms)')); }
+    else if (L === 'lists') { if (h.n == null) lines.push('No list members shown'); else lines.push(`${fmt.int(h.n)} located eligible firms<br>Sanctions list: ${h.sanctioned == null ? 'fewer than 5' : fmt.int(h.sanctioned)}<br>Government strategic list: ${h.gov == null ? 'fewer than 5' : fmt.int(h.gov)}`); }
+    else if (L === 'fin') { if (h.n_base == null) lines.push('Too few firms to compare revenue in this cell'); else lines.push(`${fmt.int(h.n_obs)} of ${fmt.int(h.n_base)} firms in the 2021 cash sample reported usable revenue in 2024<br>Median real revenue changed by <b>${fmt.signed(h.change)}%</b> from 2021 to 2024`); }
     else lines.push(`100 km cell ${h.ix}, ${h.iy}`);
     return lines.join('<br>');
   }
@@ -2449,13 +2449,13 @@ void main() {
     }
     if (h && h.micro) {   // a 1 km square from the address files (round 14)
       row('Square', `1 km, ${h.yearShown}`);
-      if (h.n == null) row('Firms', 'none on no list at house- or street-level geocodes');
+      if (h.n == null) row('Firms', 'no comparison firms with a building or street match');
       else { row('Firms', `${fmt.int(h.n)} on no list at ${fmt.int(h.p)} pair${h.p === 1 ? '' : 's'}`); row(`${h.yearShown} statement`, `${fmt.int(h.a)}` + (h.n < 50 ? ', share not shown under 50 firms' : ` (${pct(h.a, h.n)})`)); if (L === 'industry') { row('Leading', h.lead ? lead(h.lead.div, h.lead.share) : 'no firm with a revenue value'); mixRow(mixRowsFor(h)); } }
     }
     if (cellHit && h.gridStatus) row('Data', esc(h.gridStatus));
     else if (cellHit && h.shared) {   // round 16
       row('Cell', h.win ? `1 km, the ${esc(h.win)} window` : `${h.grid} km (${h.ix}, ${h.iy})`);
-      if (h.n == null) row('Firms', 'none on no list at house- or street-level geocodes');
+      if (h.n == null) row('Firms', 'no comparison firms with a building or street match');
       else { row('Firms', `${fmt.int(h.n)} on no list`); const rn = h.n - h.n100;
         if (h.n < 50) row('Shares', 'not shown under 50 firms');
         else { row('At shared pairs', h.n100 ? `${fmt.int(h.n100)} (${pct(h.n100, h.n)}) at ${fmt.int(h.p100)} pair${h.p100 === 1 ? '' : 's'}` : 'none'); if (h.n100) row(`${y} statement there`, h.n100 >= 50 ? `${fmt.int(h.a100)} of ${fmt.int(h.n100)} (${pct(h.a100, h.n100)})` : 'not shown under 50 firms'); row(`${y} statement elsewhere`, rn >= 50 ? `${fmt.int(h.a - h.a100)} of ${fmt.int(rn)} (${pct(h.a - h.a100, rn)})` : 'not shown under 50 firms'); } }
@@ -2463,7 +2463,7 @@ void main() {
     else if (cellHit && h.grp) {   // round 16
       const v = h.gv; row('Group', GRP_NAME);
       if (!v || !(v.n21 || v.n24)) row('Firms', 'none registered here');
-      else { row('2021', `${fmt.int(v.a21)} of ${fmt.int(v.n21)}` + (v.n21 >= 50 ? ` (${pct(v.a21, v.n21)})` : ', share not shown')); row('2024', `${fmt.int(v.a24)} of ${fmt.int(v.n24)}` + (v.n24 >= 50 ? ` (${pct(v.a24, v.n24)})` : ', share not shown')); const ch = groupChange(v); row('Change', ch == null ? 'not classed, under 50 firms in a year' : `${fmt.signed(ch)} percentage points`); }
+      else { row('2021', `${fmt.int(v.a21)} of ${fmt.int(v.n21)}` + (v.n21 >= 50 ? ` (${pct(v.a21, v.n21)})` : ', share not shown')); row('2024', `${fmt.int(v.a24)} of ${fmt.int(v.n24)}` + (v.n24 >= 50 ? ` (${pct(v.a24, v.n24)})` : ', share not shown')); const ch = groupChange(v); row('Change', ch == null ? 'not shown, fewer than 50 firms in at least one year' : `${fmt.signed(ch)} percentage points`); }
     }
     else if (cellHit) {
       row('Cell', h.fine ? (h.grid < 1 ? '250 m' : `${h.grid} km`) : `${h.grid} km (${h.ix}, ${h.iy})`);
@@ -2473,10 +2473,10 @@ void main() {
       }
       else if (h.fine) { const ys = h.yearShown || 2021; if (h.n == null) row('Firms', 'none located'); else { row('Firms', `${band(h.n)} located`); row(`${ys} statement`, h.a != null ? `${fmt.int(h.a)}${cellShareSuffix(h.a, h.n)}` : h.n >= 50 ? 'not available' : 'share not shown under 50 firms'); } }
       else if (L === 'share') { if (h.n == null) row('Firms', 'none located'); else { row('Firms', `${fmt.int(h.n)} located`); row(`${y} statement`, `${fmt.int(h.a)}` + (h.n >= 50 ? ` (${pct(h.a, h.n)})` : ', share not shown under 50 firms')); if (h.ns) row('Sanctions', `${fmt.int(h.ns)} members`); } }
-      else if (L === 'change') { if (h.n21 == null) row('Firms', 'none located'); else { row('2021', `${fmt.int(h.a21)} of ${fmt.int(h.n21)}${cellShareSuffix(h.a21, h.n21)}`); row('2024', `${fmt.int(h.a24)} of ${fmt.int(h.n24)}${cellShareSuffix(h.a24, h.n24)}`); row('Change', h.supported ? `${fmt.signed(h.change)} percentage points` : 'not classed, under 50 firms in a year'); } }
-      else if (L === 'cohort') { if (h.n == null) row('Firms', 'none located'); else row('2021 cash sample', `${fmt.int(h.c)} of ${fmt.int(h.n)} located eligible firms` + (h.supported ? ` (${fmt.pct(h.pct)})` : ', not classed under 50')); }
-      else if (L === 'lists') { if (h.n == null) row('Firms', 'no list members shown'); else { row('Firms', `${fmt.int(h.n)} located`); row('Sanctions', h.sanctioned == null ? 'under 5 or none' : `${fmt.int(h.sanctioned)} members`); row('Gov strategic', h.gov == null ? 'under 5 or none' : `${fmt.int(h.gov)} members`); } }
-      else if (L === 'fin') { if (h.n_base == null) row('Cohort', 'no supported cell'); else { row('Observed', `${fmt.int(h.n_obs)} of ${fmt.int(h.n_base)} cohort firms in 2024`); row('Median revenue', `${fmt.signed(h.change)}% against the cell’s 2021 median`); } }
+      else if (L === 'change') { if (h.n21 == null) row('Firms', 'none located'); else { row('2021', `${fmt.int(h.a21)} of ${fmt.int(h.n21)}${cellShareSuffix(h.a21, h.n21)}`); row('2024', `${fmt.int(h.a24)} of ${fmt.int(h.n24)}${cellShareSuffix(h.a24, h.n24)}`); row('Change', h.supported ? `${fmt.signed(h.change)} percentage points` : 'not shown, fewer than 50 firms in at least one year'); } }
+      else if (L === 'cohort') { if (h.n == null) row('Firms', 'none located'); else row('2021 cash sample', `${fmt.int(h.c)} of ${fmt.int(h.n)} located eligible firms` + (h.supported ? ` (${fmt.pct(h.pct)})` : ', share not shown for fewer than 50 firms')); }
+      else if (L === 'lists') { if (h.n == null) row('Firms', 'no list members shown'); else { row('Firms', `${fmt.int(h.n)} located`); row('Sanctions', h.sanctioned == null ? 'fewer than 5' : `${fmt.int(h.sanctioned)} members`); row('Gov strategic', h.gov == null ? 'fewer than 5' : `${fmt.int(h.gov)} members`); } }
+      else if (L === 'fin') { if (h.n_base == null) row('Revenue', 'too few firms to compare'); else { row('Usable revenue in 2024', `${fmt.int(h.n_obs)} of ${fmt.int(h.n_base)} firms in the 2021 cash sample`); row('Median real revenue', `${fmt.signed(h.change)}% since 2021`); } }
       else if (h.n != null) { row('Firms', `${fmt.int(h.n)} located`); if (h.a != null) row(`${y} statement`, `${fmt.int(h.a)}${cellShareSuffix(h.a, h.n)}`); }
     }
     if (ad) {
@@ -2518,9 +2518,9 @@ void main() {
       Motion.text(ctx, cap, 8, hh - 2, { size: big ? 12 : 11, color: theme.dim });
     };
     const ERAS = [{ from: 2018.5, to: 2025.5, color: theme.highlightBand }];
-    const sharedChart = (there, rest) => {   // the share with a statement at shared pairs and elsewhere, by year: a unit's (round 16) or Russia's
+    const sharedChart = (there, rest) => {   // the share with a statement at shared points and elsewhere, by year: a unit's (round 16) or Russia's
       const margin = Math.max(...[['shared', there], ['elsewhere', rest]].filter(([, p]) => p.length).map(([t, p]) => Motion.measure(ctx, t + ' ' + Motion.fmt.pct(p[p.length - 1].y, 1), sz, 500))) + 22;   // the longer end label fits
-      const caption = ['share with a statement,', 'at shared pairs and elsewhere'], size = big ? 12 : 11;
+      const caption = ['share with a statement,', 'at shared points and elsewhere'], size = big ? 12 : 11;
       const wrap = Motion.measure(ctx, caption.join(' '), size, 400) > w - 16;
       CH.lines(ctx, { x: L, y: 14, w: w - L - margin, h: hh - 52 - (wrap ? 14 : 0) }, [{ label: 'shared {y}', color: theme.accentStrong, points: there, gapAfter: [2018] }, { label: 'elsewhere {y}', color: theme.accent, points: rest, gapAfter: [2018] }],
         { xDomain: [2013.5, 2025.5], yDomain: [0, 100], theme, yTicks: [0, 50, 100], xTicks: [2014, 2018, 2021, 2025], xFmt: v => (v === 2025 ? "25*" : String(v).slice(2)), labelSize: sz, lineWidth: big ? 2.5 : 2, eras: ERAS, yFmt: v => v + '%', labelFmt: v => Motion.fmt.pct(v, 1), axisSize: sz, axisDy: 20, spreadLabels: true });
@@ -2530,7 +2530,7 @@ void main() {
     if (!h) {   // at rest (6 December 2026): Russia, from the national figures the page holds: the Russia row of regions.js by year (located firms), the Firms view's
       // yearly counts (firms on no list), the shared pairs' national totals; the state-related layer's two years are in the rows
       const firms = state.mode === 'firms';
-      if (!firms && grpLayer()) return note('The group layer compares 2021 and 2024: the rows give both years');
+      if (!firms && grpLayer()) return note('See the rows above for 2021 and 2024');
       if (!firms && state.layer === 'shared' && SHD.nat) {
         const N = SHD.nat, there = [], rest = [];
         N.year.forEach((yy, j) => { const f1 = N.firms_100[j], r = N.firms[j] - f1; if (f1 >= 50) there.push({ x: yy, y: 100 * N.statements_100[j] / f1 }); if (r >= 50) rest.push({ x: yy, y: 100 * (N.statements[j] - N.statements_100[j]) / r }); });
@@ -2539,7 +2539,7 @@ void main() {
       const pts = [];
       if (firms && FM) { for (const yy of years) { const by = FM.by_year[yy]; if (by && by.firms) pts.push({ x: yy, y: 100 * by.statements / by.firms }); } }
       else if (REG) for (const yy of years) { const i = regRow('Russia', yy); if (i != null && REG.n[i]) pts.push({ x: yy, y: 100 * REG.a[i] / REG.n[i] }); }
-      if (!pts.length) return note('No national series in the loaded data');
+      if (!pts.length) return note('The national chart is unavailable');
       return chart(pts, [2013.5, 2025.5], [2014, 2018, 2021, 2025], ERAS, firms ? 'share with a statement, firms on no list, by year' : 'share with a statement, Russia, by year');
     }
     if (h.kind === 'region') {
@@ -2548,7 +2548,7 @@ void main() {
         const i = regRow(h.region, yy);
         if (i != null && REG.n[i] >= 50) pts.push({ x: yy, y: 100 * REG.a[i] / REG.n[i] });
       }
-      if (!pts.length) return note('No regional series with at least 50 firms');
+      if (!pts.length) return note('Fewer than 50 firms in the region each year');
       return chart(pts, [2013.5, 2025.5], [2014, 2018, 2021, 2025], ERAS, 'share with a statement, region, by year');
     }
     if (h.gridStatus) return note(h.gridStatus);
@@ -2558,15 +2558,15 @@ void main() {
       if (cursorChartVisible(id)) ensureCursorHistory(h, false);
       return note(unavailableGrid(request[0], request[1], 'statement history'));
     }
-    if (h.shared) {   // round 16: the share with a statement at shared pairs and elsewhere in this cell or square, by year
-      if (h.n == null) return note('No firms on no list at house- or street-level geocodes');
+    if (h.shared) {   // round 16: the share with a statement at shared points and elsewhere in this cell or square, by year
+      if (h.n == null) return note('No comparison firms with a building or street match');
       const there = [], rest = [];
       for (const yy of SHD.years) { const d = history[yy]; if (!d) continue; const i = d.map.get(cellKey(h.ix, h.iy)); if (i == null) continue;
         if (d.n100[i] >= 50) there.push({ x: yy, y: 100 * d.a100[i] / d.n100[i] }); const rn = d.n[i] - d.n100[i]; if (rn >= 50) rest.push({ x: yy, y: 100 * (d.a[i] - d.a100[i]) / rn }); }
-      if (!there.length) return note('Fewer than 50 firms at shared pairs in every year');
+      if (!there.length) return note('Fewer than 50 firms at shared points each year');
       return sharedChart(there, rest);
     }
-    if (h.grp) return note('The group layer compares 2021 and 2024: the rows give both years');
+    if (h.grp) return note('See the rows above for 2021 and 2024');
     if (h.micro) {   // the 25 km cell around the square, by year: an address file carries one year, the 25 km cells carry every year
       const key25 = cellKey(Math.floor(h.kmx / G25), Math.floor(h.kmy / G25)), pts = [];
       for (const y of years) { const d = history[y]; if (!d) continue; const i = d.map.get(key25); if (i != null && d.n[i] >= 50) pts.push({ x: y, y: 100 * d.a[i] / d.n[i] }); }
@@ -2574,9 +2574,9 @@ void main() {
       return chart(pts, [2013.5, 2025.5], [2014, 2018, 2021, 2025], [{ from: 2018.5, to: 2025.5, color: theme.highlightBand }], 'share with a statement, its 25 km cell, by year');
     }
     if (h.fine) {
-      // 250 m cells and the 5 km density cells carry 2021 only.
+      // 250 m cells and the 5 km density cells show only 2021.
       if (h.n == null && h.nrev == null) return note(`No located firms in this ${h.grid < 1 ? '250 m' : h.grid + ' km'} cell`);   // the industry layer's 1 km hit carries the revenue count, not n: its series comes from the city grid below (25 October)
-      return note(h.grid < 1 ? '250 m cells carry 2021 only' : '5 km density cells carry 2021 only');   // a fine hit is a 250 m or a 5 km cell (round 31: the 1 km series branch here could not be reached)
+      return note(h.grid < 1 ? '250 m cells show only 2021' : '5 km density cells show only 2021');   // a fine hit is a 250 m or a 5 km cell (round 31: the 1 km series branch here could not be reached)
     }
     const key = cellKey(h.ix, h.iy); const pts = [];
     if (h.grid === G25) { for (const y of years) { const d = history[y]; if (!d) continue; const i = d.map.get(key); if (i != null && d.n[i] >= 50) pts.push({ x: y, y: 100 * d.a[i] / d.n[i] }); } }
@@ -2626,10 +2626,17 @@ void main() {
 
   // ---- controls -------------------------------------------------------------------------------------
   const layersEl = $('layers');
-  // Firms view provenance (author's wording standard, 24 October 2026): the geocode categories defined once, the shared-registration text verbatim.
-  const FIRMS_PROV = 'Firms view: every located eligible firm on no list (comparison group) with a house- or street-level geocode, drawn at its registered address and grouped by coordinate pair (M9 pass over the foundation registry and payload, one record per coordinate pair and year). Firms on at least one of the five lists (treated) come from the national pass (M8), red from the list year shown. Firms on the five lists are named from the list files (the decree and government strategic workbooks’ name columns, then the sanctions file’s name field): one display name per firm, the core name with its legal form abbreviated after a comma, in Latin script (the sanctions file’s Latin alias that transliterates the filed name, else a BGN/PCGN transliteration marked as such, else the Latin name as filed), cut at 60 characters. The full filed name is shown in the Under the cursor panel. Firms on no list are never named. In the Firms view, other geocodes, coordinates without a verified house or street match, are counted and not drawn. Most located firms have a house- or street-level address match. The remaining geocodes have unverified precision. Registered legal addresses can be shared business centres or addresses rented for registration and correspondence, rather than production premises. Several firms can therefore share one registered address. The Federal Tax Service tracks mass-registration addresses.';
-  const syncProv = () => { const Lx = LAYERS.find(x => x.id === state.layer), el = $('layerprov');   // round 16: a layer with a reading text shows it in standard terms
-    if (state.mode !== 'firms' && Lx.read) el.innerHTML = Lx.read().map(([t, x]) => `<span class="rb"><span class="h">${esc(t)}</span> ${esc(x)}</span>`).join(''); else el.textContent = state.mode === 'firms' ? FIRMS_PROV : Lx.prov;
+  // Use the same explanation of shared addresses in both views.
+  const FIRMS_PROV = [
+    ['Addresses', 'Several firms can share a dot. Each year the atlas groups eligible firms on no list by the coordinates of their registered addresses. Firms on no list form the comparison group. Most mapped addresses match a building or street. The atlas counts firms whose coordinates cannot be verified to the house or street level but leaves them off this map.'],
+    ['Shared addresses', SHARED_REG],
+    ['Five lists', 'The atlas shows each mapped firm on one or more of the five lists separately. Its mark turns red in the year the map assigns to it. The firm belongs to the same group throughout the study, including the years before its mark turns red.'],
+    ['Names', 'Under the cursor gives the full name on file. The atlas uses names from the decree and government strategic lists first, then the sanctions list. Firms on no list remain anonymous.'],
+    ['Map labels', 'Labels use up to 60 characters, with the abbreviated legal form after a comma. The atlas uses a Latin spelling from the sanctions file if it transliterates the filed name. For other names in Cyrillic, the atlas marks its own BGN/PCGN transliterations. It keeps names filed in Latin script as written.']
+  ];
+  const syncProv = () => { const Lx = LAYERS.find(x => x.id === state.layer), el = $('layerprov');
+    const reading = state.mode === 'firms' ? FIRMS_PROV : Lx.read?.();
+    if (reading) el.innerHTML = reading.map(([t, x]) => `<span class="rb"><span class="h">${esc(t)}</span> ${esc(x)}</span>`).join(''); else el.textContent = Lx.prov;
     for (const e of layersEl.querySelectorAll('.fmark')) e.style.display = state.mode === 'firms' ? '' : 'none'; };
   LAYERS.forEach(L => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = L.label; b.dataset.id = L.id; b.setAttribute('aria-pressed', String(L.id === state.layer)); b.addEventListener('click', () => { if (runState.on) runEnd(); if (state.layer !== L.id) clearCursorDetail(); state.layer = L.id; scheduleMapDetail(state.cam, true, true); ui.group = null; syncGroupTabs(); endCellPulse(); queueMicrotask(writeHash); layersEl.querySelectorAll('button[data-id]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.id === L.id))); syncYearRow(); syncPulseButton(); syncProv(); drawMap(); restRefresh(); updateContext(true); }); layersEl.appendChild(b); });
   // The LAYER card's groups (round 15, the author's choice of 27 October 2026: C, revised): each name at the left of its buttons, as VIEW is
@@ -2695,7 +2702,7 @@ void main() {
   }
   function syncYearLine2() {
     const run = $('yearrun'); run.hidden = false;
-    run.setAttribute('aria-pressed', String(runState.on)); { const t = runState.on ? 'Pause the run of the years' : 'Run the years from 2014 to 2025, one a second'; run.setAttribute('aria-label', t); run.title = t.toUpperCase(); }
+    run.setAttribute('aria-pressed', String(runState.on)); { const t = runState.on ? 'Pause the year sequence' : 'Play 2014 to 2025, one year per second'; run.setAttribute('aria-label', t); run.title = t.toUpperCase(); }
     $('yline2').hidden = $('pulse').hidden;   // the LISTS row shows with its button (round 37)
   }
   $('yearrun').addEventListener('click', () => { if (runState.on) runEnd(); else runStart(); });
@@ -2924,7 +2931,7 @@ void main() {
   function renderFind() {
     const q = findOpen ? normName(findInput.value) : '';
     findList.innerHTML = findOpen && findItems.length ? findItems.map((i, j) => { const rg = TRN.regions && TRN.reg ? TRN.regions[TRN.reg[i]] : ''; return `<button type="button" tabindex="-1" role="option" class="fo${j === findActive ? ' on' : ''}" id="fo-${j}" data-i="${i}" aria-selected="${j === findActive}">${listedGlyph(i, state.year)}${listedName(i)}<span class="fm">${listedYear(i)}${rg ? ' · ' + esc(rg) : ''}</span></button>`; }).join('')
-      : q.length >= 2 ? '<div class="none">No list member by that name</div>' : '';
+      : q.length >= 2 ? '<div class="none">No matching name on the five lists</div>' : '';
     const open = !!findList.innerHTML; findList.hidden = !open; findInput.setAttribute('aria-expanded', String(open));
     if (open && findActive >= 0) { findInput.setAttribute('aria-activedescendant', 'fo-' + findActive); const el = $('fo-' + findActive); if (el) el.scrollIntoView({ block: 'nearest' }); } else findInput.removeAttribute('aria-activedescendant');
   }
@@ -2969,8 +2976,13 @@ void main() {
     if (found.static) { redrawMarksNow(); foundTimer = setTimeout(() => { foundTimer = 0; found = null; redrawMarksNow(); }, BLOOM_MS); }
     else foundRaf = requestAnimationFrame(foundTick);
   }
-  $('methodintro').textContent = `${fmt.int(F.located_2021)} located eligible firms at ${fmt.int(F.distinct_locations)} distinct coordinate pairs in 2021, 100 km and 25 km cells by year, 1 km squares from the address files by year, and 250 m cells in 22 city windows for 2021. Data: ${F.release} (Bondarkov et al. 2025, CC BY 4.0), ${fmt.int(F.records_total)} annual records for the financial years ${F.years}. Boundaries: geoBoundaries gbOpen (CC BY 4.0) and OpenStreetMap/Wambacher 2017 (ODbL 1.0), © OpenStreetMap contributors. Every figure from the data is a checked aggregate with a provenance record in the lab (motion/data/*.provenance.json). The insights cite their sources under References.`;   // the method block's general data summary (round 10): the counts from the former description and the records line from the former footer
-  $('methodread').textContent = COPY.non_imputation + ' Descriptive associations, not causal effects. Absence from the archive is not withdrawal or concealment. The lists are fixed memberships, not dated designations. Treated: a firm on at least one of the five lists (sanctions, decree, 2020 filing-exemption, government strategic, presidential strategic). The word names the study’s group, not an effect. The comparison group consists of firms with no match on any of the five lists. Firms with unknown membership are counted separately. The map uses the earliest sanctions-list year, including inferred dates. Earlier years are shown from 2014. The map assigns 2020 to filing-exemption-only matches and shows other undated matches in red from 2014. The replay button excludes undated matches and counts only firms present in the selected year. Open the atlas at a city by adding its name to the link, as in #Moscow or #St-Petersburg (#Moscow-firms for the Firms view).';   // the former footer's reading notes
+  $('methodintro').textContent = `${fmt.int(F.located_2021)} located eligible firms had registered addresses at ${fmt.int(F.distinct_locations)} distinct points in 2021. The other ${fmt.int(F.eligible_2021 - F.located_2021)} eligible firms had no coordinates. A firm may operate elsewhere.\n\n`
+    + `The annual maps begin in 2014. Depending on the layer and zoom level, the atlas groups firms into 100 km or 25 km cells or uses the address records to draw 1 km squares. In 22 city windows, the 2021 maps also show 250 m cells.\n\n`
+    + `${F.release} contains ${fmt.int(F.records_total)} annual records for financial years ${F.years.replace('-', ' to ')} (Bondarkov et al. 2025, CC BY 4.0). The boundaries come from geoBoundaries gbOpen (CC BY 4.0) and OpenStreetMap via Wambacher (2017, ODbL 1.0, © OpenStreetMap contributors). See References for the sources behind the regional and city profiles.`;
+  $('methodread').textContent = 'A firm can remain registered even when its statement is missing from the public archive. Absence alone cannot tell us whether anyone withdrew or concealed the statement. ' + COPY.non_imputation
+    + '\n\nThe maps show how firms and places differ. They cannot isolate the effect of sanctions. The study holds list membership fixed across years. Firms on at least one list form the “treated” group. The comparison group consists of firms with no match on any of the five lists. The study counts firms with unknown membership separately.'
+    + '\n\nWhen does a firm’s mark turn red? For sanctions, the map uses the earliest known or inferred year. Matches before 2014 appear in red from 2014. Firms matched only to the 2020 filing-exemption list turn red in 2020. Other firms with undated matches appear in red from 2014. Replay counts only firms present in the selected year and skips undated matches.'
+    + '\n\nTo open the map at a city, add #Moscow or #St-Petersburg to the atlas link. Use #Moscow-firms to open Moscow in the Firms view.';
   $('footer').innerHTML = `<div class="lic">Data: ${F.release}, CC BY 4.0 · geoBoundaries gbOpen, CC BY 4.0 · OpenStreetMap, ODbL 1.0 · © 2026 Armen Kaprelian</div>`;   // one line (round 10): the author line is inserted before it below, the data licences at the right
   // The footer line (round 10, the author's item 16): the name with the mark, the email as selectable text with a copy button (no mail link), the link to the author's site (28 October 2026),
   // two square buttons to the author's X profile and an X share intent with a prepared text; then the licence line (item 17).
@@ -3001,16 +3013,19 @@ void main() {
   function refsSections() {   // [id, name, items (HTML)]; every entry from the atlas's own records and the chapter
     const S = [];
     S.push(['data', 'Data', [
-      `<b>Russian Financial Statements Database (RFSD)</b>, ${esc(F.release)}, 2 September 2026. Bondarkov, Ledenev and Skougarevskiy (2025), Scientific Data 12, 995, ${lnk('https://doi.org/10.1038/s41597-025-05150-1', 'doi:10.1038/s41597-025-05150-1')}. Dataset: ${lnk('https://doi.org/10.5281/zenodo.22257046', 'doi:10.5281/zenodo.22257046')}. CC BY 4.0.`,
-      `<b>The five lists</b>: the sanctions list, the Russian government’s list of strategic firms, the Russian president’s list of strategic firms, the 2020 filing-exemption list, and the decree list. The RFSD authors supplied them on request. The 2020 filing-exemption list is associated with Government Decree No. 35, repealed effective January 1, 2023.`,
-      `<b>Region boundaries</b>: geoBoundaries gbOpen, Russia ADM1 and Ukraine ADM1 (two regions), cut to the coast with Natural Earth 1:10m land (public domain). Runfola et al. (2020), PLOS ONE 15(4), e0231866, ${lnk('https://doi.org/10.1371/journal.pone.0231866', 'doi:10.1371/journal.pone.0231866')}. CC BY 4.0. From OpenStreetMap through Wambacher (2017), © OpenStreetMap contributors (${lnk('https://www.openstreetmap.org/copyright', 'openstreetmap.org/copyright')}), ${lnk('https://opendatacommons.org/licenses/odbl/1-0/', 'ODbL 1.0')}.`,
-      `<b>GDP deflator</b>: World Bank, NY.GDP.DEFL.ZS.AD (GDP deflator: linked series), Russian Federation, rebased to 2021, ${lnk('https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS.AD', 'data.worldbank.org')}. CC BY 4.0.`,
-      `<b>Industry classes</b>: OKVED 2, identical to NACE Rev. 2 at two digits (Eurostat's codelist, reuse under Commission Decision 2011/833/EU). <b>Ownership and legal form</b>: OKFS and OKOPF, grouped as the chapter groups them.`]]);
+      `The <b>Russian Financial Statements Database (RFSD)</b> supplies annual records for individual firms. The atlas uses ${esc(F.release)}, released on 2 September 2026 (${lnk('https://doi.org/10.5281/zenodo.22257046', 'doi:10.5281/zenodo.22257046')}, CC BY 4.0). Bondarkov, Ledenev, and Skougarevskiy describe the database in <i>Scientific Data</i> 12, 995 (2025), ${lnk('https://doi.org/10.1038/s41597-025-05150-1', 'doi:10.1038/s41597-025-05150-1')}.`,
+      `The RFSD authors supplied <b>five lists</b> on request. Two identify strategic firms, one for the Russian government and one for the Russian president. The other three are the sanctions list, the 2020 filing-exemption list, and the decree list. The study matches each list separately, so a firm can appear on more than one. Government Decree No. 35 provided the 2020 exemption from submitting a copy of annual accounts to the state repository. Its repeal took effect on 1 January 2023.`,
+      `The <b>regional boundaries</b> come from the geoBoundaries gbOpen files for Russia and two regions of Ukraine (ADM1, CC BY 4.0). The coastlines of those two regions follow the public-domain Natural Earth land map at 1:10 million. See Runfola et al. (2020), <i>PLOS ONE</i> 15(4), e0231866, ${lnk('https://doi.org/10.1371/journal.pone.0231866', 'doi:10.1371/journal.pone.0231866')}. Source geometry via Wambacher (2017), © ${lnk('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors')}, ${lnk('https://opendatacommons.org/licenses/odbl/1-0/', 'ODbL 1.0')}.`,
+      `The atlas converts amounts to <b>2021 rubles</b> using the World Bank’s ${lnk('https://data.worldbank.org/indicator/NY.GDP.DEFL.ZS.AD', 'linked GDP deflator for the Russian Federation')} (NY.GDP.DEFL.ZS.AD, CC BY 4.0), rebased to 2021.`,
+      `Russian <b>industry codes</b> (OKVED 2) match NACE Rev. 2 at the two-digit level. The division names come from Eurostat’s code list, reused under Commission Decision 2011/833/EU. The atlas follows Chapter 2 in grouping registry codes for <b>ownership</b> (OKFS) and <b>legal form</b> (OKOPF).`]]);
     if (GLOSS && GLOSS.terms) S.push(['definitions', 'Definitions', GLOSS.terms.map(t => `<b>${esc(t.term)}</b>: ${esc(t.text)}`)]);   // the glossary (the author's pick of 27 October 2026)
     S.push(['methods', 'Methods', [
-      `<b>The chapter</b>: Armen G. Kaprelian, Opacity and Adaptation under Sanctions: Geoeconomics in the Universe of Russian Firms, PhD dissertation, Claremont Graduate University, chapter 2.`,
-      `<b>Its tables and figures</b>: Table B.1 (availability), Figures 2.2 and 2.3 (groups), Figure 2.6 and Tables B.4 and B.5 (asset quintiles), Figure 2.8 and Table B.6 (sanctions list), Figure 2.7 (statement availability on the map), and Figure 2.9 (entry into the 2021 cash sample).`,
-      `<b>Models</b>: binary logits with industry, region, legal-form and ownership fixed effects, standard errors two-way clustered by industry and region. Descriptive and conditional associations, not effects.`]]);
+      `<b>Chapter 2</b> asks which firms remain visible in the public archive of financial statements. See Armen G. Kaprelian, <i>Opacity and Adaptation under Sanctions: Geoeconomics in the Universe of Russian Firms</i>, PhD dissertation, Claremont Graduate University.`,
+      `<b>Table B.1</b> compares annual statement availability among all eligible firms and among those still registered at year-end. Figures 2.2 and 2.3 show the share with a statement by ownership and legal form, respectively.`,
+      `<b>Figure 2.6 and Tables B.4 and B.5</b> compare the odds of having another public statement a year later. Each year the study ranks firms by their previous year’s assets and compares each of the four higher quintiles with the smallest fifth.`,
+      `<b>Figure 2.8</b> compares the odds of having a public statement for firms on the sanctions list alone with the odds for firms on no list. Table B.6 reports these comparisons for several combinations of list memberships.`,
+      `<b>Figure 2.7</b> maps firms with a public statement in 2021 and the change in each area’s statement share from 2021 to 2024. Figure 2.9 shows the share of located eligible firms that entered each of the 2021 cash and inventory samples. The atlas shows the cash sample.`,
+      `Chapter 2 uses <b>binary logit models</b> to compare firms’ chances of having a public statement. The models account for age, legal form, and ownership and include separate fixed effects for year, two-digit industry, and region. The main estimates use standard errors clustered by both industry and region. Appendix B also reports intervals with clustering by firm. These comparisons describe associations and cannot establish how sanctions affected disclosure.`]]);
     if (INS) {   // the profiles' sources (round 16): publisher, document type and date with the link, never a title
       const items = []; for (const [kind, set] of [['region', INS.regions || {}], ['window', INS.cities || {}]]) for (const [u, v] of Object.entries(set)) {
         const src = (v.sources || []).map(x => { const t = [x.publisher, x.type, longDate(x.date)].filter(Boolean).join(', '); return x.url ? lnk(x.url, t) : esc(t); }).join(' · ');   // the citation is the link's text
@@ -3096,17 +3111,25 @@ void main() {
   }));
   const P = (...xs) => xs.filter(Boolean).map(x => `<p>${x}</p>`).join(''), H = t => `<span class="h">${esc(t)}</span> `;
   function fillReads() {
-    $('cr-goto').innerHTML = P(H('Mouse') + 'Scroll, or the + and − buttons, to zoom. Drag to pan. A click on a cell flies to it, and Shift+click steps back out.',
-      H('Keys, map focused') + '+ and − zoom, 0 fits the country, the arrows pan.',
-      H('Touch') + 'Drag with one finger, pinch to zoom, tap a cell for its values, double-tap to zoom.',
-      'FIND searches the firms on the five lists by name, in Latin or Cyrillic letters. LINK TO CURRENT VIEW copies a link that opens the atlas on the same view.',
-      'Region geometry: geoBoundaries gbOpen (CC BY 4.0) and OpenStreetMap/Wambacher 2017 (ODbL).');
-    $('cr-cursor').innerHTML = P('The rows describe what lies under the cursor in the view and year shown: a cell, a square, a pixel, a coordinate pair or, on the state-related layer, a region. After 300 milliseconds over empty space, the card shows the region under the cursor or Russia outside the mapped regions. The regional overview covers all located eligible firms registered there in either view. Moving into the sidebar or enlarged chart keeps the last selection.',
-      'The chart shows the share of located eligible firms with a statement in the cell or registered region by financial year (the M5 pass over the registry and the statements). Years with fewer than 50 firms are left out. On the shared-pairs layer it compares the firms at shared pairs with those elsewhere, and the state-related layer has no chart. For Russia it draws the national share, among located firms in the Cells view and among firms on no list in the Firms view.',
-      IND_T ? 'The regional overview gives the leading division and its share of revenue on the leading-industry layer. For a cell, square, pixel, pair or Russia, the rows under LEADING give the revenue mix: each division’s share of nominal revenue among firms with a statement and a positive revenue value, eight divisions and then the rest. The colours are the layer’s nine classes. Revenue is counted where firms are registered. Russia’s mix sums every 100 km cell of the year, each with its eight largest divisions. In the Firms view it sums every coordinate pair.' : '',
-      'Disclosure: in the Cells view a share needs 50 firms, list counts under 5 in a cell are not shown, and counts under 10 in the 250 m city cells and the 5 km density cells are banded. The Firms view and the 1 km squares show exact counts, and the Firms view shows each coordinate pair’s own share.',
-      'A firm on the five lists shows its name, the name as filed, the map’s list year and its lists. Firms on no list are never named.',
-      INS ? 'The profile: one sourced sentence on the region’s or the city’s economy, then the medians of the firms registered in the region, or located in the city’s window, with a statement and a positive value in 2024, in constant 2021 rubles (the GDP deflator), where 50 or more firms.' : '');
+    $('cr-goto').innerHTML = P(
+      H('Mouse') + 'Drag the map to move it. Scroll or use + and − to zoom. Click a cell to zoom in. Shift+click to zoom out.',
+      H('Keyboard') + 'With the map in focus, use the arrow keys to move and hold Shift for smaller steps. Press + or − to zoom and 0 to see all of Russia.',
+      H('Touch') + 'Tap a cell to see its values. Drag with one finger to move the map. Double-tap to zoom in or pinch to change the scale.',
+      H('Cities') + 'Choose a city to centre the map there. On larger screens you can also select it on the small map.',
+      H('Find') + 'Type at least two characters of a firm’s name in Latin or Cyrillic. The search checks short and filed names on all five lists. Choose a result to open the Firms view. If the firm has no record that year, the map opens the nearest year with a record.',
+      H('Link to current view') + 'Copy a link that opens the same view, layer, and year at the same place and scale.',
+      H('Boundaries') + 'Regional boundaries come from geoBoundaries gbOpen (CC BY 4.0) and OpenStreetMap/Wambacher 2017 (ODbL).');
+    $('cr-cursor').innerHTML = P(
+      H('On the map') + 'Point to a mark or tap it to see the figures for a cell, square, pixel, or address in the selected year. The state-related layer gives regional figures for 2021 and 2024.',
+      H('Empty space') + 'Pause over empty land for 300 milliseconds to see the region. In either view, the totals cover eligible firms registered there with mapped addresses. Outside the mapped regions, the card shows Russia. Move into the sidebar or enlarged chart to keep your selection.',
+      H('The chart') + 'What share of eligible firms with mapped addresses had a statement each year? For a 1 km address square, the line follows the surrounding 25 km cell. For a point or pixel in Firms, it follows the surrounding 100 km cell. The 250 m and 5 km cells show 2021 only.',
+      H('Shared locations') + 'In the selected cell or square, one line covers firms at points shared by at least 100 firms. The other covers firms elsewhere. Each line requires 50 firms in its group that year.',
+      H('Russia') + 'In Cells, the national chart covers eligible firms with mapped addresses. In Firms, it covers firms on no list with a building or street match.',
+      IND_T ? H('Industry') + 'The atlas counts revenue at each firm’s registered address, using statements that report positive revenue at that year’s prices. A region shows the leading division and its revenue share. Elsewhere, the card shows up to eight divisions and groups the rest together. Nine colours distinguish industry groups.' : '',
+      IND_T ? H('National revenue') + 'The atlas sums revenue by division across 100 km cells or, in Firms, across mapped points. At each cell or point, revenue outside the top eight goes into “Other divisions”.' : '',
+      H('Small groups') + 'In Cells, the atlas shows the share with a statement only for groups of at least 50 firms. It hides counts below 5 for each list. The 250 m and 5 km cells show ranges for counts below 10. The 1 km squares and the Firms view give exact counts. In Firms, a point with one firm shows either 0% or 100%.',
+      H('Names') + 'For firms on any of the five lists, the card gives the short and filed names, list memberships, and the year the mark turns red. Firms on no list remain anonymous.',
+      INS ? H('Profile') + 'The 2024 medians cover firms registered in the region or mapped in the city’s 90 km by 90 km square. Each median requires 50 or more firms with a statement and a positive value for that measure. The GDP deflator puts both amounts in 2021 rubles.' : '');
   }
   fillReads(); applyReads();
   // TEACH YOUR AGENT (round 15, the author's item 19 as revised on 26 October 2026; a link since round 17): the link to the guide (js/agent-guide.js; the guide is

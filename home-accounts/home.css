@@ -18,12 +18,10 @@
 .index .chapter { color: var(--muted); font-size: clamp(13px,.95vw,18px); line-height: 1.25; }
 .index a:is(:hover,:focus-visible,:active) .label { color: var(--ink); }
 .index a:is(:hover,:focus-visible,:active) .n, .index a[data-on] .n { color: var(--cursor-live); }
-/* Dim the dividers together, independently of which row is selected. */
+/* Only the dividers between rows dim when a row is selected. */
 .index:has(a[data-on]) { --fade: 48%; }
 .index:has(a[data-on]) a:not([data-on]) > * { opacity: var(--fade); }
-.index:has(a[data-on]) a { border-top-color: color-mix(in srgb, var(--dim) calc(.38 * var(--fade)), transparent); }
-.index:has(a[data-on]) a:first-child { border-top-color: color-mix(in srgb, var(--dim) var(--fade), transparent); }
-.index:has(a[data-on]) a:last-child { border-bottom-color: color-mix(in srgb, var(--dim) var(--fade), transparent); }
+.index:has(a[data-on]) a + a { border-top-color: color-mix(in srgb, var(--dim) calc(.38 * var(--fade)), transparent); }
 .photo .caption-space { position: absolute; bottom: 100%; width: 100%; margin: 0; padding: 0 clamp(22px,2.8vw,45px) 16px; color: var(--muted); }
 .caption-space p { margin: 0; }
 .quote-ru { font-size: clamp(12.5px,1.08vw,16px); letter-spacing: .012em; line-height: 1.52; font-weight: 500; }
