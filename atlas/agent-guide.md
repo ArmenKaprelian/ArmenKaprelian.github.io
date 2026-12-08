@@ -44,7 +44,7 @@ The Visibility Atlas shows which Russian firms have financial statements in the 
 
 2.10. **Registered addresses.** The map places each firm at its legal address. Several firms can register at one business centre or rent the same address for registration and correspondence. Their operations may be elsewhere. The Federal Tax Service tracks addresses used for large numbers of registrations.
 
-2.11. **Coordinate pairs.** Each distinct latitude and longitude represents one location on the map. In 2021, located firms occupied 727,190 such locations. The largest concentration was 7,928 firms at one pair of coordinates. In all, 514,368 firms were at locations where at least 100 firms shared the same coordinates.
+2.11. **Locations.** Each distinct latitude and longitude represents one location on the map. In 2021, located firms occupied 727,190 such locations. The largest concentration was 7,928 firms at one pair of coordinates. In all, 514,368 firms were at locations where at least 100 firms shared the same coordinates.
 
 2.12. **How precisely an address is mapped.** A house- or street-level geocode matches a registered address to a building or street. Other coordinates lack a verified match at that level. For firms on no list, the Firms view and the 1 km address squares require a house or street match. The Firms view counts firms with less precise coordinates separately and omits their marks. There were 195,010 such firms in 2021 and 195,153 in 2024. Firms on the five lists have separate marks (4.5).
 
@@ -59,7 +59,7 @@ The Visibility Atlas shows which Russian firms have financial statements in the 
 
 2.16. **The 2021 cash sample.** The 1,503,173 eligible nonfinancial firms in this sample reported positive sales, positive assets, and cash on 2021 statements with no anomaly flag. They remain in the sample even if they later stop filing or leave the register.
 
-2.17. **When the map shows a number.** In the Cells view, a cell, square, or region needs at least 50 firms for the map to show a share. Grey indicates too few firms. The map withholds counts below 5 for individual lists in a cell. In 250 m city cells and 5 km density cells it reports counts below 10 as “fewer than 10.” The Firms view and 1 km squares give exact counts. The Firms view also gives the share with a statement at each coordinate pair.
+2.17. **When the map shows a number.** In the Cells view, a cell, square, or region needs at least 50 firms for the map to show a share. Grey indicates too few firms. The map withholds counts below 5 for individual lists in a cell. In 250 m city cells and 5 km density cells it reports counts below 10 as “fewer than 10.” The Firms view and 1 km squares give exact counts. The Firms view also gives the share with a statement at each location.
 
 2.18. **City windows.** GO TO offers 22 cities (8.4). Each window is a square around a city. The information box gives its name and size, for example, “Moscow window, 90 by 90 km.” These windows have 250 m cells for 2021 and 1 km squares on the layer for locations shared by 100 or more firms.
 
@@ -91,15 +91,15 @@ The legend has its own **i** button. The triangles collapse and expand the cards
 
 4.2. **CELLS** groups firms into grid cells. Change: state-related groups them by region instead. As you zoom in, the grid can change from 100 km cells to 25 km cells, 1 km squares, and 250 m cells in city windows. The available sizes depend on the layer (5). Match the colour to the legend to read the range containing the cell’s value. For shares, grey means fewer than 50 firms (2.17).
 
-4.3. **FIRMS** maps registered addresses for the selected year. It groups located eligible firms on no list by their house- or street-level coordinates and shows each located firm on the five lists separately (4.5). NOTE gives the totals. In 2024, the map shows 2,884,476 firms on no list at 687,806 coordinate pairs and 4,194 firms on the five lists. In 2021, it shows 3,078,593 firms on no list at 692,057 pairs and 4,034 firms on the five lists.
+4.3. **FIRMS** maps registered addresses for the selected year. It groups located eligible firms on no list by their house- or street-level coordinates and shows each located firm on the five lists separately (4.5). NOTE gives the totals. In 2024, the map shows 2,884,476 firms on no list at 687,806 locations and 4,194 firms on the five lists. In 2021, it shows 3,078,593 firms on no list at 692,057 locations and 4,034 firms on the five lists.
 
-4.4. **Pixels and dots.** When you zoom out, each screen pixel combines the firms on no list at all addresses it covers. The legend gives the distance a pixel spans. Blocks 2 pixels wide mark concentrations of 10–99 firms. Blocks 3 pixels wide mark 100 or more. As you zoom in, the map switches to dots, usually starting at 20 pixels per kilometre and earlier on small screens. Each dot represents one coordinate pair. Larger dots represent more firms.
+4.4. **Pixels and dots.** When you zoom out, each screen pixel combines the firms on no list at all addresses it covers. The legend gives the distance a pixel spans. Blocks 2 pixels wide mark concentrations of 10–99 firms. Blocks 3 pixels wide mark 100 or more. As you zoom in, the map switches to dots, usually starting at 20 pixels per kilometre and earlier on small screens. Each dot represents one location. Larger dots represent more firms.
 
 4.5. **Firms on the five lists.** Before the year assigned on the map (2.8), a firm has a grey mark with a red rim. From that year on, solid red means the firm has a statement for the selected year. A hollow red mark means its statement is absent. Point to a mark to see the firm’s name (6.5).
 
-4.6. **What the colours mean in FIRMS.** Statement share by year shows the share with a statement in each pixel or at each coordinate pair. Median revenue change (descriptive) shows how firms’ revenue changed (5.6). Leading industry by year shows the leading industry class (5.7). The other layers measure groups of firms in cells. In FIRMS, their pixels vary in brightness with the number of firms. Once you zoom in to see individual locations, all coordinate pairs use the same colour.
+4.6. **What the colours mean in FIRMS.** Statement share by year shows the share with a statement in each pixel or at each location. Median revenue change (descriptive) shows how firms’ revenue changed (5.6). Leading industry by year shows the leading industry class (5.7). The other layers measure groups of firms in cells. In FIRMS, their pixels vary in brightness with the number of firms. Once you zoom in to see individual locations, all of them use the same colour.
 
-4.7. **Finding shared locations.** Under MARKS, turn on LOCATIONS SHARED BY 100+ FIRMS to draw a ring around each coordinate pair with at least 100 firms on no list. The rings work on any layer in FIRMS. The legend gains a row and the information box identifies qualifying locations. To compare shares across areas, choose the layer with the same name in CELLS (5.9).
+4.7. **Finding shared locations.** Under MARKS, turn on LOCATIONS SHARED BY 100+ FIRMS to draw a ring around each location with at least 100 firms on no list. The rings work on any layer in FIRMS. The legend gains a row and the information box identifies qualifying locations. To compare shares across areas, choose the layer with the same name in CELLS (5.9).
 
 ## 5. Reading the nine layers
 
@@ -138,7 +138,7 @@ A dot shows the median change at one address. For a pixel that covers several ad
 
 5.7. **Leading industry by year** (REVENUE). The leading division accounts for the largest share of nominal revenue in the cell that year. The calculation includes located eligible firms with a statement and positive revenue. The information box also gives the share of revenue earned by firms on any of the five lists.
 
-The 100 km and 25 km grids cover 2014 to 2025. At 1 km, each square takes the colour of the industry class with the most revenue across its coordinate pairs that year. In FIRMS, the map shows the leading class at each pair using all firms there with a statement and positive revenue. Locations without such a firm appear faint.
+The 100 km and 25 km grids cover 2014 to 2025. At 1 km, each square takes the colour of the industry class with the most revenue across its locations that year. In FIRMS, the map shows the leading class at each location using all firms there with a statement and positive revenue. Locations without such a firm appear faint.
 
 The Atlas groups the two-digit divisions as follows.
 
@@ -162,7 +162,7 @@ Wholesale trade (46) accounted for the largest share of revenue nationally in bo
 
 Darker cyan indicates a larger share. The legend distinguishes none, under 2.5%, 2.5–5%, 5–10%, 10–20%, and 20% or more. Zoom from 100 km cells to 25 km cells and, in the 22 city windows, to 1 km squares.
 
-The information box and UNDER THE CURSOR compare statement availability at these locations with availability elsewhere in the same cell. The chart follows both groups by year. NOTE gives the national comparison. In the table, “shared” means at least 100 firms at one coordinate pair. The last two columns give the share of firms in each group with a statement.
+The information box and UNDER THE CURSOR compare statement availability at these locations with availability elsewhere in the same cell. The chart follows both groups by year. NOTE gives the national comparison. In the table, “shared” means at least 100 firms at one location. The last two columns give the share of firms in each group with a statement.
 
 | Year | Firms at shared locations out of all firms in this comparison | Share at shared locations | Shared locations | With a statement at shared locations | With a statement elsewhere |
 |---|---:|---:|---:|---:|---:|
@@ -175,15 +175,15 @@ The Atlas calculates this descriptive comparison from registered addresses. Chap
 
 ## 6. Reading the map and UNDER THE CURSOR
 
-6.1. **The information box on the map.** Point to a location to see a small box, called a tile in the Atlas. The first line names the region. In CELLS, except on Change: state-related, the red number at the end of that line counts firms on the five lists with coordinates inside the cell in the layer’s year. It uses the grid size you see and shows 0 if there are none.
+6.1. **The information box on the map.** Point to a location to see a small box, called a tile in this guide. The first line names the region. In CELLS, except on Change: state-related, the red number at the end of that line counts firms on the five lists with coordinates inside the cell in the layer’s year. It uses the grid size you see and shows 0 if there are none.
 
-The next lines give the selected measure and firm counts for the cell, square, pixel, coordinate pair, or region. The box also shows coordinates and the distance a pixel covers, for example, “1 px = 7.4 km.” For a regional comparison, use the line at the bottom of the map (7.3).
+The next lines give the selected measure and firm counts for the cell, square, pixel, location, or region. The box also shows coordinates and the distance a pixel covers, for example, “1 px = 7.4 km.” For a regional comparison, use the line at the bottom of the map (7.3).
 
 6.2. **The sidebar card.** UNDER THE CURSOR repeats the figures in labelled rows, gives the number of firms behind each share, and adds a profile and a chart where available. In FIRMS, it also names nearby firms on the five lists. The card and its enlarged chart follow the pointer across the map. Move into the sidebar or onto the enlarged chart to keep the last selection in view.
 
 **How to read the chart.** The usual line shows the share of located eligible firms in the selected cell with a statement each financial year. It omits years with fewer than 50 firms. In FIRMS, the chart describes the surrounding 100 km cell. For a 1 km square based on registered addresses, it describes the surrounding 25 km cell. The 250 m city cells and 5 km density cells cover 2021 alone, so they have no time series. On Locations shared by 100+ firms, separate lines compare shared locations and other locations. Each group needs at least 50 firms in a year for its share to appear. Change: state-related gives a note in place of a chart.
 
-**How to read LEADING.** On Leading industry by year, the card gives each division’s share of nominal revenue at the selected cell, square, pixel, or coordinate pair. It includes firms with a statement and positive revenue. The card shows up to eight leading divisions in the layer’s colours and combines any remaining divisions in a final row.
+**How to read LEADING.** On Leading industry by year, the card gives each division’s share of nominal revenue at the selected cell, square, pixel, or location. It includes firms with a statement and positive revenue. The card shows up to eight leading divisions in the layer’s colours and combines any remaining divisions in a final row.
 
 **When the pointer rests over empty land.** After 300 milliseconds over empty space within one mapped region, the card shows the regional profile, the number of firms, and the share with a statement for the layer’s year. The chart shows that share over time. In both views, this regional comparison covers **all located eligible firms registered in the region**, including firms on the five lists. Leading industry by year also gives the number of firms with revenue and the leading division’s share of revenue.
 
@@ -199,17 +199,17 @@ The next lines give the selected measure and firm counts for the cell, square, p
 | Usable 2021 accounts | Number of firms in the 2021 cash sample |
 | Median revenue change (descriptive) | The card names the region. There is no national estimate for this layer. |
 
-In FIRMS, the national rows count firms on no list, their coordinate pairs and statements, and firms on the five lists. Leading industry by year also gives the revenue breakdown across all coordinate pairs.
+In FIRMS, the national rows count firms on no list, their locations and statements, and firms on the five lists. Leading industry by year also gives the revenue breakdown across all locations.
 
 The national chart covers located eligible firms in CELLS. In FIRMS it covers firms on no list whose addresses match a building or street. It shows the share with a statement by year. In CELLS, the shared-locations layer plots both groups separately.
 
-6.3. **Reading a pixel or dot in FIRMS.** The tile counts firms on no list and coordinate pairs under the pointer and reports how many firms have a statement that year. The industry layer adds the leading division’s share of revenue. Nearby firms on the five lists appear as solid red if they have a statement, hollow red if they do not, and “List: later” if their map year falls after the selected year. The tile also gives the number of firms in view. UNDER THE CURSOR reports the count and the radius of the search.
+6.3. **Reading a pixel or dot in FIRMS.** The tile counts firms on no list and locations under the pointer and reports how many firms have a statement that year. The industry layer adds the leading division’s share of revenue. Nearby firms on the five lists appear as solid red if they have a statement, hollow red if they do not, and “List: later” if their map year falls after the selected year. The tile also gives the number of firms in view. UNDER THE CURSOR reports the count and the radius of the search.
 
 6.4. **The profile.** The profile includes a sentence about the region’s economy or, when you zoom into a city window, the city’s economy. Many profiles describe sanctions designations or events involving local firms. Find the sources under REFERENCES, then INSIGHTS (13.4).
 
 The profile gives median revenue and median total assets in 2024, in constant 2021 rubles. Regional figures use firms registered in the region. City figures use firms located in the window. Each median requires at least 50 firms with a statement and a positive value for that measure. Across Russia, the medians were 10.1 million rubles for revenue and 3.8 million rubles for total assets.
 
-6.5. **Reading an entry for a firm on the five lists.** The tile gives the firm’s display name and its year on the map, or “undated” if no date is available. The figure in parentheses is the firm’s share of revenue at its coordinate pair, counting all firms there. The Atlas uses the firm’s most recent statement up to the selected year and identifies the statement year when the two differ.
+6.5. **Reading an entry for a firm on the five lists.** The tile gives the firm’s display name and its year on the map, or “undated” if no date is available. The figure in parentheses is the firm’s share of revenue at its location, counting all firms there. The Atlas uses the firm’s most recent statement up to the selected year and identifies the statement year when the two differ.
 
 UNDER THE CURSOR also gives the following details.
 
@@ -233,7 +233,7 @@ On most layers, the line gives the number of firms, the share with a statement, 
 - **Change, 2024 against 2021** gives the shares in both years.
 - **Leading industry by year** names the leading division and gives its share of revenue.
 - **List members, 2021** counts the place’s firms on the five lists. The map itself shows the sanctions list (5.8).
-- **FIRMS** counts firms on no list, their coordinate pairs, and firms on the five lists in the selected year.
+- **FIRMS** counts firms on no list, their locations, and firms on the five lists in the selected year.
 
 On a narrow map, use the triangle at the right to open a shorter summary in two rows or to close it again. It starts closed. On a wide map, the line stays open. When the map is idle, a tip about using the Atlas may briefly replace the summary.
 

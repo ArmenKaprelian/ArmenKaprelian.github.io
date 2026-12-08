@@ -73,7 +73,7 @@
 }
 .film .chapters .t {
   min-width: 0;
-  color: var(--muted);
+  color: var(--dim);
   font-variant-numeric: tabular-nums;
 }
 /* At rest at 0:00 film.js clears aria-current. Hand off as soon as it marks a chapter. */
@@ -89,9 +89,14 @@
   .film .chapters button:hover, .film .chapters button:hover .t { color: var(--context); }
 }
 @media (pointer: coarse) { .film .chapters button { min-height: 44px; } }
+/* Keep the longest title on one line down to 320px without reducing row height. */
+@media (max-width: 349px) {
+  .film .chapters { --inset: 8px; font-size: 13px; }
+}
 
-/* Use a single aligned list where the player and the full sequence fit side by side. */
-@media (min-width: 1180px) and (min-height: 690px) {
+/* Short windows can also fit the list beside the player at a width-to-height ratio of 2.07. */
+@media (min-width: 1180px) and (min-height: 690px),
+       (min-height: 560px) and (max-height: 689px) and (min-aspect-ratio: 207/100) {
   .page.film {
     --chapters: clamp(324px, 23.5vw, 440px);
     --gap: clamp(16px, 1.35vw, 30px);
@@ -106,7 +111,13 @@
     flex-direction: column;
     columns: auto;
     margin: 0;
+    /* Fit twenty 24px rows and the heading beside the player at 1280px. */
+    padding-bottom: clamp(0px, calc(1.2vw - 15.4px), 8px);
     font-size: clamp(13px, .97vw, 17px);
+  }
+  .film .chapters::before {
+    margin-bottom: clamp(3px, .25vw, 5px);
+    padding: clamp(4px, calc(.75vw - 5.5px), 10px) 0 clamp(4px, calc(.6vw - 4px), 8px);
   }
   .film .chapters li { flex: 1 0 auto; }
   .film .chapters button { padding-block: 1px; min-height: 24px; }
@@ -121,6 +132,16 @@
   .page.film .head { margin-bottom: 8px; }
   .page.film .body { margin-top: 8px; }
   .page.film h1 { font-size: 28px; }
+}
+/* At the short end of this band the list can need a few pixels less than 324px.
+   Reserve the same player width as in the stacked landscape layout. */
+@media (min-height: 560px) and (max-height: 689px) and (min-aspect-ratio: 207/100) {
+  .page.film {
+    --player: calc((100dvh - 114px) * 16 / 9);
+    max-width: calc(var(--player) + var(--chapters) + var(--gap) + 36px);
+  }
+  .film .body { grid-template-columns: var(--player) minmax(0, 1fr); }
+  .film video { width: 100%; margin-inline: 0; }
 }
 @media (min-width: 960px) and (max-width: 1179px) and (min-height: 690px) {
   .film video { width: min(100%, calc((100dvh - 302px) * 16 / 9)); margin-inline: auto; }
@@ -141,13 +162,6 @@
       <source src="sight-unseen-244s.mp4?v=a36224793743" type="video/mp4">
       <track kind="captions" src="captions.vtt?v=b645c3e06bcf" srclang="en" label="English">
     </video>
-    <nav class="film-links" aria-label="Film resources">
-      <a class="cornered" href="transcript.html">Transcript</a>
-      <span aria-hidden="true">·</span>
-      <a class="cornered" href="../atlas/">Visibility Atlas</a>
-      <span aria-hidden="true">·</span>
-      <a class="cornered" href="../research/adaptation/">Chapter 3: Adaptation</a>
-    </nav>
     <ol class="chapters" aria-label="Chapters">
       <li><button type="button" data-t="0"><span class="t">0:00</span>Sight Unseen</button></li>
       <li><button type="button" data-t="9.5"><span class="t">0:09</span>The archive</button></li>
@@ -170,6 +184,13 @@
       <li><button type="button" data-t="225.5"><span class="t">3:45</span>What comes next</button></li>
       <li><button type="button" data-t="236.5"><span class="t">3:56</span>Sources</button></li>
     </ol>
+    <nav class="film-links" aria-label="Film resources">
+      <a class="cornered" href="transcript.html">Transcript</a>
+      <span aria-hidden="true">·</span>
+      <a class="cornered" href="../atlas/">Visibility Atlas</a>
+      <span aria-hidden="true">·</span>
+      <a class="cornered" href="../research/adaptation/">Chapter 3: Adaptation</a>
+    </nav>
     <p class="note">Data: RFSD v3.1.0 (Bondarkov et al. 2025, CC BY 4.0), 63,308,662 annual records, financial years 2011 to 2025, values deflated and classed by the author.</p>
   </div>
   <hr>
