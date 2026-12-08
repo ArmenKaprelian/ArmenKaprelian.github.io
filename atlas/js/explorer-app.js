@@ -2182,7 +2182,7 @@ void main() {
   }
   // Reuse the region already identified for the context strip. A sweep across empty
   // cells in one region gets one timer. Leaving for the sidebar keeps the last chart.
-  const REST_MS = 500; let restTimer = 0, restRegion = null;
+  const REST_MS = 300; let restTimer = 0, restRegion = null;
   function emptyHit(h) {   // nothing drawn under the cursor: no cell with a located firm, no square, pixel or coordinate pair, no listed firm's mark
     if (!h) return true;
     if (h.gridStatus || h.listed) return false;
@@ -3101,7 +3101,7 @@ void main() {
       H('Touch') + 'Drag with one finger, pinch to zoom, tap a cell for its values, double-tap to zoom.',
       'FIND searches the firms on the five lists by name, in Latin or Cyrillic letters. LINK TO CURRENT VIEW copies a link that opens the atlas on the same view.',
       'Region geometry: geoBoundaries gbOpen (CC BY 4.0) and OpenStreetMap/Wambacher 2017 (ODbL).');
-    $('cr-cursor').innerHTML = P('The rows describe what lies under the cursor in the view and year shown: a cell, a square, a pixel, a coordinate pair or, on the state-related layer, a region. After half a second over empty space, the card shows the region under the cursor or Russia outside the mapped regions. The regional overview covers all located eligible firms registered there in either view. Moving into the sidebar or enlarged chart keeps the last selection.',
+    $('cr-cursor').innerHTML = P('The rows describe what lies under the cursor in the view and year shown: a cell, a square, a pixel, a coordinate pair or, on the state-related layer, a region. After 300 milliseconds over empty space, the card shows the region under the cursor or Russia outside the mapped regions. The regional overview covers all located eligible firms registered there in either view. Moving into the sidebar or enlarged chart keeps the last selection.',
       'The chart shows the share of located eligible firms with a statement in the cell or registered region by financial year (the M5 pass over the registry and the statements). Years with fewer than 50 firms are left out. On the shared-pairs layer it compares the firms at shared pairs with those elsewhere, and the state-related layer has no chart. For Russia it draws the national share, among located firms in the Cells view and among firms on no list in the Firms view.',
       IND_T ? 'The regional overview gives the leading division and its share of revenue on the leading-industry layer. For a cell, square, pixel, pair or Russia, the rows under LEADING give the revenue mix: each division’s share of nominal revenue among firms with a statement and a positive revenue value, eight divisions and then the rest. The colours are the layer’s nine classes. Revenue is counted where firms are registered. Russia’s mix sums every 100 km cell of the year, each with its eight largest divisions. In the Firms view it sums every coordinate pair.' : '',
       'Disclosure: in the Cells view a share needs 50 firms, list counts under 5 in a cell are not shown, and counts under 10 in the 250 m city cells and the 5 km density cells are banded. The Firms view and the 1 km squares show exact counts, and the Firms view shows each coordinate pair’s own share.',
