@@ -186,3 +186,21 @@ header a.home:focus-visible { outline: 2px solid var(--cursor-live, #EB9AC6); ou
    The title gives them up (at most 303px wide: "A ruble for a ruble." at 22.3 px, "Accounted For" unchanged), so the sentence
    keeps its width and the header its height. Without this the header grew by 17 to 85 px at these widths. */
 @media (min-width: 761px) and (max-width: 1200px) { header h1 { font-size: min(28px, calc(303px / var(--title-em, 13.6))); } }
+
+/* Typography for the two exhibit sidebars. */
+aside { color: var(--ink); font-size: 14px; }
+aside .card h2 { font-size: 14px; line-height: 1.38; font-weight: 500; }
+aside .hint, aside .ci, aside .card small, aside .led .g, aside .led .f, aside .led .n small { color: var(--muted); font-size: 13px; }
+aside .view .lab, aside .fbox input::placeholder { color: var(--muted); }
+aside .cmp .r .t { font-size: 13px; }
+aside .name-pick { font-size: 14px; }
+aside .fig2 span { color: var(--ink); }
+@media (min-width: 1700px) {
+  aside .view .lab, aside .btn { font-size: 13px; }
+  aside .key, aside .led, aside .fig2 span { font-size: 14px; }
+}
+aside #one h2 { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
+aside #one h2 .unit { margin-left: auto; font-size: 12px; }
+@media (min-width: 761px) and (max-width: 1500px) {
+  aside .card h2 { font-size: 13px; }
+}

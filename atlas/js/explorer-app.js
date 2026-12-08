@@ -1325,7 +1325,7 @@ void main() {
   // The card shows the former revenue mix box's breakdown for the unit under the cursor (the
   // 100 km, 25 km or 1 km cell or the pixel in the cells view, the coordinate pair in the firms view), one row per division present
   // by share descending, each with its class colour (fixed per division, never by rank), the division's name and its share of that
-  // unit's revenue, at most eight divisions and then "other divisions"; with the cursor on no cell or mark, the mix of Russia
+  // unit's revenue, at most eight divisions and then "other divisions"; outside the mapped regions, the mix of Russia
   // (nationalMix; the mix of the view before). The first division is the card's LEADING row and the others are listed under it.
   window.addEventListener('resize', () => requestAnimationFrame(applyStrip));   // after the canvases are re-sized: the strip's narrow form follows the map's width
   let cardMix = null;   // the mix the card prints now (its LEADING row and the list under it), for the audit's window.__atlas.mix()
@@ -2180,11 +2180,9 @@ void main() {
     stillOff(); restOff();
     hoverUnit.key = null; pop.cursor = null;
   }
-  // The card at rest (6 December 2026, the author's request): with the cursor on no cell or mark the card describes Russia, as the map's revenue mix box gave the
-  // view's mix until then. A hit on no cell or mark does not redraw the card: once the cursor has been on such places for REST_MS the card goes to rest, and it
-  // stays there until the cursor reaches a unit, so a sweep across sparse country does not flip the card. A hover that ends (the pointer leaves the map, a drag
-  // begins) ends the wait, and the card keeps its last unit, whose chart can still be clicked.
-  const REST_MS = 500; let restTimer = 0;
+  // Reuse the region already identified for the context strip. A sweep across empty
+  // cells in one region gets one timer. Leaving for the sidebar keeps the last chart.
+  const REST_MS = 500; let restTimer = 0, restRegion = null;
   function emptyHit(h) {   // nothing drawn under the cursor: no cell with a located firm, no square, pixel or coordinate pair, no listed firm's mark
     if (!h) return true;
     if (h.gridStatus || h.listed) return false;
@@ -2195,7 +2193,18 @@ void main() {
     const L = state.layer; return L === 'industry' ? h.dom == null : L === 'change' ? h.n21 == null : L === 'fin' ? h.n_base == null : h.n == null;
   }
   function restOff() { if (restTimer) { clearTimeout(restTimer); restTimer = 0; } }
-  function restSoon() { if (restTimer || !pop.cursor) return; restTimer = setTimeout(() => { restTimer = 0; if (lastPointer && lastPointer.inside && state.hover && emptyHit(state.hover)) drawCellPanel(null); }, REST_MS); }
+  function restSoon() {
+    const region = hoverRegionName;
+    if (restTimer && restRegion === region) return;
+    restOff();
+    if (region ? pop.cursor?.kind === 'region' && pop.cursor.region === region : !pop.cursor) return;
+    restRegion = region;
+    restTimer = setTimeout(() => {
+      restTimer = 0;
+      if (lastPointer?.inside && state.hover && emptyHit(state.hover) && hoverRegionName === region)
+        drawCellPanel(region ? { kind: 'region', region } : null);
+    }, REST_MS);
+  }
   function restRefresh() { if (!pop.cursor) drawCellPanel(null); }   // the card at rest redrawn: the layer, the year or the data it reads changed
   function leaveHoverSurface() {
     if (!lastPointer?.inside) return;
@@ -2236,7 +2245,7 @@ void main() {
     tileState = { box: b, cursor: [x, y], mark: mark ? [h.px, h.py] : null, anchor: b.anchor, fallback: !!b.fallback, slid: !!b.slid, searched: !!b.searched, docked: !!b.docked, relaxed: b.relaxed || null };
     // The card and its enlarged chart follow every distinct hit on a unit, including during a sweep; a hit on no cell or mark leaves the card as it is and
     // starts its wait for rest (6 December 2026).
-    if (fresh) { hoverUnit.key = key; if (emptyHit(h)) restSoon(); else { restOff(); drawCellPanel(h); } }
+    if (fresh || !former) { hoverUnit.key = key; if (emptyHit(h)) restSoon(); else { restOff(); drawCellPanel(h); } }
     drawOverlay(h); syncCursor(h);
     if (!opts.tick) armStill(!!opts.touch);
     return h;
@@ -2387,7 +2396,21 @@ void main() {
     const mixList = (m, wait) => '<div class="mix">' + (m ? m.rows.slice(1).map(r => `<div class="r"><span class="ksw" style="background:${mixColour(r.code)}"></span><span class="nm" title="${esc(divLabel(r.code))}">${esc(divShort(r.code))}${r.code ? ` (${divPad(r.code)})` : ''}</span><span class="pc">${r.share ? r.share + '%' : '<1%'}</span></div>`).join('') + (m.other > 0 ? `<div class="r"><span class="ksw"></span><span class="nm">other divisions</span><span class="pc">${m.other}%</span></div>` : '') : wait ? `<div class="r"><span class="nm">${esc(wait)}</span></div>` : '') + '</div>';
     const mixRow = (m, wait) => { cardMix = m ? { unit: m.unit, rows: m.rows, other: m.other } : null; row('', mixList(m, wait), 'full'); };
     if (h && h.region) row('Region', esc(h.region), 'loc');
-    if (!h) {   // at rest (6 December 2026, the author's request): Russia, in the layer's own rows, from figures the page already holds (the Russia row of regions.js,
+    if (h?.kind === 'region') {
+      // The registry totals cover all located eligible firms, including in the Firms view.
+      const ly = layerYear(), i = regRow(h.region, ly);
+      row('Scope', 'All located eligible firms registered in this region');
+      if (i != null) {
+        const n = REG.n[i], a = REG.a[i];
+        row('Firms', fmt.int(n));
+        row(`${ly}${ly === 2025 ? '*' : ''} statement`, fmt.int(a) + (n >= 50 ? ` (${pct(a, n)})` : ''));
+        if (L === 'industry' && REG.d1[i] !== 255) {
+          row('With revenue', `${fmt.int(REG.nrev[i])} firms`);
+          row('Leading', lead(REG.d1[i], REG.s1[i]));
+        }
+      }
+    }
+    else if (!h) {   // at rest (6 December 2026, the author's request): Russia, in the layer's own rows, from figures the page already holds (the Russia row of regions.js,
       // the Firms view's yearly counts, the shared pairs' and the state-related firms' national totals, the chapter's cash sample). A layer with no national figure
       // shows the region and the chart alone. Nothing is estimated here.
       const ly = layerYear(), i = REG ? regRow('Russia', ly) : null, of = (a, n) => `${fmt.int(a)} of ${fmt.int(n)} (${pct(a, n)})`;
@@ -2413,7 +2436,7 @@ void main() {
       else if (L === 'lists') { if (i != null) { row('Firms', `${fmt.int(REG.n[i])} located`); row(FIVE, `${fmt.int(REG.listed[i])} firms`); } }
       else if (L !== 'fin' && i != null) { row('Firms', `${fmt.int(REG.n[i])} located`); row(`${ly} statement`, `${fmt.int(REG.a[i])} (${pct(REG.a[i], REG.n[i])})`); }   // the statement share (the slider's year) and the density layer (2021); the revenue-change layer has no national figure
     }
-    const cellHit = !!h && !h.micro && h.kind !== 'firm' && h.kind !== 'listed' && h.kind !== 'none' && h.kind !== 'bin' && h.kind !== 'pixel', ad = h && (h.kind === 'firm' ? h : h.address), bn = h && (h.kind === 'bin' ? h : h.bin), pxh = h && (h.kind === 'pixel' ? h : h.pixel);
+    const cellHit = !!h && h.kind !== 'region' && !h.micro && h.kind !== 'firm' && h.kind !== 'listed' && h.kind !== 'none' && h.kind !== 'bin' && h.kind !== 'pixel', ad = h && (h.kind === 'firm' ? h : h.address), bn = h && (h.kind === 'bin' ? h : h.bin), pxh = h && (h.kind === 'pixel' ? h : h.pixel);
     if (pxh) {   // the pixel under the cursor (round 14)
       row('Pixel', `about ${pixelSize(pxh.kmPx)}`); row('Firms', `${fmt.int(pxh.n)} on no list at ${fmt.int(pxh.p)} pair${pxh.p === 1 ? '' : 's'}`); row(`${y} statement`, pxh.n ? `${fmt.int(pxh.a)} (${pct(pxh.a, pxh.n)})` : 'none');
       if (L === 'fin') revenueRows(pxh);
@@ -2481,7 +2504,7 @@ void main() {
     if (pop.id === 'cursor') drawCursorChart(pop.cursor, 'pochart');
   }
   // The Under the cursor chart (round 17, the author's request of 27 October 2026): drawn in its card or, enlarged, in the pop-out with 14 px text. The pop-out
-  // and card show the same unit during travel and after the pointer leaves the map, and Russia when the card is at rest (6 December 2026).
+  // and card show the same unit during travel and after the pointer leaves the map, and the region or Russia over empty space.
   // The pop-out title identifies that unit's region.
   function drawCursorChart(h, target) {
     const id = target || 'cellchart', big = !!target, sz = big ? 14 : 12, L = big ? 56 : 44;
@@ -2518,6 +2541,15 @@ void main() {
       else if (REG) for (const yy of years) { const i = regRow('Russia', yy); if (i != null && REG.n[i]) pts.push({ x: yy, y: 100 * REG.a[i] / REG.n[i] }); }
       if (!pts.length) return note('No national series in the loaded data');
       return chart(pts, [2013.5, 2025.5], [2014, 2018, 2021, 2025], ERAS, firms ? 'share with a statement, firms on no list, by year' : 'share with a statement, Russia, by year');
+    }
+    if (h.kind === 'region') {
+      const pts = [];
+      for (const yy of years) {
+        const i = regRow(h.region, yy);
+        if (i != null && REG.n[i] >= 50) pts.push({ x: yy, y: 100 * REG.a[i] / REG.n[i] });
+      }
+      if (!pts.length) return note('No regional series with at least 50 firms');
+      return chart(pts, [2013.5, 2025.5], [2014, 2018, 2021, 2025], ERAS, 'share with a statement, region, by year');
     }
     if (h.gridStatus) return note(h.gridStatus);
     const request = historyRequest(h);
@@ -3069,9 +3101,9 @@ void main() {
       H('Touch') + 'Drag with one finger, pinch to zoom, tap a cell for its values, double-tap to zoom.',
       'FIND searches the firms on the five lists by name, in Latin or Cyrillic letters. LINK TO CURRENT VIEW copies a link that opens the atlas on the same view.',
       'Region geometry: geoBoundaries gbOpen (CC BY 4.0) and OpenStreetMap/Wambacher 2017 (ODbL).');
-    $('cr-cursor').innerHTML = P('The rows describe what lies under the cursor in the view and year shown: a cell, a square, a pixel, a coordinate pair or, on the state-related layer, a region. With the cursor on no cell or mark the card describes Russia. Every share comes with its count of firms.',
-      'The chart: the share of located eligible firms with a statement in that cell, by financial year (the M5 pass over the registry and the statements). Years with fewer than 50 firms are left out. On the shared-pairs layer it compares the firms at shared pairs with those elsewhere, and the state-related layer has no chart. For Russia it draws the national share, among located firms in the Cells view and among firms on no list in the Firms view.',
-      IND_T ? 'On the leading-industry layer the rows under LEADING give the revenue mix of what lies under the cursor, or of Russia: each division’s share of nominal revenue among firms with a statement and a positive revenue value, eight divisions and then the rest. The colours are the layer’s nine classes. Revenue is counted where firms are registered. Russia’s mix sums every 100 km cell of the year, each with its eight largest divisions. In the Firms view it sums every coordinate pair.' : '',
+    $('cr-cursor').innerHTML = P('The rows describe what lies under the cursor in the view and year shown: a cell, a square, a pixel, a coordinate pair or, on the state-related layer, a region. After half a second over empty space, the card shows the region under the cursor or Russia outside the mapped regions. The regional overview covers all located eligible firms registered there in either view. Moving into the sidebar or enlarged chart keeps the last selection.',
+      'The chart shows the share of located eligible firms with a statement in the cell or registered region by financial year (the M5 pass over the registry and the statements). Years with fewer than 50 firms are left out. On the shared-pairs layer it compares the firms at shared pairs with those elsewhere, and the state-related layer has no chart. For Russia it draws the national share, among located firms in the Cells view and among firms on no list in the Firms view.',
+      IND_T ? 'The regional overview gives the leading division and its share of revenue on the leading-industry layer. For a cell, square, pixel, pair or Russia, the rows under LEADING give the revenue mix: each division’s share of nominal revenue among firms with a statement and a positive revenue value, eight divisions and then the rest. The colours are the layer’s nine classes. Revenue is counted where firms are registered. Russia’s mix sums every 100 km cell of the year, each with its eight largest divisions. In the Firms view it sums every coordinate pair.' : '',
       'Disclosure: in the Cells view a share needs 50 firms, list counts under 5 in a cell are not shown, and counts under 10 in the 250 m city cells and the 5 km density cells are banded. The Firms view and the 1 km squares show exact counts, and the Firms view shows each coordinate pair’s own share.',
       'A firm on the five lists shows its name, the name as filed, the map’s list year and its lists. Firms on no list are never named.',
       INS ? 'The profile: one sourced sentence on the region’s or the city’s economy, then the medians of the firms registered in the region, or located in the city’s window, with a statement and a positive value in 2024, in constant 2021 rubles (the GDP deflator), where 50 or more firms.' : '');

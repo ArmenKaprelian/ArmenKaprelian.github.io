@@ -19,7 +19,7 @@
 <title>Visibility Atlas ⌜Armen Kaprelian⌟</title>
 <meta name="description" content="Visibility Atlas: which Russian firms stay visible under sanctions, and which do not. Financial statements of Russian firms by place, year and group, 2012 to 2025.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="build" content="local preview 7d1ba3f98f48">
+<meta name="build" content="local preview 4053cfe90dea">
 <style>
 /* The atlas's and the explainer's Geist Mono, served from their own fonts/ folder (round 36, the author's decision of 2 November 2026, in
    place of IBM Plex Mono's fifteen subset files of round 20): Vercel's variable file, one face for every weight the pages use (400, 500 and
@@ -246,6 +246,7 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 .ctxt .t.tip { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }   /* the strip's tips in tracked capitals (round 10) */
 @media (prefers-reduced-motion: reduce) { .ctx .glyph path, .ctxt .t, .tooltip { transition: none !important; } .slider .thumb path { transition: none !important; transform: none !important; } .yearrow .yr, .slider .thumb, .yearrow .pulse { transition: none !important; } }
 .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: auto; }
+@media (min-width: 901px) { .side { scrollbar-gutter: stable; } }
 .card { background: var(--panel); border-radius: 0; border: 3px solid var(--context); padding: 8px 10px; min-width: 0; }
 .card.act { border-color: var(--cursor); }
 /* The GO TO card (round 10, the author's item 21): travel neither acts on the data nor reads it, so the card and its buttons take the page's neutral, the ink,
@@ -568,7 +569,7 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
       <div class="cbody" id="cb-cursor">
       <div class="cread" id="cr-cursor" hidden></div>
       <div class="kv" id="cellinfo"><span class="muted">Hover a cell</span><b></b></div>
-      <canvas class="chart" id="cellchart" aria-label="Share with a statement by year, in the cell under the cursor or in Russia"></canvas>
+      <canvas class="chart" id="cellchart" aria-label="Share with a statement by year for the selected map unit, region or Russia"></canvas>
       <div class="profile" id="cellprofile" hidden></div>
       </div>
     </section>

@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const D = window.CH3, K = window.Sketch, T = K.theme;
-  const host = document.getElementById('stage'), canvas = host.querySelector('canvas'), tile = K.tile(document.getElementById('tile'), host);
+  const host = document.getElementById('field'), canvas = host.querySelector('canvas'), tile = K.tile(document.getElementById('tile'), host);
   const $ = id => document.getElementById(id);
   const YEARS = { w2021: ['2021', '2024'], w2015: ['2015', '2018'] }, FLOOR = D.floor || 3, NOCLASS = K.NOCLASS || '__UNCLASSIFIED__';
   // How a combined group that one larger status joined is shown. true: as the larger status, "with one or two firms of another
@@ -111,6 +111,7 @@
       for (const g of groups) { const S = put(g, box.x, y + 22, box.w); bins.push({ b: g.b, x: box.x, y, w: box.w, mass: g.mass, share: share(g) }); y += 22 + S * (R * p + gapS) + 12; }
       height = y;
     } else {
+      // When even the smallest marks cannot fit across, use the scrollable layout.
       const avail = box.w - GAPB * (groups.length - 1); let best = null;
       for (const pp of [8, 7, 6, 5, 4, 3, 2]) {
         let fit = null;
@@ -119,17 +120,17 @@
           // the narrowest each group can be and still stand in S strips
           const need = groups.map(g => { if (!g.items.length) return minW; let lo = minW, hi = avail; if (place(g.items, r, pp, hi, null) > S) return Infinity; while (hi - lo > 2) { const m = (lo + hi) / 2; if (place(g.items, r, pp, Math.floor(m), null) <= S) hi = m; else lo = m; } return Math.ceil(hi); });
           const sum = need.reduce((s, v) => s + v, 0);
-          if (sum <= avail && (!fit || waste < fit.waste || (waste === fit.waste && sum > fit.sum))) fit = { p: pp, R: r, S, need, sum, over, waste };
-          if (!best || !isFinite(best.sum) || (isFinite(sum) && sum < best.sum)) best = { p: pp, R: r, S, need, sum, over };      // if nothing fits, the layout that passes the box by least
+          if (over >= 0 && sum <= avail && (!fit || waste < fit.waste || (waste === fit.waste && sum > fit.sum))) fit = { p: pp, R: r, S, need, sum, over, waste };
         }
         if (fit) { best = fit; break; }
       }
+      if (!best) return arrange(list, { ...box, stacked: true });
       p = best.p; R = best.R;
       gapS = GAPS + (best.S > 1 ? clamp(Math.floor(best.over / (best.S - 1)), 0, 10) : 0);
-      let spare = isFinite(best.sum) ? Math.max(0, avail - best.sum) : 0; const more = groups.length > 1 ? Math.min(GAPMAX - GAPB, Math.floor(spare / (groups.length - 1))) : 0;
+      let spare = avail - best.sum; const more = groups.length > 1 ? Math.min(GAPMAX - GAPB, Math.floor(spare / (groups.length - 1))) : 0;
       gapB = GAPB + more; spare -= more * (groups.length - 1);
       const wsum = groups.reduce((s, g) => s + Math.max(g.mass, 1), 0); let x0 = box.x;
-      groups.forEach((g, j) => { const w = Math.floor((isFinite(best.need[j]) ? best.need[j] : avail / groups.length) + spare * Math.max(g.mass, 1) / wsum); put(g, x0, box.y + HEAD, w); bins.push({ b: g.b, x: x0, y: box.y, w, mass: g.mass, share: share(g) }); x0 += w + gapB; });
+      groups.forEach((g, j) => { const w = Math.floor(best.need[j] + spare * Math.max(g.mass, 1) / wsum); put(g, x0, box.y + HEAD, w); bins.push({ b: g.b, x: x0, y: box.y, w, mass: g.mass, share: share(g) }); x0 += w + gapB; });
     }
     // the other arrangement: one block for each status, the same marks in the same order
     const count = {}; for (const k of ORDER) count[k] = ptsA[k].length / 2;
@@ -141,7 +142,7 @@
     } else {
       let rows = 1, widths = [], gap = 26; const sumw = () => widths.reduce((s, v) => s + v, 0);
       for (q = p; q >= 2; q--) { rows = Math.max(1, Math.floor(fieldH / q)); widths = live.map(k => Math.ceil(count[k] / rows) * q); if (sumw() + gap * (live.length - 1) <= box.w) break; }
-      q = Math.max(q, 2);
+      if (q < 2) return arrange(list, { ...box, stacked: true });
       if (live.length > 1) gap = clamp(Math.floor((box.w - sumw()) / (live.length - 1)), 26, 90);
       let sx = box.x;
       live.forEach((k, j) => { for (let i = 0; i < count[k]; i++) ptsB[k].push(sx + Math.floor(i / rows) * q, box.y + HEAD + (i % rows) * q); heads.push({ k, x: sx, y: box.y, w: widths[j], n: count[k] }); sx += widths[j] + gap; });
@@ -296,30 +297,25 @@
     idle(next);
   }
   function resize(st) {
-    const stacked = st.W < 560, nb = { x: stacked ? 14 : 20, y: 34, w: Math.max(160, st.W - (stacked ? 28 : 40)), h: Math.max(160, st.H - 62), stacked, view: window.innerHeight };
+    // Measure the available viewport independently of the extra height used for scrolling.
+    const stacked = st.W < 660 || window.innerWidth <= 760;
+    const height = stacked ? st.H : $('stage').clientHeight;
+    const nb = { x: stacked ? 14 : 20, y: 34, w: Math.max(160, st.W - (stacked ? 28 : 40)), h: Math.max(160, height - 62), stacked, view: window.innerHeight };
+    if (state.focus && st.W !== size[0]) {
+      state.anchor = 0;
+      $('back').style.top = '';
+    }
     size = [st.W, st.H];
     if (stacked && box.stacked && nb.w === box.w) { box = nb; return; }       // a narrow window: the layout follows the width alone
     box = nb; layouts = {}; if (FIELD) FIELD.release(); warm();
   }
   // Where an opened industry stands: its marks in one grid, and the same industry in the other window in a second grid beside it.
   // Both grids have the same cell and the same number of columns, so the taller grid is the larger one.
-  // The classification, industry name and figures retain their order. Status rows can abbreviate if space is tight.
-  function cutLines(str, per, most) {                         // a name in lines of at most `per` characters. cut: it did not fit in `most` lines and was cut short, once
-    const out = []; let line = '';
-    for (const w of String(str).split(' ')) { const t = line ? line + ' ' + w : w; if (line && t.length > per) { out.push(line); line = w; } else line = t; }
-    if (line) out.push(line);
-    const long = out.findIndex(l => l.length > per), stop = Math.min(most, long >= 0 ? long + 1 : out.length);
-    if (stop >= out.length && long < 0) return { lines: out, cut: false };
-    const keep = out.slice(0, stop - 1), last = out.slice(stop - 1).join(' ');
-    keep.push(last.length > per ? last.slice(0, Math.max(1, per - 1)).replace(/[\s,]+$/, '') + '…' : last);
-    return { lines: keep, cut: true };
-  }
-  const TITLES = [30, 26, 22, 19, 16.5, 14.5, 13], ROWS = [16, 15, 14, 13, 12, 11, 10.5, 9.5];
-  let lastTitle = null;
-  document.fonts.ready.then(() => { lastTitle = null; K.touch(); });
+  // Measure once for each open block, repeating only after a resize or font change.
+  let detail = null;
+  document.fonts.ready.then(() => { detail = null; K.touch(); });
   function industryTitle(ctx, code, width, narrow) {
-    if (lastTitle && lastTitle.code === code && lastTitle.width === width && lastTitle.narrow === narrow) return lastTitle;
-    const name = K.title(code), sizes = narrow ? TITLES.slice(3) : TITLES;
+    const name = K.title(code), sizes = narrow ? [22, 19, 16.5, 14.5, 13] : [width > 910 ? 38 : 32, 28, 24, 21, 18, 16, 14];
     const original = sizes[0], originalWidth = K.width(ctx, name, original, 700, true);
     let size = original, lines = [name];
     if (originalWidth > width) {
@@ -346,38 +342,65 @@
         }
       }
     }
-    lastTitle = { code, width, narrow, lines, size, lh: Math.round(size * 1.18) };
-    return lastTitle;
+    return { lines, size, lh: Math.round(size * 1.18) };
   }
   function gather(b) {
-    const W = size[0], H = size[1], narrow = W < 760, firms = state.unit === 'firms', other = state.period === 'w2021' ? 'w2015' : 'w2021', q = parts(other, b.it.c);
+    if (!detail || detail.block !== b || detail.size !== size || detail.anchor !== state.anchor)
+      detail = { block: b, size, anchor: state.anchor, layout: layoutDetail(b) };
+    return detail.layout;
+  }
+  function layoutDetail(b) {
+    const W = size[0], H = size[1], narrow = lay(state.period, state.unit).stacked, firms = state.unit === 'firms', other = state.period === 'w2021' ? 'w2015' : 'w2021', q = parts(other, b.it.c);
     const val = (o, k) => (firms ? o.firms[k] : o.sales[k]) || 0;
     const rowsOf = (o, src, yy) => SHOWN.filter(k => val(src, k) > 0).map(k => [k, val(src, k), rowName(o, k, yy[1])]);
     const now = rowsOf(b.it.o, b.it, YEARS[state.period]), then = q ? rowsOf(q, q, YEARS[other]) : [];
     let cells = q ? ORDER.map(k => [k, firms ? (q.firms[k] || 0) : Math.round(q.sales[k] || 0)]).filter(v => v[1] > 0) : [];
     if (q && !cells.length && then.length) cells = [[then.reduce((a, v) => (v[1] > a[1] ? v : a))[0], 1]];
     const n = b.it.tot, nT = cells.reduce((s, v) => s + v[1], 0), nmax = Math.max(n, nT, 1);
-    const vis = narrow ? Math.min(H, box.view || H) : H, aw = narrow ? W - 28 : Math.min(0.34 * W, 560), ah = narrow ? Math.max(90, 0.2 * vis) : Math.min(0.44 * H, 500);
-    const m = clamp(Math.floor(Math.sqrt((aw * ah) / nmax)), 2, 30), cols = Math.max(1, Math.min(Math.floor(aw / m), Math.ceil(Math.sqrt(nmax * aw / ah))));
-    const rows = Math.ceil(n / cols), rowsT = Math.ceil(nT / cols), colW = narrow ? W - 28 : Math.max(cols * m, 330), lw = Math.max(colW, 300) - 18;
-    const x1 = narrow ? 14 : Math.round(Math.max(24, (W - (2 * colW + 72)) / 2));
-    const x2 = narrow ? x1 : x1 + colW + 72;
-    const maxw = Math.min(W - 14, x2 + colW) - x1, none = b.it.c === NOCLASS;
-    const title = industryTitle(st.ctx, b.it.c, maxw, narrow);
-    const kick = none ? [] : cutLines(under(b.it.c), Math.floor(maxw / 7.2), 2).lines, says = none ? (narrow ? [NOCLASS_BRIEF] : cutLines(NOCLASS_SAYS, Math.floor(maxw / 7.2), 2).lines) : [];
-    const headH = (kick.length ? 4 + 16 * kick.length : 0) + title.lines.length * title.lh + 4 + says.length * 16 + 16 + 44;      // its class takes a second line where one does not hold it (round 5: no cut where a wrap fits)
-    // the rows under the two grids: a status's name, then its figures. The largest size at which no name is cut and the whole stands in the stage
-    let rs = 12, hNow = 0, hThen = 0;
-    const rowH = (r, sz) => r[3].length * Math.round(sz * 1.28) + Math.round(sz * 1.3) + Math.round(sz * 0.8), hOf = (list, sz) => list.reduce((t, r) => t + rowH(r, sz), 0);
-    for (const sz of narrow ? [12] : ROWS) {
-      let cut = false; for (const r of now.concat(then)) { const c = cutLines(r[2], Math.floor(((narrow ? lw : lw + 44) - Math.round(sz * 0.82) - 9) / (0.6 * sz)), 3); r[3] = c.lines; cut = cut || c.cut; }      // a name may run into the gap between the two grids, on up to three lines
-      rs = sz; hNow = hOf(now, sz); hThen = hOf(then, sz);
-      if (!cut && (narrow || headH + Math.max(rows, rowsT) * m + 16 + Math.max(hNow, hThen, 32) <= H - 110)) break;
+    // Size the panel to the field, independently of how few marks an industry has.
+    // Leave the surrounding field visible and use identical columns for both periods.
+    const pad = narrow ? 14 : clamp(Math.round(W * 0.022), 18, 36);
+    const gap = narrow ? 0 : clamp(Math.round(W * 0.045), 32, 76);
+    const span = narrow ? W - (W >= 480 ? 48 : 16) : Math.min(W - 88, clamp(Math.round(W * 0.80), 800, nmax >= 180 ? 1400 : 1160));
+    const colW = Math.floor((span - 2 * pad - gap) / (narrow ? 1 : 2));
+    const x1 = Math.round((W - span) / 2) + pad, x2 = narrow ? x1 : x1 + colW + gap;
+    const maxw = x2 - x1 + colW, none = b.it.c === NOCLASS, title = industryTitle(st.ctx, b.it.c, maxw, narrow);
+    const meta = narrow || H < 720 ? 13 : colW >= 425 ? 16 : 14, line = Math.round(1.35 * meta);
+    const kick = none ? [] : wrap(st.ctx, under(b.it.c), maxw, meta, 500);
+    const says = none ? wrap(st.ctx, narrow ? NOCLASS_BRIEF : NOCLASS_SAYS, maxw, meta, 500) : [];
+    const caption = (yy, tot) => wrap(st.ctx, tot == null ? 'not in the saved accounts for this window' : firms
+      ? (tot < FLOOR ? 'One or two firms' : K.n0.format(tot) + ' firms') + ' with foreign or joint ownership in ' + yy[0]
+      : K.rub(tot) + ' rubles of ' + yy[0] + ' sales', colW, meta, 500);
+    const first = caption(YEARS[state.period], firms ? b.it.nf : b.it.ns);
+    const second = caption(YEARS[other], q ? (firms ? q.nf : q.ns) : null);
+    const labelH = (1 + Math.max(first.length, second.length)) * line + 14;
+    const headH = (kick.length + says.length) * line + title.lines.length * title.lh + labelH + 24;
+    // Fit the full status text first. The grids share the remaining space and scale.
+    const rowH = (r, sz) => r[3].length * Math.round(sz * 1.28) + Math.round(sz * 1.3) + Math.round(sz * 0.8);
+    const hOf = (list, sz) => list.reduce((sum, r) => sum + rowH(r, sz), 0);
+    const maxSize = narrow ? 14 : colW >= 555 ? 19 : colW >= 425 ? 18 : colW >= 355 ? 16 : 15;
+    let rs, hNow, hThen, room;
+    for (rs = maxSize; rs >= 11; rs--) {
+      const width = colW - Math.round(rs * 0.82) - 9;
+      for (const r of now.concat(then)) r[3] = wrap(st.ctx, r[2], width, rs, 500);
+      hNow = hOf(now, rs); hThen = hOf(then, rs);
+      room = H - 128 - headH - Math.max(hNow, hThen);
+      if (narrow || room >= Math.min(165, 44 + Math.sqrt(nmax) * 2) || rs === 11) break;
     }
-    const g = { m, cols, rows, rowsT, now, then, cells, q, other, colW, narrow, hNow, hThen, rs, title, kick, says, headH, x1, x2 };
-    if (narrow) { const y0 = (state.anchor || 0) + 58, y1 = y0 + headH; return Object.assign(g, { y0, y1, y2: y1 + rows * m + 16 + hNow + 58 }); }      // on a phone the name stands clear of the button above it
-    const tall = headH + Math.max(rows, rowsT) * m + 16 + Math.max(hNow, hThen, 32), y0 = Math.max(46, Math.round((H - tall) / 2));
-    return Object.assign(g, { y0, y1: y0 + headH, y2: y0 + headH });
+    const gridH = narrow ? clamp(box.view * 0.21, 100, 230) : clamp(room, 40, Math.min(0.38 * H, 490));
+    let m = clamp(Math.floor(Math.sqrt(colW * gridH / nmax)), 2, narrow ? 30 : 40);
+    while (m > 2 && Math.ceil(nmax / Math.floor(colW / m)) * m > gridH) m--;
+    const minCols = Math.ceil(nmax / Math.floor(gridH / m));
+    const cols = Math.min(Math.floor(colW / m), Math.max(minCols, Math.ceil(Math.sqrt(nmax * colW / gridH))));
+    const rows = Math.ceil(n / cols), rowsT = Math.ceil(nT / cols);
+    const grid = Math.max(rows, rowsT) * m;
+    const tall = headH + grid + 16 + Math.max(hNow, hThen);
+    const y0 = narrow ? (state.anchor || 0) + 66 : Math.max(60, Math.round((H - tall) / 2));
+    const y1 = y0 + headH, y2 = narrow ? y1 + rows * m + 16 + hNow + labelH + 18 : y1;
+    const list1 = y1 + (narrow ? rows * m : grid) + 16, list2 = y2 + (narrow ? rowsT * m : grid) + 16;
+    return { m, cols, now, then, cells, q, other, narrow, rs, title, kick, says, meta, line, first, second, labelH,
+      x1, x2, y0, y1, y2, list1, list2, x0: x1 - pad, right: x2 + colW + pad,
+      bottom: Math.max(list1 + hNow, q ? list2 + hThen : y2) + 12 };
   }
 
   // ---- drawing: the 2D engine's marks, and what both engines share
@@ -537,9 +560,8 @@
     }
   }
   // The flat ground under an opened industry. The 2D engine paints it over the field. The GPU engine dims the field inside it.
-  function ground(g, st, o) {
-    const bottom = Math.max(g.y1 + g.rows * g.m + 16 + g.hNow, g.q ? g.y2 + g.rowsT * g.m + 16 + g.hThen : g.y2 + 10) + 8, right = g.narrow ? st.W : g.x2 + Math.max(g.colW, 330) + 28;
-    return { x0: g.narrow ? 0 : g.x1 - 28, y0: g.y0 - (g.narrow ? 34 : 24), x1: right, y1: bottom, a: 0.9 * Math.min(1, 2 * o) };
+  function ground(g, o) {
+    return { x0: g.x0, y0: g.y0 - (g.narrow ? 12 : 22), x1: g.right, y1: g.bottom, a: 0.9 * Math.min(1, 2 * o) };
   }
   function detailMarks(ctx, st, L, s, o, g, b) {               // an opened industry's marks on their way into its grid, and the other window's grid
     const e = Motion.ease.inOutCubic(o), ms1 = g.m - Math.max(1, Math.round(g.m / 6)), ms = lerp(L.p - 1, ms1, e), a = Math.max(0, 2 * o - 1);
@@ -553,20 +575,27 @@
   }
   function detailWords(ctx, st, o, g, b) {                     // the industry's class and name, each window's heading and count, and what the marks are
     const a = Math.max(0, 2 * o - 1); if (a <= 0.01) return;
-    const yrs = YEARS[state.period], firms = state.unit === 'firms', maxw = st.W - g.x1 - 16, oy = YEARS[g.other], lw = Math.max(g.colW, 300), T1 = g.title;
+    const firms = state.unit === 'firms', { meta, line, title } = g;
     let y = g.y0;
-    if (g.kick.length) { g.kick.forEach((t, i) => K.text(ctx, t, g.x1, y + 11 + 16 * i, { size: 12, color: T.muted, alpha: a })); y += 4 + 16 * g.kick.length; }      // its class first: the four-digit code and its division
-    T1.lines.forEach((t, i) => K.text(ctx, t, g.x1, y + T1.size * 0.86 + i * T1.lh, { size: T1.size, weight: 700, caps: true, color: T.cursor, alpha: a }));      // its name, in the colour of what the reader chose
-    y += T1.lines.length * T1.lh + 4;
-    g.says.forEach((line, n) => K.text(ctx, K.fit(ctx, line, maxw, 12, 500, false), g.x1, y + 13 + 16 * n, { size: 12, color: T.muted, alpha: a }));
-    const head = (x, top, yy, tot, cur) => {                   // a window, then its count. top is the top of its grid
-      K.text(ctx, yy[0] + ' to ' + yy[1], x, top - 31, { size: 12.5, weight: 700, caps: true, color: cur ? T.ink : T.muted, alpha: a });
-      K.text(ctx, K.fit(ctx, tot == null ? 'not in the saved accounts for this window' : firms ? (tot < FLOOR ? 'One or two firms' : K.n0.format(tot) + ' firms') + ' with foreign or joint ownership in ' + yy[0] : K.rub(tot) + ' rubles of ' + yy[0] + ' sales', g.narrow ? lw : lw + 56, 12, 500, false), x, top - 13, { size: 12, color: T.muted, alpha: a });      // the line may run into the gap between the two grids
+    const textLines = lines => {
+      for (const t of lines) { K.text(ctx, t, g.x1, y + meta, { size: meta, color: T.muted, alpha: a }); y += line; }
     };
-    head(g.x1, g.y1, yrs, firms ? b.it.nf : b.it.ns, true);
-    list(ctx, g.now, firms ? b.it.nf : b.it.ns, g.x1, g.y1 + g.rows * g.m + 16, a, firms, b.it.o, g.rs);
-    head(g.x2, g.y2, oy, g.q ? (firms ? g.q.nf : g.q.ns) : null, false);
-    if (g.q) list(ctx, g.then, firms ? g.q.nf : g.q.ns, g.x2, g.y2 + g.rowsT * g.m + 16, a, firms, g.q, g.rs);
+    textLines(g.kick);
+    for (const t of title.lines) {
+      K.text(ctx, t, g.x1, y + 4 + title.size * 0.86, { size: title.size, weight: 700, caps: true, color: T.cursor, alpha: a });
+      y += title.lh;
+    }
+    y += 8;
+    textLines(g.says);
+    const head = (x, top, yy, lines, cur) => {
+      const base = top - g.labelH + meta;
+      K.text(ctx, yy[0] + ' to ' + yy[1], x, base, { size: meta + 2, weight: 700, caps: true, color: cur ? T.ink : T.muted, alpha: a });
+      lines.forEach((t, i) => K.text(ctx, t, x, base + 4 + (i + 1) * line, { size: meta, color: T.muted, alpha: a }));
+    };
+    head(g.x1, g.y1, YEARS[state.period], g.first, true);
+    list(ctx, g.now, firms ? b.it.nf : b.it.ns, g.x1, g.list1, a, firms, b.it.o, g.rs);
+    head(g.x2, g.y2, YEARS[g.other], g.second, false);
+    if (g.q) list(ctx, g.then, firms ? g.q.nf : g.q.ns, g.x2, g.list2, a, firms, g.q, g.rs);
   }
   // What a move cost: the time from one frame to the next while something moves, and the time spent in this script for a frame.
   const P = { draws: 0, show: K.Q.has('perf'), run: null, last: null, t: 0 };
@@ -580,7 +609,7 @@
       const L = lay(w, unit), mine = w === state.period && unit === state.unit, b = mine && state.focus ? blockOf(state.focus) : null;
       calls.push({ L, w, unit, a, b, alpha: a * (b ? 1 - 0.9 * o : 1), skip: b ? b.j : -1 });
     }
-    const opened = o > 0.001 ? calls.find(c => c.b) : null, g = opened ? gather(opened.b) : null, hole = g ? ground(g, st, o) : null;
+    const opened = o > 0.001 ? calls.find(c => c.b) : null, g = opened ? gather(opened.b) : null, hole = g ? ground(g, o) : null;
     const gpu = FIELD ? FIELD.frame(st, calls, s, u, su, hole) : false;      // the whole field in one pass, or not at all
     if (FIELD) FIELD.canvas.style.visibility = gpu ? 'visible' : 'hidden';      // where the GPU cannot draw a frame, the 2D engine draws it on the stage's canvas
     let top = ctx;                                             // where an opened industry's marks go: over the field
@@ -599,7 +628,10 @@
     }
     const Lc = lay(state.period, state.unit);
     // An extra line in the heading or a block opened near the bottom can move the second grid below the field on a phone.
-    if (Lc.stacked) { const need = Math.ceil(Math.max(Lc.height, hole ? hole.y1 : 0) + 34); if (Math.abs(host.offsetHeight - need) > 1) host.style.height = need + 'px'; } else if (host.style.height) host.style.height = '';
+    if (Lc.stacked) {
+      const need = Math.ceil(Math.max(Lc.height, hole ? hole.y1 : 0) + 34);
+      if (host.style.height !== need + 'px') host.style.height = need + 'px';
+    } else if (host.style.height) host.style.height = '';
     const drawn = Lc.marks;
     // the cost of this frame, and of the move it belongs to
     const t1 = performance.now(), moving = ANIMS.some(a => a.moving); P.draws++;
@@ -631,7 +663,10 @@
     input.value = ''; oldI.replaceWith(input); oldL.replaceWith(listEl);
     const items = Object.keys(D.accounts[state.period]).filter(c => { const o = parts(state.period, c); return o && o.nf > 0; })
       .map(c => ({ id: c, name: K.title(c), meta: c === NOCLASS ? divisionOf('__') : c + ' · ' + divisionOf(c.slice(0, 2)) })).sort((a, b) => a.name.localeCompare(b.name));
-    finder = K.combo({ input, list: listEl, items, empty: 'No industry by that name', onPick: c => { if (state.by !== 'share') setBy('share'); focus(c); } });
+    finder = K.combo({ input, list: listEl, items, empty: 'No industry by that name', onPick: c => {
+      if (state.by !== 'share') setBy('share');
+      focus(c, undefined, true);
+    } });
     finder.window = state.period;
   }
   function sync() {
@@ -677,15 +712,25 @@
   function setUnit(v) { if (state.unit === v) return; const f = state.focus; if (f) unfocus(0); state.unit = v; sales.set(v === 'sales' ? 1 : 0, 0.6); sync(); }
   function setPeriod(p) { if (state.period === p) return; if (state.focus) unfocus(0); state.period = p; era.set(p === 'w2015' ? 1 : 0, 0.5); sync(); }
   function setBy(v) { if (state.by === v) return; if (state.focus) unfocus(0); state.by = v; arr.set(v === 'status' ? 1 : 0, 1.4); sync(); }
-  function focus(code, d) {
+  function focus(code, d, fromFind = false) {
     if (state.by !== 'share') return; const b = blockOf(code); if (!b) return;
-    const r = canvas.getBoundingClientRect();
-    // Anchor to the original field, even if the preceding industry's open panel made the stage taller.
-    state.anchor = box.stacked ? clamp(-r.top, 0, Math.max(0, lay(state.period, state.unit).height + 34 - 320)) : 0;
+    // On phones the page scrolls. Beside the controls the field scrolls within the stage.
+    const stage = $('stage'), field = lay(state.period, state.unit);
+    const top = Math.max(stage.scrollTop, -canvas.getBoundingClientRect().top);
+    const limit = field.height + 34 - Math.min(320, stage.clientHeight);
+    state.anchor = field.stacked ? clamp(top, 0, Math.max(0, limit)) : 0;
     $('back').style.top = (state.anchor + 12) + 'px';
     state.focus = code; open.jump(0); open.set(1, d == null ? 1.2 : d); tile.hide(); sync();
+    // Find sits below the field on phones. A tap near the bottom can also place Back above the viewport.
+    if (top > state.anchor || (fromFind && window.innerWidth <= 760)) requestAnimationFrame(() => {
+      if (state.focus === code) $('back').scrollIntoView({ block: 'start' });
+    });
   }
-  function unfocus(d) { state.focus = null; open.jump(0); if (finder) finder.clear(); sync(); K.touch(); }
+  function unfocus(d) {
+    state.focus = null; open.jump(0); if (finder) finder.clear(); sync();
+    if ($('stage').scrollTop) $('stage').scrollTop = state.anchor;
+    K.touch();
+  }
   $('s0').addEventListener('click', () => setStep(0)); $('s1').addEventListener('click', () => setStep(1));
   $('uf').addEventListener('click', () => setUnit('firms')); $('us').addEventListener('click', () => setUnit('sales'));
   $('w1').addEventListener('click', () => setPeriod('w2021')); $('w0').addEventListener('click', () => setPeriod('w2015'));
@@ -710,7 +755,18 @@
     tile.show('<b>' + K.title(it.c) + '</b><span class="code">' + under(it.c) + '</span><br>' + rows, x, y);
   });
   canvas.addEventListener('pointerleave', () => tile.hide());
-  canvas.addEventListener('click', e => { const [b] = at(e); if (b && !b.it.rest && state.focus !== b.it.c) focus(b.it.c); else if (state.focus) unfocus(); });
+  canvas.addEventListener('click', e => {
+    if (state.focus) {
+      // The drawn rectangle owns its entire interior, including gaps between marks.
+      // Consume the dismissing click before looking for a block in the field.
+      const b = blockOf(state.focus), panel = b && ground(gather(b), 1);
+      const r = canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+      if (!panel || x < panel.x0 || x > panel.x1 || y < panel.y0 || y > panel.y1) unfocus();
+      return;
+    }
+    const [b] = at(e);
+    if (b && !b.it.rest) focus(b.it.c);
+  });
 
   function set(o) {
     if (o.step != null) { state.step = +o.step ? 1 : 0; step.jump(state.step); }

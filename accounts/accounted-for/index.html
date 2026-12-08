@@ -18,8 +18,17 @@
   .cmp .bar .c { background: var(--below); }
   .cmp .bar .d { border: 2px solid var(--ink); background: transparent; }
   .name { margin: 0 0 2px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; line-height: 1.35; }
-  #back { right: 14px; top: 12px; }
+  #back { right: 14px; top: 12px; scroll-margin-top: 12px; }
   .view .find { min-width: 0; }
+  /* Let a tall comparison scroll within a short desktop field. On phones it
+     expands in the page flow, above the controls. */
+  #stage { overflow-y: auto; }
+  #field { position: relative; height: 100%; }
+  #field:has(#back:not([hidden])) { min-height: 620px; }
+  @media (max-width: 760px) {
+    #stage { height: auto; overflow: visible; }
+    #field { height: 70vh; min-height: 360px; }
+  }
   #stage canvas.layer { pointer-events: none; }      /* the GPU's field and the words over it: the pointer goes through to the stage's canvas */
   /* the two figures of the last card: emphasized, at the size of a sentence's key number and no larger */
   .fig2 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 3px; }
@@ -42,10 +51,12 @@
   <nav class="also" aria-label="The other exhibits and the way back"><span>Also</span><a class="o" href="../balance/">A ruble for a ruble.</a><a class="c" href="../../research/adaptation/#nothing-to-declare">Nothing to Declare</a><a class="up" href="../">All three</a></nav>
 <a class="home" href="../../">Home</a></header>
 <main id="stage">
-  <canvas aria-label="A field of marks in five groups of industries, from industries where almost every firm still has a statement to industries where most do not"></canvas>
-  <button class="btn" id="back" type="button" hidden>Back to the field</button>
-  <p id="field-label" aria-live="polite"></p>
-  <div id="tile" hidden></div>
+  <div id="field">
+    <canvas aria-label="A field of marks in five groups of industries, from industries where almost every firm still has a statement to industries where most do not"></canvas>
+    <button class="btn" id="back" type="button" hidden>Back to the field</button>
+    <p id="field-label" aria-live="polite"></p>
+    <div id="tile" hidden></div>
+  </div>
 </main>
 <aside>
   <section class="card act" id="view">
