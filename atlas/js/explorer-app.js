@@ -1551,8 +1551,7 @@ void main() {
   const mixColour = code => theme.ind9[(IND_CLASS[code] || 9) - 1];
   // ---- the context strip (round 9, 25 October 2026) ------------------------------------------------------------------------
   // One line along the bottom of the map: a fact about the region under the camera (the country, the registry region or the
-  // city window, by zoom band and layer, from the loaded data: regions.json and the page's own totals) or, once in a while, a
-  // tip on using the page (each once per session, never while the cursor moves, at least 12 s after the last fact change).
+  // city window, by zoom band and layer, from the loaded data: regions.json and the page's own totals).
   // At the left the region's simplified outline, stroked on over 0.4 s when the region changes. Nothing external, no fetch. The data wire that
   // carried the line from round 10 (a scrolling track of dated statements, the cat facts and the lead slot) was removed in round 30 (the author's
   // request of 30 October 2026); its reduced-motion form, this round-9 line, is now the only form.
@@ -1563,8 +1562,7 @@ void main() {
   const regRow = (name, y) => { const m = regIndex.get(name); return m && m.has(y) ? m.get(y) : null; };
   const citySums = {};   // label -> year -> {n, a} over the 1 km window's cells
   function citySum(label, y) { const d = cityYear[label] && cityYear[label][y] ? cityYear[label][y].d : null; if (!d) return null; citySums[label] = citySums[label] || {}; if (!citySums[label][y]) citySums[label][y] = { n: d.sum_n, a: d.sum_a }; return citySums[label][y]; }   // the window's own totals (round 15: the sum over the cells had counted the firms of the cells whose statements are withheld, under 10 firms, and not their statements, so every window's share read 2 to 8 points low)
-  const stripState = { fact: null, tip: null, lastFactAt: 0, tipTimer: 0, tipEnd: 0, glyphName: null, cur: 'A', seen: new Set(), tickRaf: 0 };
-  try { const v = JSON.parse(sessionStorage.getItem('atlas-tips') || '[]'); if (Array.isArray(v)) v.forEach(i => stripState.seen.add(+i)); } catch (e) { /* no storage */ }
+  const stripState = { fact: null, glyphName: null, cur: 'A', tickRaf: 0 };
   const stripOpen = () => (narrow() ? ui.ctx === 'open' : true);   // round 37: on a map 600 px wide or more the line is the map's footer and always open; on a narrower map (round 30, the author's pick of 30 October 2026) it starts collapsed, as the legend and the note do, opens in two rows, and the viewer's own choice is kept
   function applyStrip() { dropObstacles(); const open = stripOpen(), el = $('ctxstrip'), t = $('ctxtoggle'), zb = $('zoombox'); if (!narrow()) { if (zb.parentElement !== el) el.appendChild(zb); } else if (zb.parentElement === el) wrap.insertBefore(zb, el);   // round 37: the zoom buttons sit at the bar's right end on a wide map, in their own box above the line on a phone-width map
     el.classList.toggle('narrow', narrow()); wrap.classList.toggle('narrow', narrow()); el.classList.toggle('closed', !open); wrap.classList.toggle('strip-open', open); t.setAttribute('aria-expanded', String(open)); t.setAttribute('aria-label', open ? 'Collapse the context line' : 'Expand the context line'); }
@@ -1663,15 +1661,13 @@ void main() {
     const [band, name] = bandUnderCamera(), f = factFor(band, name);
     const same = stripState.fact && stripState.fact.kind === f.kind && stripState.fact.name === f.name && (stripState.fact.full || stripState.fact.text) === f.text;
     if (same && !force) return;
-    const prev = stripState.fact; stripState.fact = f; stripState.lastFactAt = performance.now();
-    if (stripState.tip) endTip(false);
+    const prev = stripState.fact; stripState.fact = f;
     const gname = band === 'national' ? 'Russia' : band === 'city' ? regionAt(stage.width / 2, stage.height / 2) || 'Russia' : name;
     setStripText(f, prev); setGlyph(gname);   // the line shows the hovered region at once (round 16: the author's pick of 27 October 2026, wsA)
-    scheduleTip();
   }
   function setStripText(f, prev) {   // crossfade the two stacked spans; when the previous fact had the same figures, the numbers count to the new values
     const ina = stripState.cur === 'A' ? $('ctxB') : $('ctxA'), out = stripState.cur === 'A' ? $('ctxA') : $('ctxB'); stripState.cur = stripState.cur === 'A' ? 'B' : 'A';
-    ina.innerHTML = f.text; f.full = f.text; ina.classList.toggle('tip', f.kind === 'tip');   // a tip reads in tracked capitals (round 10)
+    ina.innerHTML = f.text; f.full = f.text;
     ina.classList.remove('compact-industry');
     if (f.short && (ina.scrollWidth > ina.clientWidth + 1 || ina.scrollHeight > ina.clientHeight + 1)) {
       ina.innerHTML = f.short; f.text = f.short; f.nums = f.shortNums || [];
@@ -1688,36 +1684,6 @@ void main() {
     }
     setTimeout(() => { if (stripState.fact === f) ina.classList.remove('live'); }, 320);
   }
-  // Tips on using the page, each once per session, shown only when the strip is open, nothing is moving, the cursor is still and 12 s have passed since the last fact change.
-  const TIPS = [   // each at most 68 characters (round 12, part D: in tracked capitals the line at 768 px holds 68, and a phone's two-line form holds 68 in sentence case); round 15 (the author's item 13): plain sentences in place of the compressed notes ("THE CITY WINDOW FROM THE COUNTRY")
-    { text: 'Click a cell to zoom in on it or on the city inside it.', touch: 'Tap a cell for its values. Double-tap or pinch to zoom.' },
-    { text: 'In a city, click for the 20 km scale. Click again to zoom in 2.5×.', mouse: true },
-    { text: 'In Firms, each click beyond the 20 km scale zooms in 4×.', mouse: true, firms: true },
-    { text: 'Hold Shift and click to zoom out.', mouse: true },
-    { text: 'The red button replays the blink for the year shown.', firms: true },
-    { text: 'Choose Firms to see registered addresses in the selected year.', firms: true },
-    { text: 'Red marks identify firms on one or more of the five lists.', firms: true },
-    { text: 'Add #Moscow to the link to open the atlas in Moscow.' },
-    { text: 'Under GO TO, search by name for a firm on any of the five lists.' },
-    { text: 'Five lists: sanctions, decree, 2020 exemption, two strategic lists.' },   // round 32 (1 November 2026): the five lists named where the term shows (67 characters)
-    { text: 'Use LINK TO CURRENT VIEW to share this part of the map.' },
-    { text: 'On the map, press + or − to zoom and 0 to see all of Russia.', mouse: true },
-  ];
-  const units = h => h.replace(/(\d)\s(km|m)(?![A-Za-z])/g, '$1&nbsp;<span class="u">$2</span>');   // unit symbols keep their case inside tracked capitals (round 10)
-  const coarse = () => window.matchMedia('(pointer: coarse)').matches;
-  const tipFits = str => {   // round 37: measured in the hidden span as it would show; a tip wider than the slot (the bar less the zoom buttons) is skipped at this width, never clipped
-    if (narrow()) return true; const el = stripState.cur === 'A' ? $('ctxB') : $('ctxA'), keep = el.innerHTML, had = el.classList.contains('tip'); el.classList.add('tip'); el.innerHTML = units(esc(str));
-    const ok = el.scrollWidth <= el.clientWidth + 1; el.innerHTML = keep; el.classList.toggle('tip', had); return ok; };
-  function nextTip() { for (let i = 0; i < TIPS.length; i++) { const t = TIPS[i]; if (stripState.seen.has(i)) continue; if (t.firms && !FIRMS_OK) continue; if (t.mouse && coarse()) continue; const text = coarse() && t.touch ? t.touch : t.text; if (!tipFits(text)) continue; return [i, text]; } return null; }
-  function scheduleTip() { if (stripState.tipTimer) clearTimeout(stripState.tipTimer); stripState.tipTimer = setTimeout(() => { stripState.tipTimer = 0; maybeTip(); }, 12000); }
-  function maybeTip(force) {
-    if (!stripOpen() || stripState.tip || (!force && (flight || press || pinch || !cursorStill || performance.now() - stripState.lastFactAt < 12000))) return false;
-    const nt = nextTip(); if (!nt) return false;
-    const [i, text] = nt; stripState.seen.add(i); try { sessionStorage.setItem('atlas-tips', JSON.stringify([...stripState.seen])); } catch (e) { /* no storage */ }
-    stripState.tip = { i, text }; setStripText({ kind: 'tip', name: '', text: units(esc(text)), nums: [] }, null);
-    stripState.tipEnd = setTimeout(() => endTip(true), 8000); return true;
-  }
-  function endTip(back) { if (stripState.tipEnd) { clearTimeout(stripState.tipEnd); stripState.tipEnd = 0; } stripState.tip = null; if (back && stripState.fact) { setStripText(stripState.fact, null); scheduleTip(); } }
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   // The REFERENCES icon's scanlines (round 15's wire lines, on the icon since round 16; the wire went in round 30): a 2 px bar and a 1 px gap with a 1 px
   // offset, each rounded to whole device pixels so the lines stay even at fractional device ratios (browser zoom, display scaling); recomputed when the ratio changes.
@@ -2441,7 +2407,7 @@ void main() {
     if (touch) { stillOff(); return; }
     if (stillTimer) clearTimeout(stillTimer);
     cursorStill = false; wrap.classList.add('cursor-live');
-    stillTimer = setTimeout(() => { stillTimer = 0; cursorStill = true; wrap.classList.remove('cursor-live'); drawOverlay(state.hover); maybeTip(); }, 200);
+    stillTimer = setTimeout(() => { stillTimer = 0; cursorStill = true; wrap.classList.remove('cursor-live'); drawOverlay(state.hover); }, 200);
   }
   function showHoverAt(x, y, opts = {}) {
     const km = kmFromPx(x, y); const former = state.hover, h = hitAt(km); h.kmx = km.x; h.kmy = km.y; h.px0 = x; h.py0 = y; state.hover = h;
@@ -3409,11 +3375,6 @@ void main() {
     layer(id) { const b = layersEl.querySelector(`button[data-id="${id}"]`); if (b) b.click(); },
     year(y) { $('year').value = String(y); $('year').dispatchEvent(new Event('input')); },
     redraw() { Motion.audit.boxes = []; Motion.audit.seq = 0; redrawAll(); return { boxes: Motion.audit.boxes, dom: domBoxes() }; },
-    tips() {   // every tip measured in the strip's hidden span as it would show (round 10): the audit asserts none is clipped at any width
-      const el = stripState.cur === 'A' ? $('ctxB') : $('ctxA'); const keep = el.innerHTML, had = el.classList.contains('tip'); el.classList.add('tip');   // measured in the line's slot, where the tips show (round 12); since round 37 the page skips a tip that would clip at this width (tipFits), so a clipped one here is one the page never shows
-      const out = TIPS.flatMap((t, i) => [t.text, t.touch].filter(Boolean).map(str => { el.innerHTML = units(esc(str)); return { i, text: str, w: el.scrollWidth, slot: el.clientWidth, h: el.scrollHeight, hslot: el.clientHeight, clipped: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1 }; }));
-      el.innerHTML = keep; el.classList.toggle('tip', had); return out;
-    },
     camera() { return { cx: state.cam.cx, cy: state.cam.cy, k: state.cam.k }; },
     kFit() { return kFit(); },
     preset(label) { const p = PRESETS.find(p => p.label === label); if (!p) return false; flyTo(p.target(), { instant: true }); return true; },
@@ -3462,7 +3423,7 @@ void main() {
     firmsInView() { return countFirmsInView(); },   // the footer's count recomputed now (round 11, item 3)
     floor() { return { kfit: kFit(), kfloor: kFloor(), fraction: FLOOR_FRACTION }; },   // the zoom floor (round 11, item 5)
     strip(open) { ui.ctx = open == null ? null : (open ? 'open' : 'closed'); applyStrip(); if (stripOpen()) updateContext(true); return stripOpen(); },
-    context() { const el = stripState.cur === 'A' ? $('ctxA') : $('ctxB'); const [band, name] = bandUnderCamera(); return { band, name, locs: el.querySelectorAll('.loc').length, kind: stripState.tip ? 'tip' : (stripState.fact ? stripState.fact.kind : 'none'), text: el.textContent, glyph: stripState.glyphName, glyphD: $(stripState.glyphCur === 'A' ? 'ctxpathA' : 'ctxpathB').getAttribute('d') || '', open: stripOpen(), clipped: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1, motion: !reduceMotion() }; },
+    context() { const el = stripState.cur === 'A' ? $('ctxA') : $('ctxB'); const [band, name] = bandUnderCamera(); return { band, name, locs: el.querySelectorAll('.loc').length, kind: stripState.fact ? stripState.fact.kind : 'none', text: el.textContent, glyph: stripState.glyphName, glyphD: $(stripState.glyphCur === 'A' ? 'ctxpathA' : 'ctxpathB').getAttribute('d') || '', open: stripOpen(), clipped: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1, motion: !reduceMotion() }; },
     refs(on) { if (on === true) refsOpen(); else if (on === false) refsClose(); const d = $('refs'), r = d.getBoundingClientRect(), m = wrap.getBoundingClientRect(), n = $('superusernote');   // the REFERENCES panel (round 16)
       return { open: d.open, rect: [r.left, r.top, r.width, r.height], map: [m.left, m.top, m.width, m.height], sections: [...d.querySelectorAll('section')].map(x => x.dataset.name), links: [...d.querySelectorAll('a')].map(a => a.href), note: n ? n.textContent : null, alpha: REFS_ALPHA, focus: document.activeElement && document.activeElement.id }; },
     mosaic() { const y = microYear(), b = mosaicCache.get(y + '|1'); return { year: y, ready: microReady(y), level: b ? { count: b.count, sumN: b.sumN } : null, builds: mosaicBuilds, drawn: Object.assign({}, cellsDrawn), state: mosaicState, sets: sqGL ? [...sqGL.sets.keys()] : [], log: drawLog.slice() }; },   // the Cells view's 1 km squares (round 14; round 13's binned Firms view before)
@@ -3478,8 +3439,6 @@ void main() {
     cellPulseAt(ms) { endCellPulse(); if (ms == null) { drawCellsMarks(cam()); return 0; } const n = cellsPulse(); if (cellPulse) { if (cellPulseRaf) cancelAnimationFrame(cellPulseRaf); cellPulseRaf = 0; if (cellPulseTimer) { clearTimeout(cellPulseTimer); cellPulseTimer = 0; } cellPulse.at = ms; drawCellsMarks(cam()); } return n; },   // a frozen Cells pulse at ms (round 14); cellPulseAt(null) clears it
     cellPulseState() { return cellPulse ? { count: cellPulse.count, static: cellPulse.static, cells: cellPulse.cells.map(q => [q.x, q.y, q.delay]) } : null; },
     anchors() { return AN ? { a: [AN.a.x_km, AN.a.y_km], b: [AN.b.x_km, AN.b.y_km], distance: AN.distance_m, computed: Math.round(Math.hypot(AN.a.x_km - AN.b.x_km, AN.a.y_km - AN.b.y_km) * 1000) } : null; },   // the pair (round 12, part D, item 5)
-    tipTexts() { return TIPS.flatMap(t => [t.text, t.touch].filter(Boolean)); },
-    tip(force) { if (force === 'reset') { stripState.seen.clear(); try { sessionStorage.removeItem('atlas-tips'); } catch (e) { /* no storage */ } return true; } if (force === false) { endTip(true); return false; } return maybeTip(true); },
     glyph(name) { return regionGlyph(name); },
     jump(t) { return flyTo(t, { instant: true }).then(() => cam()); },
     hoverOff() { lastPointer = null; hideHover(); return true; },   // round 9: clear a hover (the frames tool's rest frames); the pointer is forgotten too, so a settle does not revive it (round 13)

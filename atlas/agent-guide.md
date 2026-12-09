@@ -233,7 +233,7 @@ On most layers, the line gives the number of firms, the share with a statement, 
 - **List members, 2021** counts the place’s firms on the five lists. The map itself shows the sanctions list (5.8).
 - **FIRMS** counts firms on no list, their locations, and firms on the five lists in the selected year.
 
-On a narrow map, use the triangle at the right to open a shorter summary in two rows or to close it again. It starts closed. On a wide map, the line stays open. When the map is idle, a tip about using the Atlas may briefly replace the summary.
+On a narrow map, use the triangle at the right to open a shorter summary in two rows or to close it again. It starts closed. On a wide map, the line stays open.
 
 7.4. **Zoom.** Use + and − to zoom in and out. The button with brackets fits the whole country on the map. Its number gives the zoom relative to that view, starting at ×1.0. These controls sit at the right end of the summary or, on narrow maps, just above it.
 

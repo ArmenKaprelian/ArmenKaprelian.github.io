@@ -19,7 +19,7 @@
 <title>Visibility Atlas ⌜Armen Kaprelian⌟</title>
 <meta name="description" content="Visibility Atlas: which Russian firms stay visible under sanctions, and which do not. Financial statements of Russian firms by place, year and group, 2012 to 2025.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="build" content="local preview 46526280aaf3">
+<meta name="build" content="local preview 19ef8b703c43">
 <style>
 /* The atlas's and the explainer's Geist Mono, served from their own fonts/ folder (round 36, the author's decision of 2 November 2026, in
    place of IBM Plex Mono's fifteen subset files of round 20): Vercel's variable file, one face for every weight the pages use (400, 500 and
@@ -238,13 +238,11 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 .ctx.narrow .ctxt, .ctx.narrow .ctxt > .lead { height: 48px; font-size: 13px; }   /* 36 characters a line */
 .ctx.narrow .ctxt .compact-industry { line-height: 16px; }
 .ctx.narrow:not(.closed) { height: 58px; padding: 0 6px 0 10px; }
-.ctx.narrow .ctxt .t.tip { text-transform: none; letter-spacing: 0; font-weight: 400; }   /* a tip of up to 68 characters fits two lines in sentence case; in capitals it would need three */
-.ctxt .t:not(.tip) { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }   /* the line in tracked capitals (round 15, the author's decision of 26 October 2026); unit symbols keep their case through .u */
+.ctxt .t { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }   /* the line in tracked capitals (round 15, the author's decision of 26 October 2026); unit symbols keep their case through .u */
 .ctxt .t { grid-area: 1 / 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 1; transition: opacity .3s, color .3s; }
 .ctxt .t.hid { opacity: 0; }
 .ctxt .t.live { color: var(--context-live); }
 .ctxt .num { font-variant-numeric: tabular-nums; }
-.ctxt .t.tip { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }   /* the strip's tips in tracked capitals (round 10) */
 @media (prefers-reduced-motion: reduce) { .ctx .glyph path, .ctxt .t, .tooltip { transition: none !important; } .slider .thumb path { transition: none !important; transform: none !important; } .yearrow .yr, .slider .thumb, .yearrow .pulse { transition: none !important; } }
 .side { display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow: auto; }
 @media (min-width: 901px) { .side { scrollbar-gutter: stable; } }
