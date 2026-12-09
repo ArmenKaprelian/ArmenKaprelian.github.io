@@ -100,6 +100,52 @@ async function fetchInflated(path, key) {
     return { year: +y, n, x, y: yv, nn, a, f, rv, cls, share, ind, ish, indCls, mixInd, mixSh, mk: MK };
   }
 
+// Group a validated year's addresses into 1 km cells. Keep the original address
+// order within each cell so the cursor reports the same revenue and industry mix.
+function buildMosaic(d) {
+  const index = new Map(), xBins = [], yBins = [];
+  const addressCount = d.nn.length, binOf = new Uint32Array(addressCount);
+  for (let i = 0; i < addressCount; i++) {
+    const bx = Math.floor(d.x[i] / 1000), by = Math.floor(d.y[i] / 1000);
+    const key = (bx + 20000) * 40000 + (by + 20000);
+    let j = index.get(key);
+    if (j === undefined) {
+      j = xBins.length;
+      index.set(key, j);
+      xBins.push(bx);
+      yBins.push(by);
+    }
+    binOf[i] = j;
+  }
+  const count = xBins.length, bx = Int32Array.from(xBins), by = Int32Array.from(yBins);
+  const n = new Uint32Array(count), p = new Uint32Array(count);
+  const a = new Uint32Array(count), f = new Uint32Array(count), rev = new Float64Array(count);
+  const cls9 = new Float32Array(count * 9), fin6 = new Uint32Array(count * 6);
+  let sumN = 0;
+  for (let i = 0; i < addressCount; i++) {
+    const j = binOf[i];
+    n[j] += d.nn[i]; p[j]++; a[j] += d.a[i]; f[j] += d.f[i]; sumN += d.nn[i];
+    if (d.cls[i]) fin6[j * 6 + d.cls[i] - 1] += d.f[i];
+    if (!d.rv[i]) continue;
+    const r = Math.pow(10, (d.rv[i] - 1) / 100);
+    rev[j] += r;
+    for (let m = 0; m < d.mixInd.length; m++) {
+      const ind = d.mixInd[m][i];
+      if (ind === 255) break;
+      cls9[j * 9 + (IND_CLASS[ind] || 9) - 1] += r * d.mixSh[m][i] / 100;
+    }
+  }
+  const ord = new Uint32Array(count);
+  for (let j = 0; j < count; j++) ord[j] = j;
+  ord.sort((u, v) => bx[u] - bx[v]);
+  const bxSorted = Int32Array.from(ord, j => bx[j]);
+  const start = new Uint32Array(count + 1);
+  for (let j = 0; j < count; j++) start[j + 1] = start[j] + p[j];
+  const members = new Uint32Array(addressCount), fill = start.slice(0, count);
+  for (let i = 0; i < addressCount; i++) members[fill[binOf[i]]++] = i;
+  return { T: 1, count, bx, by, n, p, a, f, rev, cls9, fin6, ord, bxSorted, sumN, start, members };
+}
+
 self.onmessage = async ({data}) => {
   if (data.init) {
     ({FM, IND_CLASS, YEAR_BREAKS} = data);
@@ -107,16 +153,21 @@ self.onmessage = async ({data}) => {
   }
   const {id, key, bytes} = data;
   try {
-    inputs.set(key, bytes);
+    inputs.set(key, bytes || await data.yearFile.arrayBuffer());
     if (key === 'coords') {
       await loadCoords();
       self.postMessage({id, note:twinNotes[key]});
     } else {
-      const result = await loadYear(key);
+      const addresses = await loadYear(key);
+      const bins = data.withBins || data.binsOnly ? buildMosaic(addresses) : null;
+      const result = data.binsOnly ? bins : addresses;
       const buffers = new Set();
-      for (const value of Object.values(result)) {
-        if (ArrayBuffer.isView(value)) buffers.add(value.buffer);
+      for (const group of data.withBins ? [addresses, bins] : [result]) {
+        for (const value of Object.values(group)) {
+          if (ArrayBuffer.isView(value)) buffers.add(value.buffer);
+        }
       }
+      if (data.withBins) result.preparedBins = bins;
       self.postMessage({id, result, note:twinNotes[key]}, [...buffers]);
     }
   } catch (error) {

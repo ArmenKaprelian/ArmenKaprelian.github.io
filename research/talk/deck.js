@@ -15,6 +15,22 @@
   let mode = isPresenter ? 'presenter' : q.has('read') ? 'read' : q.has('overview') ? 'overview' : 'present';
   let core = !q.has('full') || q.has('core');
 
+  const status = document.createElement('span');
+  status.className = 'deck-status';
+  status.setAttribute('role', 'status');
+  body.append(status);
+
+  const shortcutLabel = document.createElement('label'), shortcuts = document.createElement('input');
+  shortcuts.type = 'checkbox';
+  shortcuts.checked = true;
+  try { shortcuts.checked = localStorage.getItem('deck-character-shortcuts') !== 'off'; } catch {}
+  shortcutLabel.append(shortcuts, ' Letter and number shortcuts');
+  hud.append(' · ', shortcutLabel);
+  shortcuts.addEventListener('change', () => {
+    typed = '';
+    try { localStorage.setItem('deck-character-shortcuts', shortcuts.checked ? 'on' : 'off'); } catch {}
+  });
+
   const steps = k => +(slides[k].dataset.steps || 1);
   const path = k => cells[k].dataset.path;                       // c core, e extra, x backup
   const allowed = k => !core || path(k) !== 'e';
@@ -96,7 +112,11 @@
   function preparePrint() {
     return Promise.all(cells.map((_, k) => view() !== 'read' || allowed(k) ? prepare(k) : null));
   }
-  addEventListener('beforeprint', preparePrint);
+  addEventListener('beforeprint', () => {
+    stage.querySelectorAll('[data-at][aria-hidden]').forEach(e => e.removeAttribute('aria-hidden'));
+    preparePrint();
+  });
+  addEventListener('afterprint', () => { if (i >= 0) updateReveals(); });
   matchMedia('print').addEventListener('change', e => { if (e.matches) preparePrint(); });
 
   function fit() {
@@ -119,6 +139,14 @@
     }
   }
 
+  function updateReveals() {
+    slides[i].querySelectorAll('[data-at]').forEach(e => {
+      const later = +e.dataset.at > s;
+      e.classList.toggle('later', later);
+      if (later && mode === 'present') e.setAttribute('aria-hidden', 'true');
+      else e.removeAttribute('aria-hidden');
+    });
+  }
   function paint() {
     const changed = view() !== mode;
     body.classList.toggle('core', core);
@@ -130,8 +158,18 @@
       }
       fit();
     }
+    if (mode === 'overview' && !cells[0].querySelector('.overview-pick')) {
+      cells.forEach((cell, k) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'overview-pick';
+        const title = slides[k].querySelector('h1, h2') || slides[k].querySelector('.kicker span');
+        button.setAttribute('aria-label', 'Open slide ' + slides[k].id + (title ? '. ' + title.textContent.trim() : ''));
+        cell.prepend(button);
+      });
+    }
     cells.forEach((c, k) => { c.classList.toggle('on', k === i); c.classList.remove('next'); });
-    slides[i].querySelectorAll('[data-at]').forEach(e => e.classList.toggle('later', +e.dataset.at > s));
+    updateReveals();
     slides[i].querySelectorAll('.count').forEach(e => { e.textContent = core && e.dataset.core ? e.dataset.core : e.dataset.full; });
     if (isPresenter) {
       const n = adjacent(i), target = requested;
@@ -145,6 +183,13 @@
     const id = slides[i].id + (s > 1 ? '-' + s : '');
     updateAddress(id, requested, location.hash);
     if (view() === 'overview' || view() === 'read') cells[i].scrollIntoView({block: 'nearest'});
+    if (mode === 'overview' && (changed || document.activeElement.matches('.overview-pick'))) {
+      cells[i].querySelector('.overview-pick').focus({preventScroll: true});
+    }
+    const viewNames = {present: 'Presentation', presenter: 'Presenter', overview: 'Overview', read: 'Reading'};
+    const step = mode === 'present' && steps(i) > 1 ? ', step ' + s + ' of ' + steps(i) : '';
+    const message = viewNames[mode] + '. Slide ' + slides[i].id + step + '.';
+    if (status.textContent !== message) status.textContent = message;
   }
 
   // A live figure. A slide may carry a page of the web edition for its figure, kept in this file as text. L or the slide's
@@ -179,7 +224,12 @@
     const sl = slides[i], src = document.querySelector('script.livepage[data-for="' + sl.id + '"]');
     if (!sl.dataset.live || !src || view() !== 'present') return;
     if (on === undefined) on = !sl.classList.contains('is-live');
-    if (!on) { liveOff(i); window.focus(); return; }
+    if (!on) {
+      const frameFocused = sl.querySelector('.livebox')?.contains(document.activeElement);
+      liveOff(i);
+      if (frameFocused) sl.querySelector('.livebtn').focus({preventScroll: true});
+      return;
+    }
     if (sl.querySelector('.livebox')) return;
     const box = document.createElement('div'), fr = document.createElement('iframe');
     box.className = 'livebox';
@@ -188,14 +238,8 @@
     fr.addEventListener('load', () => {
       const w = fr.contentWindow, doc = fr.contentDocument;
       w.addEventListener('error', e => { (window.__errs || (window.__errs = [])).push('live figure: ' + e.message); });
-      // The keys stay with the deck while the figure has the pointer, so an arrow key or a clicker always moves on. The figure
-      // is driven with the pointer. Tab still moves within it, and Enter still presses the control that has the focus.
-      w.addEventListener('keydown', e => {
-        if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab' || e.key === 'Shift') return;
-        if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('button, input, a')) return;
-        e.preventDefault(); e.stopImmediatePropagation();
-        window.dispatchEvent(new KeyboardEvent('keydown', {key: e.key}));
-      }, true);
+      // Let the embedded figure handle a key first. Unused deck keys still work here.
+      w.addEventListener('keydown', deckKey);
       liveFit(box);
       if (w.ResizeObserver) new w.ResizeObserver(() => liveFit(box)).observe(doc.querySelector('main'));
     });
@@ -221,7 +265,10 @@
       const from = i;
       if (from >= 0 && (from !== k || mode !== 'present')) liveOff(from);
       if (from !== k) {
-        if (from >= 0) cells[from].classList.remove('play');
+        if (from >= 0) {
+          cells[from].classList.remove('play');
+          slides[from].querySelectorAll('[data-at][aria-hidden]').forEach(e => e.removeAttribute('aria-hidden'));
+        }
         cells[k].classList.toggle('play', k > Math.max(0, from));
       }
       i = k; s = target.s;
@@ -307,7 +354,8 @@
     clock.querySelector('.plan i').textContent = fmt(plan);
   }
 
-  addEventListener('keydown', e => {
+  function deckKey(e) {
+    if (e.defaultPrevented || e.isComposing) return;
     if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p') {
       e.preventDefault();
       if (!e.repeat) preparePrint().then(() => window.print());
@@ -315,7 +363,17 @@
     }
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
-    if ((k === ' ' || k === 'Enter') && e.target.closest?.('.retry')) return;
+    const control = e.target.closest?.('a[href], button, input, select, textarea, summary, [role="slider"], [contenteditable="true"]');
+    if (control && k !== 'Escape') {
+      if (control.matches('input, select, textarea, [role="slider"], [contenteditable="true"]') ||
+          k === 'Enter' || k === ' ') { typed = ''; return; }
+    }
+    if (!shortcuts.checked && /^[a-z0-9]$/i.test(k)) return;
+    if (mode === 'read') {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(k)) return;
+      const horizontalScroll = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+      if (horizontalScroll && (k === 'ArrowLeft' || k === 'ArrowRight')) return;
+    }
     if (/^\d$/.test(k)) { typed += k; return; }
     if (k === 'Enter' && typed) {                               // a number, then Enter: that slide of the run
       const n = +typed; typed = '';
@@ -324,6 +382,11 @@
       return e.preventDefault();
     }
     typed = '';
+    if (mode === 'overview' && (k === 'Enter' || k === ' ')) {
+      setView('present');
+      e.preventDefault();
+      return;
+    }
     if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter' || k === 'ArrowDown') next();
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace' || k === 'ArrowUp') prev();
     else if (k === 'Home') show(cells.findIndex((c, n) => allowed(n)), 1);
@@ -341,8 +404,14 @@
       peer = window.open(location.pathname + '?presenter' + (core ? '' : '&full') + '#' + id, 'deck-presenter', 'width=1280,height=860');
     } else return;
     e.preventDefault();
-  });
+  }
+  addEventListener('keydown', deckKey);
 
+  stage.addEventListener('focusin', e => {
+    if (mode !== 'overview' || !e.target.matches('.overview-pick')) return;
+    const k = cells.indexOf(e.target.closest('.cell'));
+    if (k !== requested.i) show(k, 1);
+  });
   stage.addEventListener('click', e => {
     if (e.target.closest('.retry')) return;
     if (e.target.closest('.livebtn')) return live();

@@ -122,6 +122,10 @@
     if (afterLand) afterLand(ctx);
     if (graticule) { ctx.strokeStyle = theme.graticule; ctx.lineWidth = 1.0 / cam.k; ctx.stroke(bmp.grat); }   // a whiter 1 px line since round 9 (0.7 px before)
     if (borders) {
+      if (M.hairlines) {
+        lod0Px = Math.min(lod0Px || borderPx, 0.76);
+        borderPx = Math.min(borderPx, 0.76);
+      }
       ctx.strokeStyle = theme.border; ctx.lineWidth = Math.min(borderPx, 1) / cam.k; ctx.lineJoin = 'round';
       if (w1 < 1 && lod0Alpha > 0) { ctx.save(); ctx.globalAlpha *= (1 - w1) * lod0Alpha; if (lod0Colour) ctx.strokeStyle = lod0Colour; if (lod0Px) ctx.lineWidth = lod0Px / cam.k; M.strokeHair(ctx, lod0View); ctx.restore(); }
       if (w1 > 0 && fine) { ctx.save(); ctx.globalAlpha *= w1; M.strokeHair(ctx, fine); ctx.restore(); }

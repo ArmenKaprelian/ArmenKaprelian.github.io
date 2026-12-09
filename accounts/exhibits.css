@@ -112,6 +112,7 @@ footer .r { margin-left: auto; flex: none; }
 .fbox input { width: 100%; height: 28px; box-sizing: border-box; background: var(--control); color: var(--ink); border: 3px solid var(--cursor); border-radius: 0; padding: 0 8px; font: 13px/1.3 var(--font); }
 .fbox input::placeholder { color: var(--dim); opacity: 1; text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
 .fbox input:focus { outline: none; border-color: var(--cursor-live); }
+.btn:focus-visible, .fbox input:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
 .flist { position: absolute; left: 0; right: 0; top: calc(100% - 3px); z-index: 8; background: var(--panel); border: 3px solid var(--cursor); max-height: 360px; overflow-y: auto; }
 .flist .fo { display: block; width: 100%; text-align: left; background: transparent; color: var(--ink); border: 0; border-radius: 0; padding: 5px 8px; font: 13px/1.3 var(--font); cursor: pointer; }
 .flist .fo + .fo { border-top: 1px solid var(--grid); }

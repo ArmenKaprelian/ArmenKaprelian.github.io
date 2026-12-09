@@ -65,10 +65,61 @@
     }
     return { j: best, cls: best >= 0 ? C.cls[best] : 0, size: bs, back };
   };
+  // Flat squares, with pixel coverage at their edges. Keep larger Atlas blocks
+  // and their precedence; a single-pixel mark expands symmetrically to 2.2 px.
+  const filmAlpha = [0.5, 0.58, 0.66, 0.74, 0.82, 0.90, 0.96, 1.0];
+  function lightCoverage(size, dx, dy, lit) {
+    if (PF.covers(size, dx, dy)) return 1;
+    if (size !== 1) return 0;
+    const edge = 0.6 * lit;
+    return (dx ? edge : 1) * (dy ? edge : 1);
+  }
+  PF.lightAt = function (C, x, y, lit) {
+    let j = -1, bestSize = 0, bestWeight = -1, alpha = 0;
+    let backOwner = -1, backCoverage = 0, backWeight = -1;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const q = (y + 1 + dy) * C.W + x + 1 + dx, count = C.w[q];
+      const cover = lightCoverage(C.size[q], -dx, -dy, lit);
+      if (cover > 0 && (cover > alpha || (cover === alpha && (C.size[q] > bestSize || (C.size[q] === bestSize && count > bestWeight))))) {
+        j = q; bestSize = C.size[q]; bestWeight = count; alpha = cover;
+      }
+      const back = lightCoverage(C.bsize[q], -dx, -dy, lit);
+      if (back > 0 && (back > backCoverage || (back === backCoverage && count > backWeight))) {
+        backOwner = q; backCoverage = back; backWeight = count;
+      }
+    }
+    return { j, cls: j < 0 ? 0 : C.cls[j], size: bestSize, displaySize: bestSize < 2 ? 1 + 1.2 * lit : bestSize, coverage: alpha, back: backOwner >= 0, backOwner, backCoverage };
+  };
+  // The field's statistic sets colour. Only code 3 (a count field) can
+  // change its tint or opacity with the number of firms in the screen cell.
+  function markColour(rgb, count, coverage, lit, code, missing) {
+    const band = countClass(count);
+    let alpha = 1, tint = 0;
+    if (missing) alpha = 0.22;
+    else if (code === 2) { alpha = 0.90; tint = 0.12 * lit; }
+    else if (code === 3) { alpha = PF.countAlpha[band] + lit * (filmAlpha[band] - PF.countAlpha[band]); tint = 0.35 * lit * band / 7; }
+    alpha *= coverage;
+    return [0,1,2].map(i => (rgb[i] + (255 - rgb[i]) * tint) * alpha).concat(alpha);
+  }
+  PF.keyColour = function(rgb, count, lit, code) {
+    const mark = markColour(rgb, count, 1, lit, code, false), alpha = mark[3];
+    const channels = mark.slice(0, 3).map(v => Math.round(v / alpha));
+    return 'rgba(' + channels.join(',') + ',' + alpha + ')';
+  };
   // The composed image at cell resolution (premultiplied RGBA bytes): palette(cls) -> [r, g, b, alpha] in 0..255 and 0..1.
-  PF.cpuCompose = function (C, W, H, colourOf, backRGB) {
+  PF.cpuCompose = function (C, W, H, colourOf, backRGB, lit = 0, code = 3) {
     const img = new Uint8ClampedArray(W * H * 4), la = PF.LAYER_ALPHA, ba = PF.BACKDROP_ALPHA;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (lit > 0) {
+        const r = PF.lightAt(C, x, y, lit);
+        if (r.j < 0 && !r.back) continue;
+        const mark = r.j >= 0
+          ? markColour(colourOf(r.cls), C.w[r.j], r.coverage, lit, code, false)
+          : markColour(backRGB, C.w[r.backOwner], r.backCoverage, lit, code, true);
+        const o = 4 * (y * W + x);
+        for (let i = 0; i < 4; i++) img[o+i] = mark[i] * (i === 3 ? 255 : 1);
+        continue;
+      }
       const r = PF.winnerAt(C, x, y); if (r.j < 0 && !r.back) continue;
       let R = 0, G = 0, B = 0, A = 0;
       if (r.back) { R = backRGB[0] * ba; G = backRGB[1] * ba; B = backRGB[2] * ba; A = ba; }
@@ -132,11 +183,45 @@ void main() {
   // layer at its alpha over the backdrop where a backdrop block covers it; premultiplied, at the cell's resolution.
   const FS_COMP = `#version 300 es
 precision highp float;
-uniform sampler2D tc; uniform sampler2D tw; uniform vec3 u_pal[16]; uniform float u_alpha[16]; uniform vec3 u_back; uniform float u_la; uniform float u_ba; uniform vec2 u_vcells;
+uniform float u_lit; uniform int u_code; uniform sampler2D tc; uniform sampler2D tw; uniform vec3 u_pal[16]; uniform float u_alpha[16]; uniform vec3 u_back; uniform float u_la; uniform float u_ba; uniform vec2 u_vcells;
 out vec4 o;
 bool covers(float s, int dx, int dy) { if (s > 2.5) return abs(dx) <= 1 && abs(dy) <= 1; if (s > 1.5) return (dx == 0 || dx == 1) && (dy == 0 || dy == 1); if (s > 0.5) return dx == 0 && dy == 0; return false; }
+float lightCoverage(float s, int dx, int dy) {
+  if (covers(s,dx,dy)) return 1.0;
+  if (s != 1.0) return 0.0;
+  float edge = 0.6*u_lit;
+  return (dx == 0 ? 1.0 : edge) * (dy == 0 ? 1.0 : edge);
+}
+vec4 markColour(vec3 rgb, float n, float coverage, bool missing) {
+  int band=n<=2.0?0:n<=5.0?1:n<=10.0?2:n<=25.0?3:n<=60.0?4:n<=150.0?5:n<=400.0?6:7;
+  const float litAlpha[8]=float[8](.5,.58,.66,.74,.82,.9,.96,1.);
+  const float baseAlpha[8]=float[8](.22,.32,.44,.56,.68,.8,.9,1.);
+  float alpha=1.0, tint=0.0;
+  if (missing) alpha=0.22;
+  else if (u_code==2) { alpha=0.90; tint=0.12*u_lit; }
+  else if (u_code==3) { alpha=mix(baseAlpha[band],litAlpha[band],u_lit); tint=0.35*u_lit*float(band)/7.0; }
+  alpha*=coverage;
+  return vec4(mix(rgb,vec3(1.0),tint)*alpha,alpha);
+}
 void main() {
   ivec2 v = ivec2(gl_FragCoord.xy); int x = v.x, y = int(u_vcells.y) - 1 - v.y;   // the output's rows run up; the cells' rows run down from the top of the view
+  if (u_lit > 0.0) {
+    float front = 0.0, back = 0.0, fw = -1.0, bw = -1.0, fs = 0.0; int colour = 0;
+    for (int dy=-1; dy<=1; dy++) for (int dx=-1; dx<=1; dx++) {
+      ivec2 p = ivec2(x+1+dx,int(u_vcells.y)-y-dy);
+      vec3 c = floor(255.0*texelFetch(tc,p,0).rgb+0.5);
+      if (c.y == 0.0 && c.z == 0.0) continue;
+      float n = texelFetch(tw,p,0).x;
+      float f = lightCoverage(c.y,-dx,-dy), b = lightCoverage(c.z,-dx,-dy);
+      if (f>0.0 && (f>front || (f==front && (c.y>fs || (c.y==fs && n>fw))))) {
+        front=f; fs=c.y; fw=n; colour=int(c.x);
+      }
+      if (b>0.0 && (b>back || (b==back && n>bw))) { back=b; bw=n; }
+    }
+    o = front > 0.0 ? markColour(u_pal[colour], fw, front, false)
+                    : markColour(u_back, bw, back, true);
+    return;
+  }
   float bs = 0.0, bw = -1.0, bc = 0.0; bool back = false; int order = 99;
   for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
     ivec2 q = ivec2(x + 1 + dx, y + 1 + dy); vec4 c = texelFetch(tc, ivec2(q.x, int(u_vcells.y) + 1 - q.y), 0);
@@ -217,6 +302,7 @@ void main() {
       const Q = loc.comp; gl.useProgram(Q.p);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.cls.tex[0]); gl.uniform1i(Q.tc, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T.cls.tex[1]); gl.uniform1i(Q.tw, 1);
+      gl.uniform1f(Q.u_lit, p.lit || 0); gl.uniform1i(Q.u_code, p.code);
       gl.uniform3fv(Q.u_pal, p.pal); gl.uniform1fv(Q.u_alpha, p.alpha); gl.uniform3f(Q.u_back, p.back[0], p.back[1], p.back[2]); gl.uniform1f(Q.u_la, PF.LAYER_ALPHA); gl.uniform1f(Q.u_ba, p.code === 1 || p.code === 2 ? PF.BACKDROP_ALPHA : 0); gl.uniform2f(Q.u_vcells, p.W, p.H);
       quadDraw(Q);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);

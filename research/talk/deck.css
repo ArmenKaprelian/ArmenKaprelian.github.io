@@ -141,14 +141,21 @@ body:not(.present) .livebtn { display: none; }
 
 /* Steps: a part of a figure that arrives on a later key press. Shown at once everywhere but in the presenting view. */
 .later { opacity: 0; }
+body.present .later { visibility: hidden; }
 body.deck:not(.present) .later { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) { body.present [data-at] { transition: opacity .25s linear; } }
 
 /* The heads-up line of the presenting view: keys, shown until the first move and on a pointer move. */
 .hud { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 8px 16px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); background: rgba(3, 6, 14, .88); opacity: 0; pointer-events: none; transition: opacity .2s linear; }
-.hud.show { opacity: 1; }
+.hud.show, .hud:focus-within, .hud:has(label:hover) { opacity: 1; }
 .hud b { color: var(--muted); font-weight: 500; }
-body.deck:not(.present) .hud { display: none; }
+.hud label { color: var(--ink); cursor: pointer; }
+.hud input { accent-color: var(--cursor); vertical-align: middle; }
+.hud input:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
+.hud.show label, .hud:focus-within label, .hud label:hover { pointer-events: auto; }
+body.deck:not(.present) .hud:not(:focus-within) { opacity: 0; }
+body.deck:not(.present) .hud:not(:focus-within) label { pointer-events: none; }
+.deck-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* The overview: every slide small, in order. A click opens one. */
 body.overview { overflow: auto; }
@@ -156,6 +163,9 @@ body.overview .stagewrap { position: static; overflow: visible; }
 body.overview .stage { position: static; width: auto; height: auto; transform: none !important; display: grid; grid-template-columns: repeat(auto-fill, 320px); gap: 18px 16px; padding: 24px; justify-content: center; --s: .2; }
 body.overview .cell { position: relative; display: block; cursor: pointer; outline: 1px solid var(--line); }
 body.overview .cell.on { outline: 2px solid var(--cursor); }
+.overview-pick { display: none; }
+body.overview .overview-pick { display: block; position: absolute; inset: 0; z-index: 1; background: transparent; border: 0; padding: 0; pointer-events: none; }
+body.overview .overview-pick:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
 body.overview .cell[data-path="x"] { opacity: .6; }
 body.overview .cell::after { content: attr(data-id); position: absolute; left: 6px; bottom: 4px; font-size: 11px; letter-spacing: .08em; color: var(--muted); background: rgba(3, 6, 14, .8); padding: 0 4px; }
 body.overview.core .cell[data-path="e"] { opacity: .25; }
@@ -195,10 +205,10 @@ body:not(.presenter) .clock { display: none; }
 @page notespage { size: 8.5in 11in; margin: .55in .6in; }
 @media print {
   html, body.deck { overflow: visible !important; background: var(--stage); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .hud, .clock, .retry { display: none !important; }
+  .hud, .clock, .retry, .overview-pick, .deck-status { display: none !important; }
   .stagewrap { position: static !important; overflow: visible !important; }
   .stage { position: static !important; transform: none !important; width: auto !important; height: auto !important; display: block !important; padding: 0 !important; }
-  .later { opacity: 1 !important; }
+  .later { opacity: 1 !important; visibility: visible !important; }
   [data-m] { animation: none !important; }
   .livebox, .livebtn { display: none !important; }
   .slide.is-live .fig, .slide.is-live .read { visibility: visible !important; }

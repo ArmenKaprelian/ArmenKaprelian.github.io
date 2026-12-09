@@ -26,14 +26,35 @@
   // browser cannot inflate gzip. Nothing here names a firm on no list: the address files carry counts and classes only;
   // listed firms carry their list-file names (25 October 2026).
   const FM = D.firms || null, TRN = D.treatednational || null, AN = D.anchors && D.anchors.a && D.anchors.b ? D.anchors : null;   // the anchors: the two firms of the film, shipped since round 5
-  if (TRN && typeof TRN.psh === 'string') { TRN.psh = MM.b64Int16(TRN.psh); TRN.rev_m = typeof TRN.rev_m === 'string' ? MM.b64Float32(TRN.rev_m) : null; }   // the listed firms' shares of the revenue at their coordinate pairs (tenths of a percent, -1 none) and their revenue in millions (round 9)
+  // Fetch the two named-firm revenue series together when a lookup or hover needs them.
+  let listedRevenueRequest = null;
+  function requestListedRevenue() {
+    if (!TRN || TRN.rev_m || listedRevenueRequest) return;
+    listedRevenueRequest = fetch('data/listed-revenue.json')
+      .then(response => {
+        if (!response.ok) throw new Error('Listed-firm revenue unavailable');
+        return response.json();
+      })
+      .then(fields => {
+        const share = MM.b64Int16(fields.psh), amount = MM.b64Float32(fields.rev_m);
+        TRN.psh = share;
+        TRN.rev_m = amount;
+        if (state.hover && state.hover.listed) {
+          hoverUnit.key = null;
+          refreshHover();
+        }
+        if (pop.cursor && pop.cursor.listed) drawCellPanel(pop.cursor);
+      })
+      .catch(() => {})  // A later lookup or hover retries a failed request.
+      .finally(() => { listedRevenueRequest = null; });
+  }
   const INDD = D.industry || null, REG = D.regions || null, IND_T = INDD || (FM && FM.industry) || null;   // the industry layer (round 9): cells, regions, the division and class tables
   const FIRMS_OK = !!(FM && TRN && typeof DecompressionStream === 'function');
   // The console greeting (round 12, part D, item 4): one console.log on load, the project mark in ASCII, the title line, the build the publish set was made from
   // (publish-set.py writes the commit into the build meta; the lab copy says working tree) and the repository; nothing else is logged.
   const BUILD = (document.querySelector('meta[name="build"]') || {}).content || 'the working tree';
   console.log(['+--      --+', '|          |', '      o', '|          |', '+--      --+', 'Visibility Atlas · Armen Kaprelian, PhD', 'Built from ' + BUILD, 'github.com/ArmenKaprelian/whostaysvisible'].join('\n'));
-  const CLASS_LABELS = ['≤ −50%', '−50 to −20%', '−20 to 0%', '0 to +50%', '+50 to +150%', '> +150%'];
+  const CLASS_LABELS = ['≤ −50', '−50 to −20', '−20 to 0', '0 to +50', '+50 to +150', '> +150'].map(range => range + ' percentage points');
 
   // ---- theme: dark only (the light theme of round 15 and its button were removed in round 30, the author's request of 30 October 2026) ----
   const root = document.documentElement;
@@ -54,6 +75,10 @@
              go: tok('go') || '#9CC8FF',
              tileInk: tok('tile-ink') || '#CFE6FF',   // the tile's text, and the ghost names from 8B on (rounds 15 and 16)   // the GO TO card's ice (item 21): the ghost names take it at 30 percent, so the two stay tied (round 12, final)
              neutral: FM ? FM.neutral.dark : '#B5C3D1', zero: tok('zero') || (FM && FM.zero ? FM.zero.dark : '#6B7482'), treated: tok('treated') || '#E31A1C', treatedOutline: '#FFD9D9' };
+    // Cells uses one extra positive revenue band and three widely spaced existing cyan shades for list counts.
+    t.cellsRevenue = [...t.change6, t.ramp6[5]];
+    // Index 0 retains the existing unused low-count colour. Visible list classes occupy indices 1 through 3.
+    t.listColours = [t.ramp5[1], t.ramp6[0], t.ramp6[2], t.ramp6[5]];
     t.div6 = t.change6;   // the revenue classes of the Firms view and the Cells view's fin layer share the Change layer's pair (round 10; the blue six of rounds 3 to 9 stay in the manifests' class_colours)
     return t;   // the bloom's pale-core tables (MM.coreRamp, round 9) are the film's alone since round 22
   }
@@ -63,7 +88,7 @@
   const bmp = MM.buildBasemap(BM), partPaths = bmp.lod0Parts;
 
   let nat = null, natBlocks = [], win025 = {};
-  const FINE_BREAKS = [55, 62, 68, 74], YEAR_BREAKS = [20, 35, 50, 60, 70], FIN_BREAKS = [-20, -10, 0, 10, 20];
+  const FINE_BREAKS = [55, 62, 68, 74], YEAR_BREAKS = [20, 35, 50, 60, 70], FIN_BREAKS = [-20, -10, 0, 10, 20, 40];
   // The national 5 km grid (36,585 cells) is split into 500 km blocks, so a draw touches only the blocks in view and
   // the pass inside a city window only the blocks under it (24 October 2026; the picture is unchanged).
   const NAT_BLOCK = 500;
@@ -77,15 +102,18 @@
     }
     return [...by.values()].map(b => ({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, paths: MM.buildDensityPaths({ ...b, grid: nat.grid, origin: nat.origin, count: b.ix.length }, FINE_BREAKS, true) }));
   }
+  const densityCityFiles = {"Chelyabinsk":["city-00.json",-2319.333,141.069],"Irkutsk":["city-01.json",279.619,-859.744],"Kaliningrad":["city-02.json",-3871.194,2143.77],"Kazan":["city-03.json",-2868.022,683.688],"Khabarovsk":["city-04.json",2464.916,-632.857],"Krasnodar":["city-05.json",-4182.288,374.455],"Krasnoyarsk":["city-06.json",-454.701,-431.334],"Moscow":["city-07.json",-3318.459,1230.79],"Murmansk":["city-08.json",-2183.228,2254.241],"Nizhny Novgorod":["city-09.json",-3035.879,958.907],"Novosibirsk":["city-10.json",-1086.503,-426.584],"Omsk":["city-11.json",-1664.701,-234.617],"Perm":["city-12.json",-2390.437,589.586],"Rostov-on-Don":["city-13.json",-3968.326,495.974],"Samara":["city-14.json",-3015.796,419.726],"St Petersburg":["city-15.json",-3135.081,1863.951],"Tyumen":["city-16.json",-1991.9,199.471],"Ufa":["city-17.json",-2625.293,306.273],"Vladivostok":["city-18.json",2508.348,-1283.971],"Volgograd":["city-19.json",-3626.037,332.785],"Voronezh":["city-20.json",-3616.952,855.132],"Yekaterinburg":["city-21.json",-2259.771,327.836]};
   function installDensity() {
-    const national = MM.decodeDensity(D.density.national), windows = {};
-    for (const [label, w] of Object.entries(D.density.windows_250m)) {
-      const d = MM.decodeDensity(w);
-      windows[label] = { d, paths: MM.buildDensityPaths(d, FINE_BREAKS) };
-    }
-    natBlocks = densityBlocks(national);
-    nat = national;
-    win025 = windows;
+    nat = MM.decodeDensity(D.density.national);
+    natBlocks = densityBlocks(nat);
+  }
+  function densityCityAt(layer, year, target) {
+    if (fineZoom(target.k) <= 0 || !needsDensity(layer, year, target.k)) return null;
+    const label = nearestCity(target).city.label, file = densityCityFiles[label];
+    if (!file) return null;
+    const hx = stage.width / (2 * target.k), hy = stage.height / (2 * target.k);
+    return target.cx + hx >= file[1] && target.cx - hx <= file[1] + 24 &&
+           target.cy + hy >= file[2] && target.cy - hy <= file[2] + 24 ? label : null;
   }
   // Below k 0.5 (a 5 km cell under 2.5 px) the national counts come from a picture rendered once per theme at 0.35 px per
   // km (a cell is 1.75 px) and drawn scaled, which keeps the country view and the start of every flight at the frame rate;
@@ -164,7 +192,7 @@
   // replace the 24 city windows' 1 km cells and the 2021 national 5 km shares in the drawing. The 2021 250 m windows stay, from k 24 to 40.
   // MICRO_LAYERS, the layers the squares draw, is read from the layers' facts (LAYER_FACTS, below the layer list; round 18).
   const microYear = () => { const L = layerOf(state.layer); return L && L.micro && L.year != null ? L.year : state.year; };   // the squares' year: a layer's fixed year from its facts, else the slider's (round 18)
-  const microReady = y => !!(FIRMS_OK && firmYears.has(y) && mosaicCache.has(y + '|1'));
+  const microReady = y => !!(FIRMS_OK && (y === 2024 || firmYears.has(y)) && mosaicCache.has(y + '|1'));
   const microA = (k, y) => (MICRO_LAYERS.has(state.layer) && microReady(y) ? Motion.step(k, 1.5, 1.0, Motion.ease.linear) : 0);
   const fineZoom = k => Motion.step(k, 24, 16, Motion.ease.linear);
   const needsDensity = (layer, year, k) => layer === 'density' || (layer === 'share' && year === 2021 && fineZoom(k) > 0);
@@ -190,7 +218,7 @@
     { id: 'density', label: 'Firm density, 2021', prov: 'Each cell counts eligible firms whose registered addresses have map coordinates. The national grid uses 5 km cells. Zoom in for 1 km squares, then 250 m cells in 22 city windows. The 5 km and 250 m cells include all eligible firms with mapped addresses. The 1 km squares count only firms on no list with a house- or street-level geocode. Shares are shown only for cells with 50 or more firms.' },
     { id: 'share', label: 'Statement share by year', prov: 'What share of eligible firms with a mapped address had a financial statement each year? The map covers financial years 2014 to 2025. The records for 2012 and 2013 lack coordinates. Zoom in from 100 km cells to 25 km cells, then to 1 km squares. The 1 km squares count only firms on no list with a house- or street-level geocode. For 2021, 22 city windows also show 250 m cells.' },
     { id: 'change', label: 'Change, 2024 against 2021', prov: 'Each cell compares the share of located firms with a statement in 2024 with the share in 2021. Both years must have at least 50 located firms. The six colour bands separate gains from losses, with breaks at ±2 and ±5 percentage points. The 100 km grid reproduces the lower panel of Figure 2.7 in Chapter 2. Zoom in for the Atlas’s 25 km version, which uses the same rule.' },
-    { id: 'cohort', label: 'Usable 2021 accounts', prov: 'Figure 2.9 shows what share of the eligible firms with a mapped address in each cell entered the 2021 cash sample. These nonfinancial firms reported positive sales, positive assets, and cash on statements with no anomaly flag. The atlas ranks 100 km cells with at least 50 eligible firms by this share. The cutoffs for the five groups (quintiles) are 33.3%, 38.3%, 43.0%, and 47.6%.' },
+    { id: 'cohort', label: 'Usable 2021 accounts', prov: 'Each 100 km cell shows what share of its located eligible firms entered the 2021 cash sample. Figure 2.9 uses the same five bands for cash and inventory. Their cutoffs come from pooling both sample shares across cells with at least 50 located eligible firms. The cutoffs are 33.3%, 38.3%, 43.0%, and 47.6%. The cash sample includes nonfinancial firms that reported positive sales, positive assets, and a cash amount on a 2021 statement with no anomaly flag.' },
     { id: 'lists', label: 'List members, 2021', prov: 'For firms with mapped addresses in 2021, each cell gives separate counts for the sanctions list and the government strategic list. A count appears only if at least 5 firms in the cell belong to that list. Zoom in from 100 km cells to 25 km cells. Membership stays fixed across years, regardless of when a firm joined a list. The other three lists are the decree list, the 2020 filing-exemption list, and the presidential strategic list. The study calls firms matched to at least one of these five lists “treated”. This term identifies the group and says nothing about the effect of being on a list.' },
     { id: 'fin', label: 'Median revenue change', prov: 'The map compares median real revenue in each cell in 2024 with the median in 2021. In each year, at least 50 firms from the fixed 2021 cash sample must report positive sales on statements with no anomaly flag. The median can change because firms’ revenues change or because different firms report. This descriptive comparison is separate from the Chapter 3 estimates.' },
   ];
@@ -203,8 +231,8 @@
   const SHARED_REG = 'Several firms can register at the same business centre or rent the same address for registration and correspondence. They may produce goods or services elsewhere. The Federal Tax Service tracks these “mass-registration addresses”.';
   LAYERS.push({ id: 'shared', label: 'Locations shared by 100+ firms', prov: '', read: () => [
     ['What it shows', 'What share of firms in each cell are registered at locations shared by 100 or more firms? As in the Firms view, the count for each financial year covers eligible firms on no list with a house- or street-level geocode. Less precise matches can place different addresses at the same coordinates in the city centre, so this layer excludes them.'],
-    ['How to read it', 'Darker cyan means a larger share of firms at locations shared by 100 or more firms. The box at the cursor and the UNDER THE CURSOR card compare the share with a statement at those locations and elsewhere in the cell. Both show the firm counts. The chart tracks the two shares by year.'],
-    ['Small groups', 'Grey cells have fewer than 50 firms, too few to show a share. Zoom in from 100 km cells to 25 km cells, then to 1 km squares in 22 city windows.'],
+    ['How to read it', 'Among cells with at least 50 firms, lighter positive bands mean a larger share at shared locations. A zero fill means none of the firms was at a shared location. The box at the cursor and the UNDER THE CURSOR card compare the share with a statement at those locations and elsewhere in the cell. Both show the firm counts. The chart tracks the two shares by year.'],
+    ['Small groups', 'An outline marks a cell with fewer than 50 firms, whose share is withheld. Zoom in from 100 km cells to 25 km cells, then to 1 km squares in 22 city windows.'],
     ['Shared registrations', SHARED_REG],
     ['Source', 'The atlas uses the address files for this descriptive comparison. The chapter does not report it.']] });
   const GL_READ = () => [
@@ -315,6 +343,16 @@
   const layersKey = c => [state.mode, state.layer, state.year, markShared ? 1 : 0, theme.dark ? 1 : 0, c.cx, c.cy, c.k, stage.width, stage.height, stage.scale, firmYears.has(state.year) ? 1 : 0, microReady(microYear()) ? 1 : 0, mosaicOff ? 1 : 0, useGL() ? 1 : 0].join('|');
   const layersDirty = () => { lastFieldKey = ''; lastMarksKey = ''; };
   let motionBorder = false;
+  // Firms use the film land throughout the zoom. Location marks retain a
+  // smaller, translucent square until the existing transition to address discs.
+  function nationalLight(k) {
+    return 1 - Motion.clamp(Math.log(k / (2.5 * kFit())) / Math.log(12), 0, 1);
+  }
+  function filmLight(k) {
+    return state.mode === 'firms' ? 0.45 + 0.55 * nationalLight(k) : 0;
+  }
+  // The same navy land sits underneath every data layer. Keep the SVG locator's own land.
+  const mapTheme = { ...theme, land: '#14243C' };
   function drawMap(opts) {
     drawLog = [];
     const flight = !!(opts && opts.flight), motion = !!(opts && opts.motion);   // a flight frame skips the two DOM touches: the audit box and the legend; a wheel step (motion) leaves the strip to the settle
@@ -323,7 +361,7 @@
     mctx.fillStyle = theme.stage; mctx.fillRect(0, 0, stage.width, stage.height);
     const borderAlpha = ghostAlpha(c.k);
     motionBorder = (flight || motion) && stage.scale >= 2 && borderAlpha > 0;
-    MM.drawBasemap(mctx, stage, c, bmp, theme, { borderPx: c.k > 9 ? 1.2 : 0.8, lod0Colour: theme.ghost, lod0Alpha: borderAlpha, lod0Px: motionBorder ? 0.99 / stage.scale : 1, afterLand: () => { if (state.mode !== 'firms' && grpLayer()) drawGroupFills(c); } }); drawLog.push('basemap');
+    MM.drawBasemap(mctx, stage, c, bmp, mapTheme, { borderPx: c.k > 9 ? 1.2 : 0.8, lod0Colour: theme.ghost, lod0Alpha: borderAlpha, lod0Px: motionBorder ? 0.99 / stage.scale : 1, afterLand: () => { if (state.mode !== 'firms' && grpLayer()) drawGroupFills(c); } }); drawLog.push('basemap');
     markBox = { x: stage.width / 2 - 48, y: stage.height - (stripOpen() ? (narrow() ? 44 : 26) : 0) - 44 - 96, x1: stage.width / 2 + 48, y1: stage.height - (stripOpen() ? (narrow() ? 44 : 26) : 0) - 44 };   // the mark's box, which the ghost names keep clear of (round 12, final)
     MM.markAGK(mctx, stage.width / 2, stage.height - (stripOpen() ? (narrow() ? 44 : 26) : 0) - 44 - 48, 96, theme.ink, 0.04); drawLog.push('mark');   // the authorship mark (round 10, the author's item 17): fixed in screen space at the lower edge, under every data layer, 4 percent
     const L = state.layer;
@@ -351,8 +389,8 @@
       MM.drawTiles(mctx, stage, c, paths, cl => (cl === 'below' ? theme.below : theme.ramp5[cl - 1]), { alphaOf: cl => (cl === 'below' ? 0.5 : 1) });
     } else if (L === 'lists') { drawLog.push('lists');
       const a25 = c25[2021] ? alpha25(c.k) : 0;
-      if (a25 < 1) { const paths = tiles('lists', () => MM.buildTiles(lists.ix.length, lists.ix, lists.iy, i => listClass(lists.sanctioned[i]), { gapKm: 15 })); MM.drawTiles(mctx, stage, c, paths, cl => theme.ramp5[cl + 1], { alpha: 1 - a25 }); }
-      if (c25[2021]) { const d = c25[2021], paths = tiles('lists25', () => MM.buildTiles(d.count, d.ix, d.iy, i => (d.ns[i] >= 5 ? listClass(d.ns[i]) : null), { sizeKm: G25, gapKm: G25 * 0.12 })); if (a25 > 0) MM.drawTiles(mctx, stage, c, paths, cl => theme.ramp5[cl + 1], { alpha: a25 }); }
+      if (a25 < 1) { const paths = tiles('lists', () => MM.buildTiles(lists.ix.length, lists.ix, lists.iy, i => listClass(lists.sanctioned[i]), { gapKm: 15 })); MM.drawTiles(mctx, stage, c, paths, cl => theme.listColours[cl], { alpha: 1 - a25 }); }
+      if (c25[2021]) { const d = c25[2021], paths = tiles('lists25', () => MM.buildTiles(d.count, d.ix, d.iy, i => (d.ns[i] >= 5 ? listClass(d.ns[i]) : null), { sizeKm: G25, gapKm: G25 * 0.12 })); if (a25 > 0) MM.drawTiles(mctx, stage, c, paths, cl => theme.listColours[cl], { alpha: a25 }); }
     } else if (L === 'industry' && INDD) { drawLog.push('industry');
       // 100 km cells, then the 25 km cells, then the 1 km squares from the address files (on the field canvas); no 250 m layer.
       const y = state.year, a25 = ind25[y] ? alpha25(c.k) : 0, am = microA(c.k, y);
@@ -364,7 +402,7 @@
     } else if (grpLayer()) { drawLog.push('groups');   // the fills are drawn under the borders (afterLand)
     } else if (L === 'fin') { drawLog.push('fin');
       const paths = tiles('fin', () => MM.buildTiles(finIdx.length, finIdx.map(i => fin.ix[i]), finIdx.map(i => fin.iy[i]), j => { const v = fin.change_pct[finIdx[j]]; let cl = 0; while (cl < FIN_BREAKS.length && v >= FIN_BREAKS[cl]) cl++; return cl; }, { gapKm: 15 }));
-      MM.drawTiles(mctx, stage, c, paths, cl => theme.change6[cl]);
+      MM.drawTiles(mctx, stage, c, paths, cl => theme.cellsRevenue[cl]);
     }
     stage.base();
     if (state.mode !== 'firms') {   // the Cells view (round 14): the 1 km and 250 m squares on the field canvas, the ghost names, the labels and the pulse rings on the marks canvas, both above the cells
@@ -386,59 +424,97 @@
   const twinNotes = {};   // the comment field of each address file's gzip header (round 10, the authorship mark; the bytes inside are unchanged)
   // Start both HTTP requests on selection. The worker retains the decoded coordinate
   // dictionary and transfers the validated year's typed arrays back without copying.
-  let addressWorker = null, coordsJob = null, nextAddressJob = 0;
-  const addressJobs = new Map();
-  function workerForAddresses() {
-    if (addressWorker) return addressWorker;
-    const worker = new Worker('js/atlas-addresses.js');
-    worker.onmessage = ({data}) => {
-      const job = addressJobs.get(data.id);
-      if (!job) return;
-      addressJobs.delete(data.id);
-      if (data.note) twinNotes[job.key] = data.note;
-      if (data.error) job.reject(new Error(data.error)); else job.resolve(data.result);
-    };
-    worker.onerror = () => {
-      worker.terminate(); addressWorker = null; coordsJob = null;
-      for (const job of addressJobs.values()) job.reject(new Error('address worker unavailable'));
-      addressJobs.clear();
-    };
-    worker.postMessage({init: true, FM, IND_CLASS, YEAR_BREAKS});
-    return addressWorker = worker;
-  }
-  async function readAddress(path) {
+  // A cold nationwide 2024 view has its own coordinate dictionary. Other years
+  // share the historical dictionary. Both use the existing validated v4 decoder.
+  let sharedAddressReader = null;
+  async function readAddress(path, asBlob = false) {
     const url = D.packedAddresses?.[path] || 'data/' + path;
     const response = await fetch(url);
     if (!response.ok) throw new Error('could not load ' + url + ' (' + response.status + ')');
-    return response.arrayBuffer();
+    return asBlob ? response.blob() : response.arrayBuffer();
   }
-  function decodeAddress(worker, key, bytes) {
-    if (worker !== addressWorker) return Promise.reject(new Error('address worker unavailable'));
-    const id = ++nextAddressJob;
-    return new Promise((resolve, reject) => {
-      addressJobs.set(id, {key, resolve, reject});
-      worker.postMessage({id, key, bytes}, [bytes]);
-    });
+  function createAddressReader(manifest) {
+    const worker = new Worker('js/atlas-addresses.js');
+    const jobs = new Map();
+    let nextID = 0, coordinates = null, closed = false;
+    function job(key, payload, transfers = []) {
+      if (closed) return Promise.reject(new Error('address worker unavailable'));
+      const id = ++nextID;
+      return new Promise((resolve, reject) => {
+        jobs.set(id, {key, resolve, reject});
+        try { worker.postMessage({id, key, ...payload}, transfers); }
+        catch (error) { jobs.delete(id); reject(error); }
+      });
+    }
+    function close() {
+      if (closed) return;
+      closed = true;
+      worker.terminate();
+      if (sharedAddressReader === reader) sharedAddressReader = null;
+      for (const pending of jobs.values()) pending.reject(new Error('address worker unavailable'));
+      jobs.clear();
+    }
+    function ensureCoordinates() {
+      if (!coordinates) coordinates = readAddress(manifest.coords.file)
+        .then(bytes => job('coords', {bytes}, [bytes]))
+        .catch(error => { coordinates = null; throw error; });
+      return coordinates;
+    }
+    const reader = {job, ensureCoordinates, close};
+    worker.onerror = close;
+    worker.onmessage = ({data}) => {
+      const pending = jobs.get(data.id);
+      if (!pending) return;
+      jobs.delete(data.id);
+      if (data.note) twinNotes[pending.key] = data.note;
+      if (data.error) pending.reject(new Error(data.error)); else pending.resolve(data.result);
+    };
+    worker.postMessage({init:true, FM:manifest, IND_CLASS, YEAR_BREAKS});
+    return reader;
+  }
+  function sharedAddresses() {
+    if (!sharedAddressReader) sharedAddressReader = createAddressReader(FM);
+    return sharedAddressReader;
+  }
+  async function readAddressYear(reader, y, path) {
+    const [, yearFile] = await Promise.all([reader.ensureCoordinates(), readAddress(path, true)]);
+    const withBins = microPending.has(y) && needsMosaic(y) && !movingMap();
+    const result = await reader.job(y, {yearFile, withBins});
+    if (!withBins && y !== 2024) result.mosaicSource = yearFile;
+    return result;
   }
   async function loadYear(y) {
-    const worker = workerForAddresses();
-    if (!coordsJob) coordsJob = readAddress(FM.coords.file).then(bytes => decodeAddress(worker, 'coords', bytes))
-      .catch(error => { if (addressWorker === worker) coordsJob = null; throw error; });
-    const [, bytes] = await Promise.all([coordsJob, readAddress(FM.files[y])]);
-    return decodeAddress(worker, y, bytes);
+    if (y === 2024 && !sharedAddressReader) {
+      const prefix = 'firms/national-2024/firms-';
+      const file = prefix + '2024.bin.gz';
+      const coords = {...FM.coords, file:prefix+'coords.bin.gz', addresses:FM.by_year[y].addresses};
+      const reader = createAddressReader({...FM, coords, files:{[y]:file}});
+      try { return await readAddressYear(reader, y, file); }
+      catch (error) { console.warn('Using the shared address dictionary after a 2024 file failed.', error); }
+      finally { reader.close(); }
+    }
+    return readAddressYear(sharedAddresses(), y, FM.files[y]);
+  }
+  async function loadMosaic(y, addresses) {
+    if (addresses.preparedBins) return addresses.preparedBins;
+    const reader = sharedAddresses();
+    await reader.ensureCoordinates();
+    return reader.job(y, {yearFile:addresses.mosaicSource, binsOnly:true});
   }
   function ensureYear(y) {
     if (firmYears.has(y)) return Promise.resolve(firmYears.get(y));
     if (firmPending.has(y)) return firmPending.get(y);
     const p = loadYear(y).then(d => {
       firmYears.set(y, d);
+      if(y===2024 && localAddresses){glFree(y);pixKey='';layersDirty();hoverUnit.key=null;}
       if (firmYears.size > 3) {
         // Rapid year changes can finish out of order. Keep the year the reader is using.
         const current = state.mode === 'firms' ? state.year : microYear();
         const oldest = [...firmYears.keys()].find(year => year !== current);
         firmYears.delete(oldest);
         glFree(oldest);
-        mosaicCache.delete(oldest + '|1');
+        microPending.delete(oldest);
+        if (oldest !== 2024) mosaicCache.delete(oldest + '|1');
         mosaicBitmaps.clear();
         mosaicPathCache.clear();
       }
@@ -446,6 +522,85 @@
     }).finally(() => firmPending.delete(y));
     firmPending.set(y, p); return p;
   }
+// Keep the nationwide year cache complete. A separate local year is usable only
+// when it includes the current viewport and the extra distance checked by hover.
+const tileConfig = {"left":-108,"right":-100,"bottom":34,"top":42,"nationalMix":{"rows":[{"code":46,"share":30},{"code":47,"share":9},{"code":41,"share":4},{"code":45,"share":4},{"code":64,"share":4},{"code":35,"share":4},{"code":6,"share":3},{"code":49,"share":3}],"other":39,"unit":"all locations"}};
+const tileBlobs = new Map(), viewJobs = new Map(), tileMessages = new Map();
+let localAddresses=null,tileWorker=null,tileSeq=0,wantedTileView='';
+function tileBounds(c) {
+  if (!tileConfig) return null;
+  const hx=(stage.width/2+64)/c.k,hy=(stage.height/2+64)/c.k;
+  const b={left:Math.floor((c.cx-hx)/32),right:Math.floor((c.cx+hx)/32),
+           bottom:Math.floor((c.cy-hy)/32),top:Math.floor((c.cy+hy)/32)};
+  if(b.left<tileConfig.left||b.right>tileConfig.right||b.bottom<tileConfig.bottom||b.top>tileConfig.top)return null;
+  return {...b,key:[b.left,b.right,b.bottom,b.top].join(',')};
+}
+function containsView(local,b) {
+  return local && b && local.left<=b.left && local.right>=b.right && local.bottom<=b.bottom && local.top>=b.top;
+}
+function currentFirmData(y) {
+  const full=firmYears.get(y);
+  if(full || y!==2024 || !localAddresses)return full;
+  return containsView(localAddresses.bounds,tileBounds(state.cam)) ? localAddresses : null;
+}
+function tileObjects(b) {
+  const tiles=[];
+  for(let x=b.left;x<=b.right;x++)for(let y=b.bottom;y<=b.top;y++)tiles.push({x,y});
+  return tiles;
+}
+function loadTileBlob(tile) {
+  const key=tile.x+','+tile.y;
+  if(!tileBlobs.has(key))tileBlobs.set(key,fetch('data/'+'address-tiles/2024/x'+tile.x+'y'+tile.y+'.bin.gz').then(r=>{
+    if(!r.ok)throw Error('Address tile unavailable.');
+    return r.blob();
+  }).catch(e=>{tileBlobs.delete(key);throw e;}));
+  return tileBlobs.get(key);
+}
+function getTileWorker() {
+  if(tileWorker)return tileWorker;
+  const w=new Worker('js/atlas-address-tiles.js');
+  w.onmessage=({data})=>{
+    const job=tileMessages.get(data.id);if(!job)return;
+    tileMessages.delete(data.id);
+    if(data.error)job.reject(Error(data.error));else job.resolve(data.result);
+  };
+  w.onerror=()=>{
+    w.terminate();tileWorker=null;
+    for(const j of tileMessages.values())j.reject(Error('Address tile worker unavailable.'));
+    tileMessages.clear();
+  };
+  w.postMessage({init:true,divisionClasses:IND_CLASS,breaks:YEAR_BREAKS});
+  return tileWorker=w;
+}
+async function composeAddressTiles(bounds) {
+  const worker=getTileWorker();
+  const tiles=await Promise.all(tileObjects(bounds).map(async tile=>({...tile,blob:await loadTileBlob(tile)})));
+  if(worker!==tileWorker)throw Error('Address tile worker unavailable.');
+  return new Promise((resolve,reject)=>{
+    const id=++tileSeq;tileMessages.set(id,{resolve,reject});
+    try{worker.postMessage({id,tiles});}catch(e){tileMessages.delete(id);reject(e);}
+  });
+}
+function ensureFirmView(y,c=state.cam) {
+  const bounds=y===2024 && !firmYears.has(y) ? tileBounds(c) : null;
+  if(!bounds){if(y===2024)wantedTileView='';return ensureYear(y);}
+  wantedTileView=bounds.key;
+  if(containsView(localAddresses?.bounds,bounds))return Promise.resolve(localAddresses);
+  if(!viewJobs.has(bounds.key)){
+    const job=composeAddressTiles(bounds).then(d=>{
+      if(wantedTileView===bounds.key && !firmYears.has(y)){
+        d.bounds=bounds;localAddresses=d;glFree(y);pixKey='';layersDirty();hoverUnit.key=null;
+        if(state.mode==='firms' && state.year===y && currentFirmData(y)){
+          drawMap(flight?{flight:true}:undefined);countFirmsInView();refreshHover();restRefresh();
+        }
+      }
+      return d;
+    }).finally(()=>viewJobs.delete(bounds.key));
+    viewJobs.set(bounds.key,job);
+  }
+  return viewJobs.get(bounds.key);
+}
+
   // Each key represents one immutable projection of the verified display inputs.
   const gridJobs = new Map(), gridErrors = new Set(), gridComplete = new Set();
   const histories = new Map(), rawGridFiles = new Map();
@@ -464,7 +619,8 @@
   // destination-specific preview and the public build read individual JSON files.
   async function readGrid(group, key) {
     if (group === 'groups') return loadScript('data/groups.js');
-    if (group === 'density') return loadScript('data/density.js');
+    if (group === 'densityCity') return fetchGridJSON('data/' + 'density/' + densityCityFiles[key][0]);
+    if (group === 'density') return loadScript('data/density-national.js');
     if (gridManifest) return fetchGridJSON(gridManifest.files[group][key]);
     const source = ({ cells25: 'cells25', change25: 'cells25', industry100: 'industry', industry25: 'industry25',
       shared100: 'shared', shared25: 'shared', sharedCity: 'shared-city', cityHistory: 'shared-city' })[group]
@@ -530,6 +686,11 @@
         histories.set(gridID(group, key), rows); break;
       }
       case 'groups': decodeGroups(); break;
+      case 'densityCity': {
+        const d = MM.decodeDensity(row);
+        win025[key] = { d, paths: MM.buildDensityPaths(d, FINE_BREAKS) };
+        break;
+      }
       case 'density': installDensity(); break;
     }
   }
@@ -548,6 +709,7 @@
     }
     if (state.mode !== 'cells') return false;
     const y = +key, l = state.layer, k = state.cam.k;
+    if (group === 'densityCity') return densityCityAt(l, state.year, state.cam) === key;
     if (group === 'density') return needsDensity(l, state.year, k);
     if (group === 'groups') return l === 'gs';
     if (group === 'change25') return l === 'change' && k > 1.5 * kFit();
@@ -621,28 +783,76 @@
       ? 'Point to or tap the cell again to retry.' : 'Select the layer again to retry.';
     return description[0].toUpperCase() + description.slice(1) + ' unavailable. ' + action;
   }
-  const onIdle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 250));
+  function decodePreparedMosaic(buffer) {
+    const h=new Uint32Array(buffer,0,4),count=h[1];
+    if(h[0]!==0x31445247||h[2]!==2024||buffer.byteLength!==16+38*count) throw Error('Invalid 1 km grid');
+    let pos=16;
+    function take(Type,n=count){const a=new Type(buffer,pos,n);pos+=a.byteLength;return a;}
+    const n=take(Uint32Array),p=take(Uint32Array),a=take(Uint32Array),f=take(Uint32Array);
+    const bx=take(Int16Array),by=take(Int16Array),colour=take(Uint8Array),finColour=take(Uint8Array);
+    const codes=take(Uint8Array,8*count),shares=take(Uint8Array,8*count);
+    const ord=Uint32Array.from(n,(_,j)=>j);
+    return {T:1,count,sumN:n.reduce((sum,x)=>sum+x,0),n,p,a,f,bx,by,bxSorted:bx,ord,colour,finColour,codes,shares};
+  }
+  function preparedMix(b,j){
+    const rows=[];let sum=0;
+    for(let k=0;k<8;k++){
+      const i=k*b.count+j,code=b.codes[i];if(code===255)break;
+      const share=b.shares[i];rows.push({code,share});sum+=share;
+    }
+    return {rows,other:rows.length?Math.max(0,100-sum):0};
+  }
+
+  let preparedGridJob=null;
+  function requestPreparedMosaic(y) {
+    const key=y+'|1';
+    if(mosaicCache.has(key))return Promise.resolve(true);
+    if(preparedGridJob)return preparedGridJob;
+    preparedGridJob=(async()=>{
+      const r=await fetch('data/atlas-grids/mosaic-2024.bin.gz');
+      if(!r.ok)throw Error('1 km grid unavailable');
+      const raw=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+      const b=decodePreparedMosaic(raw);
+      mosaicCache.set(key,b);mosaicBuilds++;
+      if(needsMosaic(y)){
+        layersDirty();drawMap(flight?{flight:true}:undefined);refreshHover();restRefresh();
+      }
+      return true;
+    })().finally(()=>{preparedGridJob=null;});
+    return preparedGridJob;
+  }
+
   const microPending = new Map();
+  function needsMosaic(y) {
+    return state.mode === 'cells' && MICRO_LAYERS.has(state.layer) && microYear() === y && state.cam.k >= 1.2;
+  }
+  function movingMap() { return flight || settleTimer || pinch || (press && press.moved); }
   function ensureMicro(y) {
+    if (y === 2024) return requestPreparedMosaic(y);
     if (!FIRMS_OK || microReady(y)) return Promise.resolve();
     if (microPending.has(y)) return microPending.get(y);
     const pending = ensureYear(y)
-      .then(async () => {
+      .then(async addresses => {
         for (;;) {
-          await new Promise(resolve => onIdle(resolve));
-          if (state.mode !== 'cells' || !MICRO_LAYERS.has(state.layer) || microYear() !== y ||
-              state.cam.k < 1.2 || !firmYears.has(y)) return;
-          if (!flight && !settleTimer && !pinch && !(press && press.moved)) break;
+          if (!needsMosaic(y) || currentFirmData(y) !== addresses) return;
+          if (!movingMap()) break;
           await new Promise(resolve => setTimeout(resolve, 150));
         }
         if (!microReady(y)) {
-          mosaicBins(y, 1);
+          const bins = await loadMosaic(y, addresses);
+          if (currentFirmData(y) !== addresses) return;
+          delete addresses.preparedBins;
+          delete addresses.mosaicSource;
+          bins.stats = new Map();
+          mosaicCache.set(y + '|1', bins);
+          mosaicBuilds++;
+          if (!needsMosaic(y)) return;
           layersDirty();
           drawMap();
           refreshHover();
           restRefresh();
         }
-      }).finally(() => microPending.delete(y));
+      }).finally(() => { if (microPending.get(y) === pending) microPending.delete(y); });
     microPending.set(y, pending);
     return pending;
   }
@@ -756,7 +966,9 @@ void main() {
   float rd = r * u_sc, size = ceil(rd * 2.0 + 3.0);
   gl_Position = vec4(dx / u_size.x * 2.0 - 1.0, 1.0 - dy / u_size.y * 2.0, 0.0, 1.0);
   gl_PointSize = size;
-  v_col = vec4(col * 0.9, 0.9) * u_w; v_r = rd; v_half = size * 0.5; v_square = r < 1.75 ? 1.0 : 0.0;
+  bool missing = (u_which > 0.5 && u_which < 2.5 && cls < 0.5);
+  float opacity = missing ? 0.22 : (u_which < 1.5 ? 1.0 : 0.9);
+  v_col = vec4(col * opacity, opacity) * u_w; v_r = rd; v_half = size * 0.5; v_square = r < 1.75 ? 1.0 : 0.0;
 }`;
   const GL_FS = `
 precision mediump float;
@@ -829,8 +1041,9 @@ void main() {
   }
   function discs2d(f, c, d, L, idx, w) {
     const ctx2 = f.ctx, rule = markRule(c.k); ctx2.save(); ctx2.setTransform(stage.scale, 0, 0, stage.scale, 0, 0);
-    ctx2.globalAlpha = 0.9 * w;
-    for (let j = 0; j < idx.length; j++) { const i = idx[j]; const r = markRadius(rule, d.nn[i]), [px, py] = Motion.project(c, d.x[i] / 1000, d.y[i] / 1000); ctx2.fillStyle = firmColour(L, firmClass(d, i, L)); ctx2.beginPath(); if (r < 1.75) ctx2.rect(px - r, py - r, 2 * r, 2 * r); else ctx2.arc(px, py, r, 0, Math.PI * 2); ctx2.fill(); }
+    for (let j = 0; j < idx.length; j++) { const i = idx[j]; const r = markRadius(rule, d.nn[i]), [px, py] = Motion.project(c, d.x[i] / 1000, d.y[i] / 1000); const cl = firmClass(d, i, L);
+      ctx2.globalAlpha = w * ((!cl && (L === 'fin' || L === 'industry')) ? 0.22 : (L === 'share' || L === 'fin') ? 1 : 0.9);
+      ctx2.fillStyle = firmColour(L, cl); ctx2.beginPath(); if (r < 1.75) ctx2.rect(px - r, py - r, 2 * r, 2 * r); else ctx2.arc(px, py, r, 0, Math.PI * 2); ctx2.fill(); }
     ctx2.restore();
   }
   // The discs' order: the largest first, by a counting sort on the radius in tenths of a pixel, over the x-band and the y-range.
@@ -855,7 +1068,7 @@ void main() {
   }
   function pixelParams(c, L) {
     const kk = c.k / 1000, camx = c.cx * 1000, camy = c.cy * 1000, Cx = Math.round(camx), Cy = Math.round(camy), P = pixelPalette(L);
-    return { W: stage.width, H: stage.height, dpr: stage.scale, shift: [GL_R[0] - Cx, GL_R[1] - Cy], off: [c.ox + (Cx - camx) * kk, c.oy - (Cy - camy) * kk], kk, code: PixelField.layerCode(L), breaks: YEAR_BREAKS, pal: P.pal, alpha: P.alpha, back: hex2rgb(theme.neutral).map(v => v / 255) };
+    return { lit: filmLight(c.k), W: stage.width, H: stage.height, dpr: stage.scale, shift: [GL_R[0] - Cx, GL_R[1] - Cy], off: [c.ox + (Cx - camx) * kk, c.oy - (Cy - camy) * kk], kk, code: PixelField.layerCode(L), breaks: YEAR_BREAKS, pal: P.pal, alpha: P.alpha, back: hex2rgb(theme.neutral).map(v => v / 255) };
   }
   const dotsAlphas = k => { const dk = dotsK(); let t = Motion.step(k, dk, 0.4 * dk, Motion.ease.linear); if (t > 0.999999) t = 1; return { pix: 1 - t, dots: t }; };
   // Year changes crossfade the previous and current pixel fields for a quarter second.
@@ -875,7 +1088,7 @@ void main() {
     const P = pixelParams(c, L), view = { cx: c.cx, cy: c.cy, k: c.k, ox: c.ox, oy: c.oy, W: P.W, H: P.H };
     const S = PixelField.cpuSums(d, view, P.code, i0, i1, POW), C = PixelField.cpuClassify(S, P.code, P.breaks);
     const colourOf = cls => [P.pal[3 * cls] * 255, P.pal[3 * cls + 1] * 255, P.pal[3 * cls + 2] * 255, P.alpha[cls] * PixelField.LAYER_ALPHA];
-    const pm = PixelField.cpuCompose(C, P.W, P.H, colourOf, P.back.map(v => v * 255)), img = new ImageData(P.W, P.H), px = img.data;
+    const pm = PixelField.cpuCompose(C, P.W, P.H, colourOf, P.back.map(v => v * 255), P.lit, P.code), img = new ImageData(P.W, P.H), px = img.data;
     for (let o = 0; o < pm.length; o += 4) { const a = pm[o + 3]; if (!a) continue; px[o] = pm[o] * 255 / a; px[o + 1] = pm[o + 1] * 255 / a; px[o + 2] = pm[o + 2] * 255 / a; px[o + 3] = a; }   // straight colour for putImageData
     if (keepPrev) { const t = f.prev; f.prev = f.cells; f.cells = t; }
     f.cells.width = P.W; f.cells.height = P.H; f.cells.getContext('2d').putImageData(img, 0, 0);
@@ -899,24 +1112,18 @@ void main() {
   // 40 percent.
   const MOSAIC_DOTS_K = 20;
   const dotsK = () => Math.min(MOSAIC_DOTS_K, minSide() / 20 / 1.4);   // the hand-over to the dots starts at k 20 and runs over a 1.4 x band (20 to 28), or lower on a map whose fine rung (the 250 m preset, minSide / 20) lies under 28, so that preset always shows the dots (a 400 px phone: 13.1 to 18.3)
-  const binKey = (bx, by) => (bx + 20000) * 40000 + (by + 20000);
   const mosaicCache = new Map(), mosaicBitmaps = new Map(); let mosaicBuilds = 0, mosaicBitmapBuilds = 0, mosaicState = { level: null, mode: null, drawn: 0 }, mosaicOff = false;
-  function mosaicBins(y, T) {
-    const key = y + '|' + T; if (mosaicCache.has(key)) return mosaicCache.get(key);
-    const d = firmYears.get(y); if (!d) return null; const N = d.nn.length, Tm = T * 1000, idx = new Map(), bxA = [], byA = [], binOf = new Uint32Array(N); let count = 0;
-    for (let i = 0; i < N; i++) { const bx = Math.floor(d.x[i] / Tm), by = Math.floor(d.y[i] / Tm), kk = binKey(bx, by); let j = idx.get(kk); if (j === undefined) { j = count++; idx.set(kk, j); bxA.push(bx); byA.push(by); } binOf[i] = j; }   // each address's bin kept, so the second pass needs no lookup (round 14)
-    const n = new Uint32Array(count), p = new Uint32Array(count), a = new Uint32Array(count), f = new Uint32Array(count), rev = new Float64Array(count), cls9 = new Float32Array(count * 9), fin6 = new Uint32Array(count * 6), MK = d.mixInd.length;
-    for (let i = 0; i < N; i++) { const j = binOf[i]; n[j] += d.nn[i]; p[j]++; a[j] += d.a[i]; f[j] += d.f[i];
-      if (d.cls[i]) fin6[j * 6 + d.cls[i] - 1] += d.f[i];
-      if (d.rv[i]) { const r = Math.pow(10, (d.rv[i] - 1) / 100); rev[j] += r; for (let m = 0; m < MK; m++) { const ind = d.mixInd[m][i]; if (ind === 255) break; cls9[j * 9 + (IND_CLASS[ind] || 9) - 1] += r * d.mixSh[m][i] / 100; } } }
-    const bx = Int32Array.from(bxA), by = Int32Array.from(byA), ord = new Uint32Array(count); for (let j = 0; j < count; j++) ord[j] = j; ord.sort((u, v) => bx[u] - bx[v]);
-    const bxSorted = new Int32Array(count); for (let q = 0; q < count; q++) bxSorted[q] = bx[ord[q]];
-    let sumN = 0; for (let j = 0; j < count; j++) sumN += n[j];
-    const start = new Uint32Array(count + 1); for (let j = 0; j < count; j++) start[j + 1] = start[j] + p[j];   // each bin's addresses grouped (a counting sort), so a square's mix and leader read its own addresses only (round 14)
-    const members = new Uint32Array(N), fill = start.slice(0, count); for (let i = 0; i < N; i++) members[fill[binOf[i]]++] = i;
-    const bins = { T, count, idx, bx, by, n, p, a, f, rev, cls9, fin6, ord, bxSorted, sumN, start, members, stats: new Map() }; mosaicCache.set(key, bins); mosaicBuilds++; return bins;
+  // Search only the matching x column of the drawing index for the hovered cell.
+  function mosaicIndex(bins, bx, by) {
+    const first = lowerBound(bins.bxSorted, bx);
+    for (let q = first; q < bins.count && bins.bxSorted[q] === bx; q++) {
+      const j = bins.ord[q];
+      if (bins.by[j] === by) return j;
+    }
   }
   function mosaicClass(b, j, L) {   // the square's class on the layer: 'below' and 'zero' as the Cells view uses them, 'count' for the layers without a firm-level statistic
+    if (b.colour && L === 'industry') return b.colour[j] || 'below';
+    if (b.finColour && L === 'fin') return b.finColour[j] || 'zero';
     if (L === 'share') { if (b.T >= 25) return classOfShare(b.n[j], b.a[j], YEAR_BREAKS); if (b.n[j] < 50) return 'below'; const sh = 100 * b.a[j] / b.n[j]; let c = 0; while (c < FINE_BREAKS.length && sh >= FINE_BREAKS[c]) c++; return c; }
     if (L === 'industry') { let best = -1, bv = 0; for (let c = 0; c < 9; c++) { const v = b.cls9[j * 9 + c]; if (v > bv) { bv = v; best = c; } } return best < 0 ? 'below' : best + 1; }
     if (L === 'fin') { let tot = 0; for (let c = 0; c < 6; c++) tot += b.fin6[j * 6 + c]; if (!tot) return 'zero'; let acc = 0; for (let c = 0; c < 6; c++) { acc += b.fin6[j * 6 + c]; if (acc * 2 >= tot) return c + 1; } return 6; }
@@ -967,21 +1174,23 @@ void main() {
     s = { acc, tot }; b.stats.set(j, s); if (b.stats.size > 512) b.stats.delete(b.stats.keys().next().value); return s;
   }
   function binMix(b, j, d) {   // the square's divisions by revenue share, the top eight and the rest (the UNDER THE CURSOR card's list; the map's mix box before 6 December 2026)
+    if (b.codes) return preparedMix(b, j);
     const { acc, tot } = binDivisions(b, j, d);
     if (!tot) return { rows: [], other: 0 }; const rows = [...acc].sort((u, v) => v[1] - u[1]).slice(0, 8).map(([code, v]) => ({ code, share: Math.round(100 * v / tot) })); return { rows, other: Math.max(0, 100 - rows.reduce((t, r) => t + r.share, 0)) };
   }
   function binLeader(b, j, d) {   // the division with the largest revenue inside the square and its share, from the addresses inside it (on hover only)
+    if (b.codes) return b.codes[j] === 255 ? null : {div: b.codes[j], share: b.shares[j]};
     const { acc, tot } = binDivisions(b, j, d);
     if (!tot) return null; let div = -1, bv = 0; for (const [ind, v] of acc) if (v > bv) { bv = v; div = ind; } return { div, share: Math.round(100 * bv / tot) };
   }
   let fieldCamKey = '';   // the camera the field canvas was last drawn at (a year still loading keeps the old field only while the camera stays)
   function drawFirms(c, fieldNew = true) {   // fieldNew false: the field canvas keeps its frame (round 14)
-    const y = state.year, d = firmYears.get(y), camKey = [c.cx, c.cy, c.k, stage.width, stage.height, stage.scale].join('|');
+    const y = state.year, d = currentFirmData(y), camKey = [c.cx, c.cy, c.k, stage.width, stage.height, stage.scale].join('|');
     if (!d) {
       firmStatus = `Loading ${y} addresses…`; if (!(fieldAnim.dissolve && camKey === fieldCamKey)) { clearField(); fieldCamKey = ''; }   // a year change keeps the old year's field until the new one arrives and dissolves into it
-      if (detailEnabled && !visibleYearLoads.has(y)) {
+      if (detailEnabled && !flight && !visibleYearLoads.has(y)) {
         visibleYearLoads.add(y);
-        ensureYear(y).then(() => {
+        ensureFirmView(y).then(() => {
           if (state.mode !== 'firms' || state.year !== y) return;
           drawMap(flight ? { flight: true } : undefined);
           countFirmsInView();
@@ -1004,7 +1213,7 @@ void main() {
   // The field canvas from the year's addresses: the pixel field at weight 1 - dots, recomposed when the view, the year, the layer or the theme changed, then the
   // discs at weight dots. The year dissolve redraws the copy through fieldTick.
   function drawFieldOnly(c) {
-    const y = state.year, d = firmYears.get(y), L = state.layer; if (!d) return;
+    const y = state.year, d = currentFirmData(y), L = state.layer; if (!d) return;
     const k = c.k, A = dotsAlphas(k), key = [y, L, theme.dark, c.cx, c.cy, c.k, stage.width, stage.height, stage.scale, useGL() ? 1 : 0].join('|');
     const m = 2 / k, p0 = lowerBound(d.x, (c.cx - c.ox / k - m) * 1000), p1 = lowerBound(d.x, (c.cx + (stage.width - c.ox) / k + m) * 1000);   // the pixel field's x-band, two cells of margin
     let idx = null; if (A.dots > 0) { const pad = markRadius(markRule(k), 65535) / k * 1000 + 1000; idx = discOrder(c, d, lowerBound(d.x, (c.cx - c.ox / k) * 1000 - pad), lowerBound(d.x, (c.cx + (stage.width - c.ox) / k) * 1000 + pad)); }
@@ -1195,7 +1404,7 @@ void main() {
   function firmAt(km) {
     const c = cam(), k = c.k, rule = markRule(k), LR = MM.listedRule(rule, k, kFit()), yi = state.year - 2014;
     const out = { kind: 'none', region: regionAt(km.px, km.py), kmx: km.x, kmy: km.y, ix: Math.floor(km.x / 100), iy: Math.floor(km.y / 100), grid: 100 };
-    const d = firmYears.get(state.year);
+    const d = currentFirmData(state.year);
     if (d && k < dotsK()) {   // the pixel drawn under the cursor (round 14): the owner of the block that covers the cursor's cell, by the drawing's own rule
       const px = pixelAt(km, d); if (px) Object.assign(out, px);
     } else if (d) {
@@ -1236,9 +1445,9 @@ void main() {
     const gx0 = Math.floor(c.ox + (km.x - c.cx) * k), gy0 = Math.floor(c.oy - (km.y - c.cy) * k);   // the cursor's cell (CSS px)
     const view = { cx: c.cx, cy: c.cy, k, ox: c.ox - (gx0 - 2), oy: c.oy - (gy0 - 2), W: 5, H: 5 };   // the cursor's cell at (2, 2); the margin reaches one cell further
     const i0 = lowerBound(d.x, (c.cx + (gx0 - 3 - c.ox) / k) * 1000), i1 = lowerBound(d.x, (c.cx + (gx0 + 4 - c.ox) / k) * 1000);
-    const S = PixelField.cpuSums(d, view, code, i0, i1, POW), C = PixelField.cpuClassify(S, code, YEAR_BREAKS), w = PixelField.winnerAt(C, 2, 2);
+    const S = PixelField.cpuSums(d, view, code, i0, i1, POW), C = PixelField.cpuClassify(S, code, YEAR_BREAKS), w = filmLight(k) ? PixelField.lightAt(C, 2, 2, filmLight(k)) : PixelField.winnerAt(C, 2, 2);
     if (w.j < 0 && !w.back) return null;
-    const j = w.j >= 0 ? w.j : 3 * S.W + 3, gx = gx0 - 3 + (j % S.W), gy = gy0 - 3 + Math.floor(j / S.W);   // the owner's cell, or the cursor's own cell where only the backdrop covers it
+    const j = w.j >= 0 ? w.j : w.backOwner >= 0 ? w.backOwner : 3 * S.W + 3, gx = gx0 - 3 + (j % S.W), gy = gy0 - 3 + Math.floor(j / S.W);   // the owner's cell, or the cursor's own cell where only the backdrop covers it
     const ax = c.ox - c.cx * k, ay = c.oy + c.cy * k, kk = k / 1000, acc = new Map(); let n = 0, a = 0, f = 0, p = 0, tot = 0;
     for (let i = i0; i < i1; i++) { if (Math.floor(ax + d.x[i] * kk) !== gx || Math.floor(ay - d.y[i] * kk) !== gy) continue; n += d.nn[i]; a += d.a[i]; f += d.f[i]; p++;
       if (d.rv[i]) { const r = POW[d.rv[i]]; tot += r; for (let m = 0; m < d.mixInd.length; m++) { const ind = d.mixInd[m][i]; if (ind === 255) break; acc.set(ind, (acc.get(ind) || 0) + r * d.mixSh[m][i] / 100); } } }
@@ -1246,14 +1455,14 @@ void main() {
     const rows = tot ? [...acc].sort((u, v) => v[1] - u[1]).slice(0, 8).map(([code2, v]) => ({ code: code2, share: Math.round(100 * v / tot) })) : [];
     const size = w.j >= 0 ? w.size : 1, cxp = size === 2 ? gx + 1 : gx + 0.5, cyp = size === 2 ? gy + 1 : gy + 0.5;   // the block's centre: a 2 by 2 block runs right and down from its cell
     return { kind: 'pixel', cell: [gx, gy], camKey: [c.cx, c.cy, c.k].join(','), kmPx: 1 / k, n, p, a, f, cls: code === 1 && w.j >= 0 ? w.cls : null, lead: rows.length ? { div: rows[0].code, share: rows[0].share } : null,
-             mix: { rows, other: rows.length ? Math.max(0, 100 - rows.reduce((t, r) => t + r.share, 0)) : 0 }, size, px: cxp, py: cyp, r: size / 2 };
+             mix: { rows, other: rows.length ? Math.max(0, 100 - rows.reduce((t, r) => t + r.share, 0)) : 0 }, size, px: cxp, py: cyp, r: (w.displaySize || size) / 2 };
   }
   // The nearest mark within reach (round 15, the author's item 9): at the dots zoom a cursor that misses every mark takes the nearest address or listed mark whose
   // edge lies within 16 px (a listed mark counted 4 px nearer), and keeps the mark it holds until another is 3 px nearer, so a firm is held without aiming to the
   // pixel; a cursor on a mark behaves as before. The hit is then read at the mark's own centre, so the tile, the panel and the ring describe that mark.
   const SNAP_PX = 16, SNAP_HYST = 3, SNAP_LISTED = 4; let snapHeld = null;
   function nearestMark(km) {
-    const c = cam(), k = c.k, rule = markRule(k), LR = MM.listedRule(rule, k, kFit()), yi = state.year - 2014, d = firmYears.get(state.year); let best = null;
+    const c = cam(), k = c.k, rule = markRule(k), LR = MM.listedRule(rule, k, kFit()), yi = state.year - 2014, d = currentFirmData(state.year); let best = null;
     const consider = (kx, ky, r, listed) => { const [px, py] = Motion.project(c, kx, ky), edge = Math.hypot(px - km.px, py - km.py) - r - (listed ? SNAP_LISTED : 0); if (edge <= SNAP_PX && (!best || edge < best.edge)) best = { x: kx, y: ky, px, py, edge }; };
     if (d) { const Rm = (markRadius(rule, 65535) + SNAP_PX) / k * 1000, xm = km.x * 1000, ym = km.y * 1000, i0 = lowerBound(d.x, xm - Rm), i1 = lowerBound(d.x, xm + Rm);
       for (let i = i0; i < i1; i++) { const dy = d.y[i] - ym; if (dy > Rm || dy < -Rm) continue; consider(d.x[i] / 1000, d.y[i] / 1000, markRadius(rule, d.nn[i]), false); } }
@@ -1331,11 +1540,11 @@ void main() {
   let cardMix = null;   // the mix the card prints now (its LEADING row and the list under it), for the audit's window.__atlas.mix()
   function mixRowsFor(h) {   // the hovered unit's rows, or null where the unit carries none
     if (!h) return null;
-    if (h.micro) { if (h.j == null) return { rows: [], other: 0, unit: '1 km square at the cursor', empty: true }; const b = mosaicCache.get(h.yearShown + '|1'), d = firmYears.get(h.yearShown); if (!b || !d) return null; const mix = binMix(b, h.j, d); return { rows: mix.rows, other: mix.other, unit: '1 km square at the cursor', empty: !mix.rows.length }; }   // the 1 km square (round 14)
+    if (h.micro) { if (h.j == null) return { rows: [], other: 0, unit: '1 km square at the cursor', empty: true }; const b = mosaicCache.get(h.yearShown + '|1'), d = currentFirmData(h.yearShown); if (!b || (!b.codes && !d)) return null; const mix = binMix(b, h.j, d); return { rows: mix.rows, other: mix.other, unit: '1 km square at the cursor', empty: !mix.rows.length }; }   // the 1 km square (round 14)
     { const pxh = h.kind === 'pixel' ? h : h.pixel; if (pxh) return { rows: pxh.mix.rows, other: pxh.mix.other, unit: 'pixel at the cursor', empty: !pxh.mix.rows.length }; }   // the pixel under the cursor (round 14)
-    { const bn = h.kind === 'bin' ? h : h.bin; if (bn) { const d = firmYears.get(state.year), b = mosaicBins(state.year, bn.T); if (!d || !b) return null; const mix = binMix(b, bn.j, d); return { rows: mix.rows, other: mix.other, unit: `${bn.T} km square at the cursor`, empty: !mix.rows.length }; } }   // the square under the cursor (round 13)
+    { const bn = h.kind === 'bin' ? h : h.bin; if (bn) { const d = currentFirmData(state.year), b = mosaicCache.get(state.year + '|' + bn.T); if (!d || !b) return null; const mix = binMix(b, bn.j, d); return { rows: mix.rows, other: mix.other, unit: `${bn.T} km square at the cursor`, empty: !mix.rows.length }; } }   // the square under the cursor (round 13)
     if (h.kind === 'firm' || h.kind === 'listed' || h.kind === 'none') {
-      const ad = h.kind === 'firm' ? h : h.address; if (!ad || ad.rec == null) return null; const d = firmYears.get(state.year); if (!d || !d.mixInd) return null;
+      const ad = h.kind === 'firm' ? h : h.address; if (!ad || ad.rec == null) return null; const d = currentFirmData(state.year); if (!d || !d.mixInd) return null;
       const rows = []; let sum = 0; for (let k = 0; k < d.mk; k++) { const code = d.mixInd[k][ad.rec]; if (code === 255) break; const sh = d.mixSh[k][ad.rec]; sum += sh; rows.push({ code, share: sh }); }
       return { rows, other: rows.length ? Math.max(0, 100 - sum) : 0, unit: 'location at the cursor', empty: !rows.length };
     }
@@ -1398,7 +1607,10 @@ void main() {
       by.get(nm)['n' + yy] = R.n[i]; by.get(nm)['a' + yy] = R.a[i]; tot['n' + yy] += R.n[i]; tot['a' + yy] += R.a[i]; }
     GRP = { byRegion: by, totals: tot };
   }
-  const SH_BREAKS = [2.5, 5, 10, 20], SH_LABELS = ['none', 'under 2.5%', '2.5–5%', '5–10%', '10–20%', '20% or more'];
+  const SH_BREAKS = [2.5, 5, 10, 20], SH_LABELS = ['0% at shared locations', 'over 0% to under 2.5%', '2.5–5%', '5–10%', '10–20%', '20% or more'];
+  const sharedZero = '#62768E', sharedOutline = '#788697';
+  const sharedColour = cl => cl === 'below' ? sharedOutline : cl === 0 ? sharedZero : theme.ramp6[cl];
+  const sharedStroke = { stroke: new Set(['below']), strokePx: 1, strokeAlpha: 0.75 };
   const sharedClass = (d, i) => { if (d.n[i] < 50) return 'below'; const s = 100 * d.n100[i] / d.n[i]; if (s === 0) return 0; let cl = 1; while (cl <= SH_BREAKS.length && s >= SH_BREAKS[cl - 1]) cl++; return cl; };
   const sharedCityA = k => Motion.step(k, 1.5, 1.0, Motion.ease.linear);   // the 1 km squares inside the city windows, faded in as the share layer's squares are
   const GL_BREAKS = [-20, -10, 0, 10, 20], GL_LABELS = ['≤ −20 percentage points', '−20 to −10', '−10 to 0', '0 to +10', '+10 to +20', '> +20 percentage points'], GRP_NAME = 'state-related firms';   // the breaks symmetric about zero, as the CHANGE layer's three amber and three cyan steps are
@@ -1413,17 +1625,17 @@ void main() {
   }
   function drawShared(c, flight, motion) {   // 100 km cells, 25 km cells closer in, and the 1 km squares inside the city windows, the 25 km cells cut out under them
     const y = state.year, a25 = SHD.c25[y] ? alpha25(c.k) : 0, a1 = SHD.win[y] ? sharedCityA(c.k) : 0;
-    const colour = cl => (cl === 'below' ? theme.below : theme.ramp6[cl]), alphaOf = cl => (cl === 'below' ? 0.5 : 1);
+    const colour = sharedColour;
     const wins = []; if (a1 > 0) for (const [label, d] of Object.entries(SHD.win[y])) { const o = d.origin, [x0, y0] = Motion.project(c, o[0], o[1] + 90), s = 90 * c.k; if (x0 < stage.width && y0 < stage.height && x0 + s > 0 && y0 + s > 0) wins.push({ label, d, x0, y0, s }); }
     const clipped = (inside, draw) => { mctx.save(); stage.base(); mctx.beginPath(); if (!inside) mctx.rect(0, 0, stage.width, stage.height); for (const w of wins) mctx.rect(w.x0, w.y0, w.s, w.s); mctx.clip('evenodd'); draw(); mctx.restore(); };
-    if (a25 < 1 && SHD.c100[y]) { const d = SHD.c100[y], paths = tiles('sh100-' + y, () => MM.buildTiles(d.count, d.ix, d.iy, i => sharedClass(d, i), { gapKm: 15 })); MM.drawTiles(mctx, stage, c, paths, colour, { alpha: 1 - a25, alphaOf }); }
+    if (a25 < 1 && SHD.c100[y]) { const d = SHD.c100[y], paths = tiles('sh100-' + y, () => MM.buildTiles(d.count, d.ix, d.iy, i => sharedClass(d, i), { gapKm: 15 })); MM.drawTiles(mctx, stage, c, paths, colour, { alpha: 1 - a25, ...sharedStroke }); }
     if (a25 > 0) { const d = SHD.c25[y], paths = tiles('sh25-' + y, () => MM.buildTiles(d.count, d.ix, d.iy, i => sharedClass(d, i), { sizeKm: G25, gapKm: G25 * 0.12 }));
-      if (!wins.length) MM.drawTiles(mctx, stage, c, paths, colour, { alpha: a25, alphaOf });
-      else { clipped(false, () => MM.drawTiles(mctx, stage, c, paths, colour, { alpha: a25, alphaOf })); if (a1 < 1) clipped(true, () => MM.drawTiles(mctx, stage, c, paths, colour, { alpha: a25 * (1 - a1), alphaOf })); } }
-    for (const w of wins) { const paths = tiles('sh1-' + y + '-' + w.label, () => MM.buildTiles(w.d.count, w.d.ix, w.d.iy, i => sharedClass(w.d, i), { sizeKm: 1, gapKm: 0.12, origin: w.d.origin })); MM.drawTiles(mctx, stage, c, paths, colour, { alpha: a1, alphaOf }); }
+      if (!wins.length) MM.drawTiles(mctx, stage, c, paths, colour, { alpha: a25, ...sharedStroke });
+      else { clipped(false, () => MM.drawTiles(mctx, stage, c, paths, colour, { alpha: a25, ...sharedStroke })); if (a1 < 1) clipped(true, () => MM.drawTiles(mctx, stage, c, paths, colour, { alpha: a25 * (1 - a1), ...sharedStroke })); } }
+    for (const w of wins) { const paths = tiles('sh1-' + y + '-' + w.label, () => MM.buildTiles(w.d.count, w.d.ix, w.d.iy, i => sharedClass(w.d, i), { sizeKm: 1, gapKm: 0.12, origin: w.d.origin })); MM.drawTiles(mctx, stage, c, paths, colour, { alpha: a1, ...sharedStroke }); }
   }
   function sharedRings(c) {   // the Firms view's marks (spB, the author's pick: the radius 4 px at 100 firms and 16 at 10,000, by the log of the pair's firms), from the loaded address file's counts: 100 or more firms on no list
-    const d = firmYears.get(state.year); if (!d) return;
+    const d = currentFirmData(state.year); if (!d) return;
     const k = c.k / 1000, ox = c.ox - c.cx * c.k, oy = c.oy + c.cy * c.k, W = stage.width + 24, H = stage.height + 24;
     kctx.save(); kctx.strokeStyle = theme.ink; kctx.globalAlpha = 0.6; kctx.lineWidth = 1.5; kctx.beginPath();
     for (let i = 0; i < d.n; i++) { const n = d.nn[i]; if (n < 100) continue; const px = ox + d.x[i] * k, py = oy - d.y[i] * k; if (px < -24 || px > W || py < -24 || py > H) continue;
@@ -1463,7 +1675,12 @@ void main() {
   function setStripText(f, prev) {   // crossfade the two stacked spans; when the previous fact had the same figures, the numbers count to the new values
     const ina = stripState.cur === 'A' ? $('ctxB') : $('ctxA'), out = stripState.cur === 'A' ? $('ctxA') : $('ctxB'); stripState.cur = stripState.cur === 'A' ? 'B' : 'A';
     ina.innerHTML = f.text; f.full = f.text; ina.classList.toggle('tip', f.kind === 'tip');   // a tip reads in tracked capitals (round 10)
-    if (f.short && (ina.scrollWidth > ina.clientWidth + 1 || ina.scrollHeight > ina.clientHeight + 1)) { ina.innerHTML = f.short; f.text = f.short; f.nums = f.shortNums || []; }   // one layout read per fact change, never per frame
+    ina.classList.remove('compact-industry');
+    if (f.short && (ina.scrollWidth > ina.clientWidth + 1 || ina.scrollHeight > ina.clientHeight + 1)) {
+      ina.innerHTML = f.short; f.text = f.short; f.nums = f.shortNums || [];
+      // Keep the region, year, industry and denominator within the phone strip's existing height.
+      if (f.kind === 'industry' && narrow() && ina.scrollHeight > ina.clientHeight + 1) ina.classList.add('compact-industry');
+    }
     ina.classList.add('live'); ina.classList.remove('hid'); out.classList.add('hid'); out.classList.remove('live');
     if (stripState.tickRaf) { cancelAnimationFrame(stripState.tickRaf); stripState.tickRaf = 0; }
     if (prev && prev.kind === f.kind && prev.nums.length === f.nums.length && f.nums.length && !reduceMotion()) {
@@ -1557,8 +1774,9 @@ void main() {
   const natMix = { key: '', rows: null, other: 0, unit: '' };
   function nationalMix() {
     if (state.layer !== 'industry' || !IND_T) return null;
-    const firms = state.mode === 'firms', y = state.year, d = firms ? firmYears.get(y) : ind100[y];
-    if (!d || (firms ? !d.mixInd : !d.rv)) return null;   // nothing without the year's data
+    const firms = state.mode === 'firms', y = state.year, d = firms ? currentFirmData(y) : ind100[y];
+    if (!d || (firms ? !d.mixInd : !d.rv)) return null;
+    if (firms && d.bounds) return tileConfig.nationalMix;   // nothing without the year's data
     const key = state.mode + '|' + y; if (natMix.key === key) return natMix;
     const acc = new Float64Array(100); let other = 0, total = 0;
     if (firms) {   // every coordinate pair of the year
@@ -1584,22 +1802,24 @@ void main() {
       const y = state.year, by = FM.by_year[y], ys = y + (y === 2025 ? '*' : '');
       const dot = (bg, border) => `<span class="sw dot" style="background:${bg}${border ? ';border:2px solid ' + border : ''}"></span>`;
       // The pixel field (round 14) below the dots zoom: the layer's statistic per pixel, the blocks, the faint backdrop where some firms carry no value; the dots above.
-      const pix = dotsAlphas(c.k).pix >= 0.5, faint = col => sw(hexAlpha(col, PixelField.BACKDROP_ALPHA));
-      title = L === 'fin' ? `<b>Firms on no list (comparison group), ${ys}</b>` : `<b>Firms at registered addresses, ${ys}</b>`;
+      const pix = dotsAlphas(c.k).pix >= 0.5, lit = filmLight(c.k);
+      const keyColour = (hex, code, n = 1) => PixelField.keyColour(hex2rgb(hex), n, lit, code);
+      const countExamples = [1, 3, 6, 11, 26, 61, 151, 401];
+      title = L === 'fin' ? `<b>Real revenue change relative to the median for firms on no list, ${y}</b>` : `<b>Firms at registered addresses, ${ys}</b>`;
       if (L === 'fin') {
         const colour = pix
           ? 'The colour shows the median band across addresses in the pixel. Each address counts once per firm with both the average and the year’s revenue.'
           : 'The dot shows the median change among firms at that address with revenue for both periods.';
-        read = `<div class="row p">How far was each firm’s real revenue in ${ys} above or below its 2019–2021 average? The map compares that percentage change with the median change among mapped firms on no list. ${colour}</div>`;
+        read = `<div class="row p">How far was each firm’s real revenue in ${ys} above or below its 2019–2021 average? The map compares that percentage change with the median change among mapped firms on no list in ${y}. Zero means the firm matched that year’s median change. ${colour}</div>`;
         html = theme.div6.map((col, i) => `<div class="row">${bar(col)}${CLASS_LABELS[i]}</div>`).join('');
-        html += pix ? `<div class="row">${faint(theme.neutral)}faint background: all firms on no list</div>`
-          : `<div class="row">${sw(theme.zero)}no usable revenue change</div>`;
+        html += pix ? `<div class="row">${sw(hexAlpha(theme.neutral, 0.22))}faint: no usable revenue change</div>`
+          : `<div class="row">${sw(hexAlpha(theme.zero, 0.22))}no usable revenue change</div>`;
       }
       else if (pix && L === 'share') { read = `<div class="row p">The colour shows the share of firms in each pixel with a statement for ${ys}.</div>`; html = theme.ramp6.map((col, i) => `<div class="row">${bar(col)}${breakLabels(YEAR_BREAKS, 6)[i]}</div>`).join(''); }
-      else if (pix && L === 'industry' && IND_T) { read = `<div class="row p">Each location’s revenue counts toward its leading industry class. The colour shows which class has the most revenue in the pixel.</div>`; html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(theme.ind9[i])}${lab}</div>`).join('') + `<div class="row">${faint(theme.neutral)}faint: no revenue value</div>`; }
-      else if (pix) { read = `<div class="row p">Brighter pixels contain more firms on no list. Switch to Cells to see this layer’s measure.</div>`; html = MM.countClassLabels.map((lab, i) => `<div class="row">${bar(hexAlpha(theme.density, MM.countAlpha[i]))}${lab}</div>`).join(''); }
+      else if (pix && L === 'industry' && IND_T) { read = `<div class="row p">Each location’s revenue counts toward its leading industry class. The colour shows which class has the most revenue in the pixel.</div>`; html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(keyColour(theme.ind9[i], 2))}${lab}</div>`).join('') + `<div class="row">${sw(hexAlpha(theme.neutral, 0.22))}faint: no revenue value</div>`; }
+      else if (pix) { read = `<div class="row p">Brighter pixels contain more firms on no list. Switch to Cells to see this layer’s measure.</div>`; html = MM.countClassLabels.map((lab, i) => `<div class="row">${bar(keyColour(theme.density, 3, countExamples[i]))}${lab}</div>`).join(''); }
       else if (L === 'share') { read = `<div class="row p">The colour shows the share of firms at each location with a statement for ${ys}. For a single firm, the first colour means no statement and the last means a statement is available.</div>`; html = theme.ramp6.map((col, i) => `<div class="row">${bar(col)}${breakLabels(YEAR_BREAKS, 6)[i]}</div>`).join(''); }
-      else if (L === 'industry' && IND_T) { read = `<div class="row p">The division with the most revenue at each location determines the dot’s colour. The nine colours group related divisions.</div>`; html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(theme.ind9[i])}${lab}</div>`).join('') + `<div class="row">${sw(theme.neutral)}no revenue value</div>`; }
+      else if (L === 'industry' && IND_T) { read = `<div class="row p">The division with the most revenue at each location determines the dot’s colour. The nine colours group related divisions.</div>`; html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(hexAlpha(theme.ind9[i], 0.90))}${lab}</div>`).join('') + `<div class="row">${sw(hexAlpha(theme.neutral, 0.22))}no revenue value</div>`; }
       else { read = '<div class="row p">All dots have the same colour here. Switch to Cells to see this layer’s measure.</div>'; html = `<div class="row">${sw(theme.neutral)}every location</div>`; }
       // The listed marks as one group under its header (round 14: the rows had repeated "(treated)" and set the box's width).
       if (markShared) html += `<div class="row"><span class="sw" style="background:transparent;border:1.5px solid ${theme.ink};border-radius:50%"></span>a location shared by 100 or more firms</div>`;   // round 16
@@ -1630,7 +1850,8 @@ void main() {
     } else if (L === 'shared') {   // round 16
       const y = state.year, win = SHD.win[y] && sharedCityA(c.k) >= 0.5, grid25 = SHD.c25[y] && alpha25(c.k) >= 0.5;
       title = `<b>Firms at locations shared by 100+, ${y}</b> <span class="u">(${win ? '1 km in the windows' : grid25 ? '25 km' : '100 km'})</span>`;
-      html = theme.ramp6.map((col, i) => `<div class="row">${bar(col)}${SH_LABELS[i]}</div>`).join('') + `<div class="row">${sw(theme.below)}fewer than 50 firms, share not shown</div>`;
+      html = SH_LABELS.map((label, i) => `<div class="row">${bar(sharedColour(i))}${label}</div>`).join('') +
+        `<div class="row"><span class="sw" style="background:transparent;border:1px solid ${sharedOutline};opacity:0.75"></span>fewer than 50 firms, share not shown</div>`;
       read = '<div class="row p">As in the Firms view, the count covers firms on no list whose addresses match a building or street.</div>';
       if (SHD.nat) { const N = SHD.nat, i = N.year.indexOf(y); if (i >= 0) { const f = N.firms[i], s = N.statements[i], f1 = N.firms_100[i], s1 = N.statements_100[i]; note = `In ${y}${y === 2025 ? '*' : ''}, ${fmt.int(f1)} of ${fmt.int(f)} firms on no list with a building or street match (${fmt.pct(100 * f1 / f)}) mapped to ${fmt.int(N.pairs_100[i])} locations shared by 100 or more firms. At those locations ${fmt.pct(100 * s1 / f1)} had a statement, compared with ${fmt.pct(100 * (s - s1) / (f - f1))} elsewhere.`; } }
     } else if (grpLayer()) {   // round 16
@@ -1640,24 +1861,26 @@ void main() {
       html = [5, 4, 3, 2, 1, 0].map(i => `<div class="row">${bar(theme.change6[i])}${GL_LABELS[i]} (${fmt.int(counts[i])} region${counts[i] === 1 ? '' : 's'})</div>`).join('') + `<div class="row">${sw(theme.below)}fewer than 50 state-related firms in a year (${fmt.int(below)} region${below === 1 ? '' : 's'})</div>`;
       if (GRP) { const t = GRP.totals; note = `Across Russia, ${fmt.pct(100 * t.a21 / t.n21)} of ${fmt.int(t.n21)} ${name} had a statement for 2021 and ${fmt.pct(100 * t.a24 / t.n24)} of ${fmt.int(t.n24)} for 2024. The registered firms can differ between years.`; }
     } else if (L === 'cohort') {
-      title = '<b>Usable 2021 accounts: share per cell</b> <span class="u">(100 km)</span>';   // round 32: the plain label; the note names the cohort
-      html = theme.ramp5.map((col, i) => `<div class="row">${bar(col)}${C100.cohort_class_labels[i]}</div>`).join('') + `<div class="row">${sw(theme.below)}fewer than 50 eligible firms</div>`;
-      note = `${fmt.int(F.cohorts.revenue_cash)} firms entered the 2021 cash sample nationwide. The five colours show what share of eligible firms with mapped addresses in each cell entered the sample.` + (c.k >= 1.5 ? ' 100 km cells are this layer’s finest resolution.' : '');
+      title = '<b>Share entering the 2021 cash sample</b> <span class="u">(100 km, rounded limits)</span>';   // round 32: the plain label; the note names the cohort
+      const limits = C100.cohort_cutpoints.map(p => p.toFixed(2));
+      const bands = [`≤ ${limits[0]}%`, ...limits.slice(1).map((v, j) => `> ${limits[j]} to ${v}%`), `> ${limits[3]}%`];
+      html = theme.ramp5.map((col, i) => `<div class="row">${bar(col)}${bands[i]}</div>`).join('') + `<div class="row">${sw(theme.below)}fewer than 50 eligible firms</div>`;
+      note = `${fmt.int(F.cohorts.revenue_cash)} firms entered the 2021 cash sample nationwide. Of 3,277,638 located eligible firms, 1,485,591 entered the cash sample. The five bands are common to the cash and inventory maps in Figure 2.9.` + (c.k >= 1.5 ? ' 100 km cells are this layer’s finest resolution.' : '');
     } else if (L === 'industry' && IND_T) {
       const y = state.year, micro = microA(c.k, y) >= 0.5, grid25 = alpha25(c.k) >= 0.5 && !!ind25[y];
       title = `<b>Leading industry by revenue, ${y}${y === 2025 ? '*' : ''}</b> <span class="u">(${micro ? '1 km' : grid25 ? '25 km' : '100 km'})</span>`;
       html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(theme.ind9[i])}${lab}</div>`).join('') + `<div class="row">${sw(theme.below)}no firm with a revenue value</div>`; if (micro) read += popRow('. Each square takes the colour of the industry class with the most revenue at those locations, including revenue from firms on the five lists');
       note = `In ${y}${y === 2025 ? '*' : ''}, which industry earned the most revenue in each cell? The map compares nominal revenue across divisions for located firms whose statements report positive revenue. Names follow NACE Rev. 2, which shares its two-digit codes with OKVED 2.`;
     } else if (L === 'lists') {
-      // Three classes, the ones listClass draws (ramp5[2], [3], [4]), each with its cell count; 1 to 4 members show no count.
+      // The three displayed sanctions-list classes, each with its cell count; 1 to 4 members show no count.
       const grid25 = c25[2021] && alpha25(c.k) >= 0.5, counts = grid25 ? list25Counts : listClassCounts;
       title = `<b>Sanctions-list members, 2021</b> <span class="u">(${grid25 ? '25' : '100'} km)</span>`;   // the grid size as a unit phrase (round 10)
-      html = ['5–19', '20–49', '≥ 50'].map((lab, i) => `<div class="row">${bar(theme.ramp5[i + 2])}${lab} located members (${fmt.int(counts[i + 1])} cells)</div>`).join('');
+      html = ['5–19', '20–49', '≥ 50'].map((lab, i) => `<div class="row">${bar(theme.listColours[i + 1])}${lab} located members (${fmt.int(counts[i + 1])} cells)</div>`).join('');
       note = 'Each cell shows how many sanctions-list members it had in 2021. Hover to see the count for the government strategic list as well. Membership stays fixed across years. The map hides counts of 1 to 4 for each list.';
     } else if (L === 'fin') {
-      const labels = ['≤ −20%', '−20 to −10%', '−10 to 0%', '0 to +10%', '+10 to +20%', '> +20%'];
-      title = '<b>Median real revenue, 2024 against 2021</b>';
-      html = [5, 4, 3, 2, 1, 0].map(i => `<div class="row">${bar(theme.change6[i])}${labels[i]}</div>`).join('');
+      const labels = ['&lt; −20%', '−20 to &lt; −10%', '−10 to &lt; 0%', '0 to &lt; +10%', '+10 to &lt; +20%', '+20 to &lt; +40%', '≥ +40%'];
+      title = '<b>Change in the cell’s median real revenue, 2024 against 2021</b>';
+      html = [6, 5, 4, 3, 2, 1, 0].map(i => `<div class="row">${bar(theme.cellsRevenue[i])}${labels[i]}</div>`).join('');
       note = 'In both 2021 and 2024, at least 50 firms from the 2021 cash sample must report usable revenue in the cell. Which firms report can change.' + (c.k >= 1.5 ? ' 100 km cells are this layer’s finest resolution.' : '');
     }
     if (state.mode === 'cells' && grpLayer() && !GRP) {
@@ -1717,7 +1940,7 @@ void main() {
       }
     }
     { const y = microYear(); if (MICRO_LAYERS.has(L) && microA(c.k, y) >= 0.5) {
-      const b = mosaicCache.get(y + '|1'), d = firmYears.get(y), bx = Math.floor(km.x), by = Math.floor(km.y), j = b.idx.get(binKey(bx, by));
+      const b = mosaicCache.get(y + '|1'), d = currentFirmData(y), bx = Math.floor(km.x), by = Math.floor(km.y), j = mosaicIndex(b, bx, by);
       Object.assign(out, { grid: 1, origin: [0, 0], micro: true, yearShown: y, n: null });
       if (j !== undefined) { Object.assign(out, { j, n: b.n[j], p: b.p[j], a: b.a[j], f: b.f[j] }); if (L === 'industry') out.lead = binLeader(b, j, d); }
       return out;
@@ -1767,12 +1990,12 @@ void main() {
   // The firm's share of the revenue of every firm at its coordinate pair, from its most recent statement with a value up to
   // the slider's year; the year is named when it is not the slider's (the author's correction, 25 October 2026).
   function listedShare(i) {
-    if (!TRN.psh) return '';
+    if (!TRN.psh) { requestListedRevenue(); return ''; }
     for (let y = state.year; y >= 2014; y--) { const v = TRN.psh[i * 12 + (y - 2014)]; if (v >= 0) { const t = v >= 100 ? `${Math.round(v / 10)}%` : v >= 1 ? `${(v / 10).toFixed(1)}%` : '<0.1%'; return ` (${num(t)} of ${y === state.year ? '' : num(y) + ' '}revenue here)`; } }
     return '';
   }
   function listedRevenue(i, year) {   // the most recent statement's revenue up to the year, in millions of nominal rubles (the detail view)
-    if (!TRN.rev_m) return '';
+    if (!TRN.rev_m) { requestListedRevenue(); return ''; }
     for (let y = year; y >= 2014; y--) { const v = TRN.rev_m[i * 12 + (y - 2014)]; if (v === v) return `revenue ${y}: ${fmt.int(Math.round(v))} mn rubles`; }
     return '';
   }
@@ -1949,12 +2172,15 @@ void main() {
   // can arrive in transit; build 1 km squares only for the view that actually settles.
   function requestYearDetail(year, target = state.cam, settled = false) {
     if (!detailEnabled) return Promise.resolve();
-    if (state.mode === 'firms') return ensureYear(year);
+    if (state.mode === 'firms') return ensureFirmView(year,target);
     const layer = state.layer, shownYear = layerOf(layer).year ?? year;
-    const jobs = [ensureLayerBase(layer, shownYear, target.k), ensureLayerGrid(layer, shownYear)];
+    const jobs = [ensureLayerBase(layer, shownYear, target.k)];
+    const city = densityCityAt(layer, year, target);
+    if (city) jobs.push(requestGrid('densityCity', city));
+    if (layer !== 'industry' || alpha25(target.k) > 0) jobs.push(ensureLayerGrid(layer, shownYear));
     if (layer === 'shared' && target.k >= 1.2) jobs.push(ensureSharedCity(shownYear));
     if (FIRMS_OK && MICRO_LAYERS.has(layer) && target.k >= 1.2) {
-      jobs.push(settled ? ensureMicro(shownYear) : ensureYear(shownYear));
+      jobs.push(shownYear === 2024 || settled ? ensureMicro(shownYear) : ensureYear(shownYear));
     }
     return Promise.all(jobs);
   }
@@ -1963,7 +2189,10 @@ void main() {
   function scheduleMapDetail(target, settled = true, retry = false) {
     if (!detailEnabled) return;
     const detailed = target.k >= 1.2 && (MICRO_LAYERS.has(state.layer) || state.layer === 'shared');
-    const key = [state.mode, state.layer, state.year, detailed, detailed && settled, needsDensity(state.layer, state.year, target.k)].join('|');
+    const industryDetail = state.layer === 'industry' && alpha25(target.k) > 0;
+    const covered = state.mode === 'firms' && state.year === 2024 ? tileBounds(target)?.key || 'nationwide' : '';
+    const city = state.mode === 'cells' ? densityCityAt(state.layer, state.year, target) : null;
+    const key = [state.mode, state.layer, state.year, covered, industryDetail, detailed, detailed && settled, needsDensity(state.layer, state.year, target.k), city].join('|');
     if (!retry && key === lastDetailDemand) return;
     lastDetailDemand = key;
     const retryOnNextAction = () => { if (lastDetailDemand === key) lastDetailDemand = ''; };
@@ -2095,7 +2324,7 @@ void main() {
   // with the other figures when the camera moves under a still cursor.
   let viewFirms = null;
   function countFirmsInView() {
-    const d = state.mode === 'firms' ? firmYears.get(state.year) : null; if (!d) { viewFirms = null; return null; }
+    const d = state.mode === 'firms' ? currentFirmData(state.year) : null; if (!d) { viewFirms = null; return null; }
     const c = cam(), k = c.k, x0 = (c.cx - c.ox / k) * 1000, x1 = (c.cx + (stage.width - c.ox) / k) * 1000, y0 = (c.cy - (stage.height - c.oy) / k) * 1000, y1 = (c.cy + c.oy / k) * 1000;
     let n = 0; const i0 = lowerBound(d.x, x0), i1 = lowerBound(d.x, x1), Y = d.y, N = d.nn; for (let i = i0; i < i1; i++) { const yv = Y[i]; if (yv >= y0 && yv <= y1) n += N[i]; }
     if (TRN) { const yi = state.year - 2014; for (let i = 0; i < TRN.n; i++) { if (TRN.filed[i][yi] === '-') continue; const xm = TRN.x[i] * 1000, ym = TRN.y[i] * 1000; if (xm >= x0 && xm <= x1 && ym >= y0 && ym <= y1) n++; } }
@@ -2919,8 +3148,20 @@ void main() {
   const normName = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   let findKeys = null, findPin = -1, found = null, foundRaf = 0, foundTimer = 0;
   const findIndex = () => findKeys || (findKeys = Array.from({ length: TRN.n }, (_, i) => { const a = normName(TRN.name[i]), b = TRN.name_filed ? normName(TRN.name_filed[i]) : ''; return a ? ' ' + a + (b && b !== a ? ' | ' + b : '') + ' ' : ''; }));
+  function initialFindItems() {
+    const items = [], names = new Set();
+    for (let i = 0; i < TRN.n && items.length < FIND_MAX; i++) {
+      const name = TRN.name[i];
+      if (!name || names.has(name) || TRN.filed[i][state.year - 2014] === '-') continue;
+      names.add(name);
+      items.push(i);
+    }
+    return items;
+  }
   function findMatches(q) {
-    const qn = normName(q); if (qn.length < 2 || !TRN || !TRN.name) return [];
+    const qn = normName(q); if (!TRN || !TRN.name) return [];
+    if (!q.trim()) return initialFindItems();
+    if (qn.length < 2) return [];
     const toks = qn.split(' '), keys = findIndex(), hits = [];
     for (let i = 0; i < TRN.n; i++) { const k = keys[i]; if (!k) continue; const at = k.indexOf(' ' + qn); let score; if (at === 0) score = 0; else if (at > 0) score = 1; else if (k.indexOf(qn) >= 0) score = 2; else if (toks.length > 1 && toks.every(t => k.indexOf(t) >= 0)) score = 3; else continue; hits.push([score, TRN.name[i].length, i]); }
     hits.sort((u, v) => u[0] - v[0] || u[1] - v[1] || TRN.name[u[2]].localeCompare(TRN.name[v[2]]) || u[2] - v[2]);
@@ -2933,15 +3174,33 @@ void main() {
     findList.innerHTML = findOpen && findItems.length ? findItems.map((i, j) => { const rg = TRN.regions && TRN.reg ? TRN.regions[TRN.reg[i]] : ''; return `<button type="button" tabindex="-1" role="option" class="fo${j === findActive ? ' on' : ''}" id="fo-${j}" data-i="${i}" aria-selected="${j === findActive}">${listedGlyph(i, state.year)}${listedName(i)}<span class="fm">${listedYear(i)}${rg ? ' · ' + esc(rg) : ''}</span></button>`; }).join('')
       : q.length >= 2 ? '<div class="none">No matching name on the five lists</div>' : '';
     const open = !!findList.innerHTML; findList.hidden = !open; findInput.setAttribute('aria-expanded', String(open));
-    if (open && findActive >= 0) { findInput.setAttribute('aria-activedescendant', 'fo-' + findActive); const el = $('fo-' + findActive); if (el) el.scrollIntoView({ block: 'nearest' }); } else findInput.removeAttribute('aria-activedescendant');
+    if (open && findActive >= 0) { findInput.setAttribute('aria-activedescendant', 'fo-' + findActive); const el = $('fo-' + findActive); if (el) {
+      if (el.offsetTop < findList.scrollTop) findList.scrollTop = el.offsetTop;
+      else if (el.offsetTop + el.offsetHeight > findList.scrollTop + findList.clientHeight)
+        findList.scrollTop = el.offsetTop + el.offsetHeight - findList.clientHeight;
+    } } else findInput.removeAttribute('aria-activedescendant');
   }
   function closeFind() { findOpen = false; findItems = []; findActive = -1; renderFind(); }
   function chooseFind(i) { findInput.value = TRN.name[i]; closeFind(); findInput.blur(); { const r = wrap.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight + 1) wrap.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' }); } return findFirm(i); }   // on the phone layout the card sits below the map: the map comes into view for the flight
   if (!TRN || !TRN.name) $('find').hidden = true;
   else {
-    findInput.addEventListener('input', () => { findOpen = true; findItems = findMatches(findInput.value); findActive = findItems.length ? 0 : -1; renderFind(); });
+    function openFind() {
+      findOpen = true;
+      findItems = findMatches(findInput.value);
+      findActive = findInput.value.trim() && findItems.length ? 0 : -1;
+      findList.scrollTop = 0;
+      renderFind();
+    }
+    findInput.addEventListener('focus', openFind);
+    findInput.addEventListener('click', () => { if (!findOpen) openFind(); });
+    findInput.addEventListener('input', openFind);
     findInput.addEventListener('keydown', ev => {
-      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { if (!findItems.length) return; ev.preventDefault(); findActive = (findActive + (ev.key === 'ArrowDown' ? 1 : findItems.length - 1)) % findItems.length; renderFind(); }
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { if (!findOpen) openFind();
+        if (!findItems.length) return;
+        ev.preventDefault();
+        const down = ev.key === 'ArrowDown';
+        findActive = findActive < 0 ? (down ? 0 : findItems.length - 1) : (findActive + (down ? 1 : -1) + findItems.length) % findItems.length;
+        renderFind(); }
       else if (ev.key === 'Enter') { ev.preventDefault(); if (findActive >= 0 && findItems[findActive] != null) chooseFind(findItems[findActive]); }
       else if (ev.key === 'Escape') { if (!findList.hidden) { ev.preventDefault(); closeFind(); } else if (findInput.value) { ev.preventDefault(); findInput.value = ''; } }   // the list first, then the text
     });
@@ -2959,6 +3218,7 @@ void main() {
   }
   let finding = false;   // set while the search switches the view, so the switch does not end the pulse it is about to start
   function findFirm(i) {
+    requestListedRevenue();
     endFound(); findPin = -1; finding = true;
     let y = state.year;
     if (TRN.filed[i][y - 2014] === '-') { let best = null; for (let d = 1; d <= 11 && best == null; d++) { if (y - d >= 2014 && TRN.filed[i][y - d - 2014] !== '-') best = y - d; else if (y + d <= 2025 && TRN.filed[i][y + d - 2014] !== '-') best = y + d; } if (best != null) y = best; }
@@ -3207,17 +3467,20 @@ void main() {
     note(open) { setNote(open == null ? null : open ? 'open' : 'closed'); },
     frameCost(n = 20) { const t0 = performance.now(); let mx = 0; for (let i = 0; i < n; i++) { const a = performance.now(); layersDirty(); drawMap({ flight: true }); mx = Math.max(mx, performance.now() - a); } const mean = (performance.now() - t0) / n; drawMap(); return { mean, max: mx }; },
     mode(m) { const b = modesEl.querySelector(`button[data-mode="${m}"]`); if (b) b.click(); return state.mode; },
+    experimentalLight() { return filmLight(cam().k); },
+    experimentalGround() { return mapTheme.land; },
     field() { return useGL() ? glKind : '2d'; },
+    addressCoverage() { const y=state.year,c=cam(),d=currentFirmData(y),bounds=tileBounds(c); return {ready:state.mode==='firms' && !!d, kind:d?.bounds?'tiles':d?'nationwide':'pending',tiles:d?.bounds?tileObjects(d.bounds).length:0,requestedBounds:bounds,viewportKm:[stage.width/c.k,stage.height/c.k],size:[stage.width,stage.height],addressRows:d?.n??null}; },
     fieldRegime() { return Object.assign({ gl: useGL(), error: glError, dotsK: dotsK() }, pixDrawn); },   // the last field draw: the engine and the pixel field's and the dots' weights (round 14)
     // The pixel field against an independent sum (round 14): the CPU engine's cells for the current view, their summed firms and the firms at the coordinate pairs
     // inside the view's cells, which must agree, and on the GPU the share of composed pixels that differ from the CPU's image by more than 2 levels.
     pixelStats() {
-      const d = state.mode === 'firms' ? firmYears.get(state.year) : null; if (!d) return null; const c = cam(), k = c.k, L = state.layer, P = pixelParams(c, L), view = { cx: c.cx, cy: c.cy, k, ox: c.ox, oy: c.oy, W: P.W, H: P.H };
+      const d = state.mode === 'firms' ? currentFirmData(state.year) : null; if (!d) return null; const c = cam(), k = c.k, L = state.layer, P = pixelParams(c, L), view = { cx: c.cx, cy: c.cy, k, ox: c.ox, oy: c.oy, W: P.W, H: P.H };
       const i0 = lowerBound(d.x, (c.cx - c.ox / k - 2 / k) * 1000), i1 = lowerBound(d.x, (c.cx + (stage.width - c.ox) / k + 2 / k) * 1000);
       const S = PixelField.cpuSums(d, view, P.code, i0, i1, POW), C = PixelField.cpuClassify(S, P.code, P.breaks); let sumN = 0, inView = 0, cells = 0;
       for (let y = 1; y < S.H - 1; y++) for (let x = 1; x < S.W - 1; x++) { const j = y * S.W + x; if (S.n[j] > 0) { sumN += S.n[j]; cells++; } }
       const ax = c.ox - c.cx * k, ay = c.oy + c.cy * k, kk = k / 1000; for (let i = i0; i < i1; i++) { const gx = Math.floor(ax + d.x[i] * kk), gy = Math.floor(ay - d.y[i] * kk); if (gx >= 0 && gy >= 0 && gx < P.W && gy < P.H) inView += d.nn[i]; }
-      const colourOf = cls => [P.pal[3 * cls] * 255, P.pal[3 * cls + 1] * 255, P.pal[3 * cls + 2] * 255, P.alpha[cls] * PixelField.LAYER_ALPHA], cpu = PixelField.cpuCompose(C, P.W, P.H, colourOf, P.back.map(v => v * 255));
+      const colourOf = cls => [P.pal[3 * cls] * 255, P.pal[3 * cls + 1] * 255, P.pal[3 * cls + 2] * 255, P.alpha[cls] * PixelField.LAYER_ALPHA], cpu = PixelField.cpuCompose(C, P.W, P.H, colourOf, P.back.map(v => v * 255), P.lit, P.code);
       let gpuDiff = null; if (useGL() && pixKey) { const g = pfGL.readComposed(P); let bad = 0, lit = 0; for (let o = 0; o < g.length; o += 4) { if (g[o + 3] || cpu[o + 3]) lit++; if (Math.max(Math.abs(g[o] - cpu[o]), Math.abs(g[o + 1] - cpu[o + 1]), Math.abs(g[o + 2] - cpu[o + 2]), Math.abs(g[o + 3] - cpu[o + 3])) > 2) bad++; } gpuDiff = { bad, lit, share: lit ? bad / lit : 0 }; }
       const blocks = [0, 0, 0, 0]; for (let j = 0; j < C.size.length; j++) blocks[C.size[j]]++;
       return { k, cells, sumN, inView, blocks, gpuDiff, engine: useGL() ? 'webgl2' : '2d', layer: L, year: state.year };
@@ -3238,7 +3501,7 @@ void main() {
       return { open: d.open, rect: [r.left, r.top, r.width, r.height], map: [m.left, m.top, m.width, m.height], sections: [...d.querySelectorAll('section')].map(x => x.dataset.name), links: [...d.querySelectorAll('a')].map(a => a.href), note: n ? n.textContent : null, alpha: REFS_ALPHA, focus: document.activeElement && document.activeElement.id }; },
     mosaic() { const y = microYear(), b = mosaicCache.get(y + '|1'); return { year: y, ready: microReady(y), level: b ? { count: b.count, sumN: b.sumN } : null, builds: mosaicBuilds, drawn: Object.assign({}, cellsDrawn), state: mosaicState, sets: sqGL ? [...sqGL.sets.keys()] : [], log: drawLog.slice() }; },   // the Cells view's 1 km squares (round 14; round 13's binned Firms view before)
     hoverPixel() { const h = state.hover, p = h && (h.kind === 'pixel' ? h : h.pixel); return p ? { cell: p.cell, n: p.n, a: p.a, p: p.p, size: p.size } : null; },   // the hovered pixel (round 14)
-    pixelSum(gx, gy) { const d = firmYears.get(state.year); if (!d) return null; const c = cam(); let n = 0, a = 0, p = 0; for (let i = 0; i < d.n; i++) { const sx = c.ox + (d.x[i] / 1000 - c.cx) * c.k, sy = c.oy - (d.y[i] / 1000 - c.cy) * c.k; if (Math.floor(sx) === gx && Math.floor(sy) === gy) { n += d.nn[i]; a += d.a[i]; p++; } } return { n, a, p }; },   // every address of the year tested against one CSS pixel, for the audit's independent sum
+    pixelSum(gx, gy) { const d = currentFirmData(state.year); if (!d) return null; const c = cam(); let n = 0, a = 0, p = 0; for (let i = 0; i < d.n; i++) { const sx = c.ox + (d.x[i] / 1000 - c.cx) * c.k, sy = c.oy - (d.y[i] / 1000 - c.cy) * c.k; if (Math.floor(sx) === gx && Math.floor(sy) === gy) { n += d.nn[i]; a += d.a[i]; p++; } } return { n, a, p }; },   // every address of the year tested against one CSS pixel, for the audit's independent sum
     legendSide(v) { if (v != null) { ui.legendRead = v ? 'open' : 'closed'; applyPanels(); } return ui.legendRead === 'open'; },   // the legend's reading side on or off (round 14)
     find(q) { const el = $('findinput'); el.value = q; el.dispatchEvent(new Event('input')); return [...document.querySelectorAll('#findlist .fo[data-i]')].map(b => ({ i: +b.dataset.i, name: TRN.name[+b.dataset.i], text: b.textContent })); },   // the search as typed (round 14)
     findKeys(i) { return findIndex()[i]; },
@@ -3263,13 +3526,15 @@ void main() {
     pulseAt(ms) { if (ms == null) { endPulse(); drawMarks(cam()); return 0; } const m = manualMask(state.year); if (!m.count) return 0; endPulse(); pulse = { t0: performance.now() - ms, mask: m.mask, count: m.count, static: false, at: ms }; setLive(true); drawMarks(cam()); return m.count; },   // a frozen pulse frame at ms, for the comparison pictures; pulseAt(null) clears it
     async ready() {
       const { year, layer, mode } = state, k = state.cam.k;
-      if (mode === 'firms') { await ensureYear(year); return; }
+      if (mode === 'firms') { await ensureFirmView(year); return; }
       const needed = [ensureLayerBase(layer, year, k)];
-      if (k >= 1.5 * kFit()) needed.push(ensureLayerGrid(layer, year));
+      const city = densityCityAt(layer, year, state.cam);
+      if (city) needed.push(requestGrid('densityCity', city));
+      if (alpha25(k) > 0) needed.push(ensureLayerGrid(layer, year));
       if (layer === 'shared' && k >= 1.5) needed.push(ensureSharedCity(year));
       if (MICRO_LAYERS.has(layer) && FIRMS_OK && k >= 1.2) {
         const y = microYear();
-        needed.push(ensureYear(y).then(() => { if (!mosaicCache.has(y + '|1')) { mosaicBins(y, 1); layersDirty(); } }));
+        needed.push(ensureMicro(y));
       }
       await Promise.all(needed); drawMap(); restRefresh(); refreshHover();
       if (cursorChartVisible('cellchart') && pop.cursor) await ensureCursorHistory(pop.cursor);

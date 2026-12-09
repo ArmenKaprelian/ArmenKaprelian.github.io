@@ -19,7 +19,7 @@
 <title>Visibility Atlas ⌜Armen Kaprelian⌟</title>
 <meta name="description" content="Visibility Atlas: which Russian firms stay visible under sanctions, and which do not. Financial statements of Russian firms by place, year and group, 2012 to 2025.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="build" content="local preview 549feb08065f">
+<meta name="build" content="local preview f822bb03f483">
 <style>
 /* The atlas's and the explainer's Geist Mono, served from their own fonts/ folder (round 36, the author's decision of 2 November 2026, in
    place of IBM Plex Mono's fifteen subset files of round 20): Vercel's variable file, one face for every weight the pages use (400, 500 and
@@ -38,7 +38,7 @@
   --stage: #03060E; --band: var(--stage); --bar: #020307; --land: #172A45; --border: #495669; --graticule: #2E333D;   /* the stage a step darker (round 15, the author's item 2: OKLab L 0.122, #060B18 at 0.152 before); the land, the panels and the data colours as they were */
   --ink: #ECEEF1; --muted: #B4C0D0; --dim: #7D889C; --grid: #0D162B; --panel: #091023; --panel-2: #0D162B;
   --accent: #79CDBF; --accent-strong: #C7F8E7; --fall: #F39523; --rise: #79CDBF; --below: #3C4852; --highlight: rgba(121,205,191,0.10);   /* the cyan ramp's steps 4 and 6; the diverging pair's classes 2 and 5 (round 10) */
-  --ind-1: #E8B533; --ind-2: #2882F9; --ind-3: #ED7D43; --ind-4: #4CB3A4; --ind-5: #FBEB87; --ind-6: #E090FD; --ind-7: #9887C7; --ind-8: #ECF4FE; --ind-9: #6D747A;   /* the industry nine (round 10): the author's lit hues moved inside their semantic windows by the validator; the pairs in motion/README.md */
+  --ind-1: #E8B533; --ind-2: #2882F9; --ind-3: #ED7D43; --ind-4: #4CB3A4; --ind-5: #FBF3A1; --ind-6: #F3A1F6; --ind-7: #9887C7; --ind-8: #ECF4FE; --ind-9: #6D747A;   /* the industry nine (round 10): the author's lit hues moved inside their semantic windows by the validator; the pairs in motion/README.md */
   --div-1: #FFB000; --div-2: #F39523; --div-3: #EA7719; --div-4: #50B5AA; --div-5: #79CDBF; --div-6: #A1E4D3; --zero: #6B7482;   /* the signed layers' pair (round 10): declines amber to orange, rises the cyan ramp's steps 3 to 5, the slate for no usable baseline */
   --control: #172A45; --control-on: #1F6F80; --treated: #E31A1C; --font: "Geist Mono", "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
   --cursor: #DB78B1; --cursor-live: #EB9AC6; --context: #9CC466; --context-live: #B9DC8D; --scheme: dark;   /* round 32 (1 November 2026, the author's instruction from a side chat's advice): warmer and a quarter less saturated than round 30's #EE69C0/#F49ED2 and #57CE70/#93E09E, OKLCH 0.70/0.14/346 and 0.77/0.13/128; measured: 6.6:1 and 9.5:1 as text on the panel, 7.1 and 10.1:1 for the stage on their fills, 27 normal, 22 protan and 14 deutan apart, 11.2 and 10.6 from the nearest data colour */
@@ -236,6 +236,7 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 .ctxt { position: relative; flex: 1 1 auto; min-width: 0; height: 24px; line-height: 24px; font-size: 14px; overflow: hidden; pointer-events: auto; display: flex; align-items: center; }
 .ctxt > .lead { display: grid; flex: 1 1 auto; width: auto; max-width: 100%; min-width: 0; height: 24px; color: var(--context); }
 .ctx.narrow .ctxt, .ctx.narrow .ctxt > .lead { height: 48px; font-size: 13px; }   /* 36 characters a line */
+.ctx.narrow .ctxt .compact-industry { line-height: 16px; }
 .ctx.narrow:not(.closed) { height: 58px; padding: 0 6px 0 10px; }
 .ctx.narrow .ctxt .t.tip { text-transform: none; letter-spacing: 0; font-weight: 400; }   /* a tip of up to 68 characters fits two lines in sentence case; in capitals it would need three */
 .ctxt .t:not(.tip) { text-transform: uppercase; letter-spacing: 0.08em; font-weight: 500; }   /* the line in tracked capitals (round 15, the author's decision of 26 October 2026); unit symbols keep their case through .u */
@@ -442,6 +443,7 @@ footer .byfoot { color: var(--muted); display: flex; flex-wrap: wrap; align-item
 footer .byfoot code { font-family: var(--font); color: var(--ink); user-select: all; }
 footer .byfoot a.site { color: var(--cursor); text-decoration: none; border-bottom: 1px solid currentColor; }   /* the author's site (28 October 2026), styled as the REFERENCES links */
 footer .byfoot a.site:hover, footer .byfoot a.site:focus-visible { color: var(--cursor-live); outline: none; }
+footer .byfoot a.site:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
 footer .btn.sq, .refs .btn.sq { width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; vertical-align: middle; }   /* round 32 (1 November 2026): the REFERENCES panel's copy button had the class and no rule, so its glyph collapsed to an empty box */
 footer .btn.sq svg, .refs .btn.sq svg { width: 14px; height: 14px; display: block; }
 footer .copied { color: var(--muted); }
@@ -596,7 +598,7 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
 <script src="data/cellsyears.js"></script>
 <script src="data/atlas-grids.js" onerror="this.remove()"></script>
 <script src="data/regions.js" onerror="this.remove()"></script>
-<script src="data/treatednational.js" onerror="this.remove()"></script>
+<script src="data/treatednational-core.js" onerror="this.remove()"></script>
 <script src="data/profiles.js" onerror="this.remove()"></script>   <!-- the profiles' counts and medians (round 15, item 9, M12) -->
 <script src="data/insights.js" onerror="this.remove()"></script>   <!-- the profiles' researched insights (round 16, the author's audit of 27 October 2026) -->
 <script src="data/glossary.js" onerror="this.remove()"></script>   <!-- the REFERENCES panel's DEFINITIONS (round 16, the author's pick of 27 October 2026) -->

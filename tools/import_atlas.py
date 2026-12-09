@@ -110,6 +110,18 @@ def asset_plan(root, page, site):
             base = Path(name).parent if name.endswith('.css') else Path('.')
             path = within(root, str(base / ref))
             required.add(str(path.relative_to(root)))
+    if 'js/atlas-address-tiles.js' in required:
+        # Dynamically selected city files, the annual dictionary, and the two
+        # original data twins used by earlier browser sessions.
+        inventory = 'data/display-files.json'
+        names = json.loads(within(root, inventory).read_text())
+        if not isinstance(names, list) or len(names) != len(set(names)):
+            raise ValueError('Invalid Atlas display-file inventory')
+        for name in names:
+            if not isinstance(name, str) or not re.fullmatch(r'data/(?:[a-z0-9-]+/)*[a-z0-9-]+\.(?:json|js|bin\.gz)', name):
+                raise ValueError(f'Unexpected display-file path: {name!r}')
+            within(root, name)
+        required.update([inventory, *names])
     manifest_text = within(root, 'data/firms.js').read_text(encoding='utf-8')
     match = re.search(r'window\.MOTION_DATA(?:\["firms"\]|\.firms)\s*=\s*', manifest_text)
     if not match:

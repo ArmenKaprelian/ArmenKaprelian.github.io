@@ -627,14 +627,39 @@
     const a = Math.abs(v) * (unit === 'million' ? 1000 : 1), d = ledgerDec(v, unit), t = a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
     return (v < 0 ? '\u2212' : '+') + t + '\u00A0'.repeat(d === 0 ? (most ? most + 1 : 0) : most - d);
   }
-  function ledgerHTML(I, y) {
-    let h = '<div class="led' + (LEDGER ? ' ledger' : '') + '">'; const unit = ledgerUnit(I), most = Math.max(0, ...I.rows.map(r => ledgerDec(r.v, unit)));
-    for (const who of ['f', 'o']) {
-      const rows = I.rows.filter(r => r.who === who); if (!rows.length) continue;
-      h += '<span class="g">' + WHO(y)[who] + '</span>';
-      for (const r of rows) h += '<i' + (r.hollow ? ' class="h" style="color:' : ' style="background:') + r.tone + '"></i><span class="n">' + r.name + ' <small>' + firmsOf(r) + '</small></span><span class="f">' + firmsOf(r) + '</span><span class="v ' + (r.v < 0 ? 'lo' : 'hi') + '">' + (LEDGER ? '<span class="vl">' + ledgerAmt(r.v, unit, most) + '</span><span class="vw">' + K.rub(r.v, true) + '</span>' : K.rub(r.v, true)) + '</span>';      // the count stands twice: after the name in the wide form, and on the line under it, beside the amount, in the narrow form. The page's style shows one of the two
+  // The tooltip and the ledger use the same recorded amounts. Pooled lines disclose no endpoints.
+  function recordedSales(r, y0, y1) {
+    if (r.pooled) return '';
+    const sales = (year, value) => year + ' sales <span class="sale-amount">' + K.rub(value) + '</span>';
+    if (r.kind === 'e') return sales(y1, r.e);
+    const opening = sales(y0, r.s);
+    return r.kind === 'd' ? opening + '<br>' + sales(y1, r.e) : opening + ', none recorded in ' + y1;
+  }
+  function renderLedger(I, y, code) {
+    const root = $('o-lines'), key = y[0] + ':' + code;
+    if (root.dataset.ledger !== key) {
+      let h = '<div class="led' + (LEDGER ? ' ledger' : '') + '">';
+      for (const who of ['f', 'o']) {
+        const rows = I.rows.filter(r => r.who === who); if (!rows.length) continue;
+        h += '<span class="g">' + WHO(y)[who] + '</span>';
+        for (const r of rows) {
+          const name = r.name + ' <small>' + firmsOf(r) + '</small>';
+          const sales = recordedSales(r, y[0], y[1]);
+          const label = sales ? '<details class="n"><summary>' + name + '</summary><div class="endpoints">Recorded sales in 2021 rubles<br>' + sales + '</div></details>' : '<span class="n">' + name + '</span>';
+          h += '<i' + (r.hollow ? ' class="h"' : '') + '></i>' + label + '<span class="f">' + firmsOf(r) + '</span><span class="v"></span>';
+        }
+      }
+      root.innerHTML = h + '</div>';
+      root.dataset.ledger = key;
     }
-    return h + '</div>';
+    // Only the change and its color vary with the slider. Keep each native disclosure and its focus.
+    const values = root.querySelectorAll('.led > .v'), icons = root.querySelectorAll('.led > i');
+    const unit = ledgerUnit(I), most = Math.max(0, ...I.rows.map(r => ledgerDec(r.v, unit)));
+    I.rows.forEach((r, i) => {
+      icons[i].style[r.hollow ? 'color' : 'backgroundColor'] = r.tone;
+      values[i].className = 'v ' + (r.v < 0 ? 'lo' : 'hi');
+      values[i].innerHTML = LEDGER ? '<span class="vl">' + ledgerAmt(r.v, unit, most) + '</span><span class="vw">' + K.rub(r.v, true) + '</span>' : K.rub(r.v, true);
+    });
   }
   // The Window control shows the years. Only the sales change varies in the caption.
   let captionPeriod;
@@ -679,7 +704,7 @@
     if (one) {
       const r = S.by[state.sel], N = netPercent(one, r);
       $('o-name').textContent = K.title(state.sel); $('o-code').textContent = state.sel + ' · ' + K.division(r.d) + ' · ' + y0 + ' sales ' + K.rub(r.base) + ' rubles';
-      $('o-lines').innerHTML = ledgerHTML(one, [y0, y1]); if (LEDGER && $('o-unit')) { $('o-unit').hidden = false; $('o-unit').textContent = ledgerUnit(one) + ' rubles'; }
+      renderLedger(one, [y0, y1], state.sel); if (LEDGER && $('o-unit')) { $('o-unit').hidden = false; $('o-unit').textContent = ledgerUnit(one) + ' rubles'; }
       $('o-why').hidden = !one.why; $('o-why').textContent = one.why;      // said only while a combined line is on screen
       $('o-net').innerHTML = 'Each bar on the scale is one line of this list. Together they come to ' + K.pts(N, true) + '% of the industry’s ' + y0 + ' sales, with firms that have no ' + y1 + ' statement ' + (k >= 0.996 ? 'left out' : k <= 0.004 ? 'adding nothing to the closing total' : 'taken to have kept ' + Math.round(100 * k) + '%') + '.';
     }
@@ -700,7 +725,11 @@
     else if (state.sel) { state.sel = null; focus.set(0, 0.6); retilt(0.6); find.clear(); }      // the industry stays drawn while it shrinks back
     tile.hide(); sync(); K.touch();
   }
-  const close = () => { if (state.sel) select(null); };
+  const close = () => {
+    const ledgerFocused = $('o-lines').contains(document.activeElement);
+    if (state.sel) select(null);
+    if (ledgerFocused) $('findinput').focus();
+  };
   $('keep').addEventListener('input', e => setKeep(+e.target.value / 100));
   $('rz').addEventListener('click', () => setKeep(0, 0.9)); $('ro').addEventListener('click', () => setKeep(1, 0.9));
   $('mr').addEventListener('click', () => setMode('r')); $('mi').addEventListener('click', () => setMode('i'));
@@ -749,7 +778,7 @@
     const b = at(x, y); canvas.style.cursor = b && !b.band ? 'pointer' : ''; if (!b || tilt.moving) return tile.hide();
     const y1 = YEARS[b.win][1], y0 = YEARS[b.win][0], r = SETS[b.win].by[b.c];
     if (b.band) {
-      const q = b.band, sales = q.pooled ? '' : (q.kind === 'd' ? y0 + ' sales <span class="f">' + K.rub(q.s) + '</span><br>' + y1 + ' sales <span class="f">' + K.rub(q.e) + '</span>' : q.kind === 'e' ? y1 + ' sales <span class="f">' + K.rub(q.e) + '</span>' : y0 + ' sales <span class="f">' + K.rub(q.s) + '</span>, none recorded in ' + y1);
+      const q = b.band, sales = recordedSales(q, y0, y1);
       const measure = q.increase && state.keep > 0 ? 'Change at this setting' : 'Recorded change';
       return tile.show('<b>' + (q.bar || q.name) + '</b>' + (q.bar ? '' : '<span class="code">' + WHO([y0, y1])[q.who] + '</span><br>') + firmsOf(q) + (sales ? '<br>' + sales : '') + '<br>' + measure + ' <span class="f">' + K.rub(q.v, true) + '</span>'
         + (q.pooled ? '<br><span class="code">' + (q.few ? WHY.group : WHY.joined) + '</span>' : ''), x, y);

@@ -27,6 +27,13 @@
   .led i { display: block; width: 10px; height: 10px; align-self: center; }
   .led i.h { border: 2px solid currentColor; }
   .led .n { color: var(--ink); } .led .n small { display: inline; color: var(--dim); font-size: 12px; white-space: nowrap; }
+  .led summary { display: block; position: relative; cursor: pointer; }
+  .led summary::-webkit-details-marker { display: none; }
+  .led summary::before { content: '▸'; position: absolute; right: 100%; margin-right: 1px; color: var(--cursor); font-size: 10px; }
+  .led details[open] summary::before { content: '▾'; }
+  .led summary:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
+  .led .endpoints { margin: 3px 0; color: var(--muted); }
+  #tile .sale-amount { color: var(--context); }
   .led .v { font-weight: 700; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .led .v.lo { color: var(--fall); } .led .v.hi { color: var(--rise); }
   .led .f { display: none; }

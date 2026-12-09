@@ -5,6 +5,7 @@ window.WIM = (() => {
   // The split into k lines. A split is even when its shortest line is at least 0.7 of its longest. Among even splits the one with
   // the shortest longest line is taken (it sets the largest type), then the one with the longest shortest line. If no split into
   // k lines is even, the same order picks among the rest.
+  // A previously cached chapter can still load this script without its build-time breaks.
   function cut(ws, k, ends) {
     let best = null; ends = ends || [];
     const go = (i, left, acc, stub) => {
@@ -17,14 +18,24 @@ window.WIM = (() => {
     };
     go(0, k, [], false); return best;
   }
+  function fromBreaks(words, breaks) {
+    const ends = [...breaks, words.length];
+    const lines = ends.map((end, i) => words.slice(i ? ends[i - 1] : 0, end));
+    const lengths = lines.map(len), L = Math.max(...lengths), m = Math.min(...lengths);
+    return { lines, L, m, even: m >= 0.7 * L };
+  }
   const candidates = new WeakMap();
-  function fit(block) {
+  function measure(block, w = block.clientWidth) {
     const c1 = block.querySelector('.c1'); if (!c1) return null;
+    if (!w) return null;
+    const cs = getComputedStyle(c1);
+    return { block, c1, w, room: w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2 };
+  }
+  function applyFit({ block, c1, w, room }) {
     if (!c1.dataset.one) c1.dataset.one = c1.textContent.trim();
     const one0 = c1.dataset.one, n = one0.length, WORDS = one0.split(' ').filter(Boolean), ENDS = (c1.dataset.ends || '').split(',').filter(Boolean).map(Number);
-    const w = block.clientWidth; if (!w) return null;
     c1.classList.remove('stacked'); c1.textContent = one0; c1.style.fontSize = '';
-    const cs = getComputedStyle(c1), room = w - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2, one = Math.floor(10 * room / (0.6 * n)) / 10;
+    const one = Math.floor(10 * room / (0.6 * n)) / 10;
     // The first sentence of Nothing to Declare is the model for the size. REF is its length, and ref is the size at which it fills this block on
     // one line. Where that is 26 px or more (a wide block), no other block's sentence is set larger than that line would be, and a
     // sentence that would be under three quarters of it on one line is cut into lines. So the blocks of a page stay within a
@@ -39,10 +50,18 @@ window.WIM = (() => {
     const tried = [];
     let cached = candidates.get(block);
     if (!cached || cached.sentence !== one0 || cached.ends !== c1.dataset.ends) {
+      const breaks = c1.dataset.lineBreaks ? JSON.parse(c1.dataset.lineBreaks) : [];
       cached = {sentence: one0, ends: c1.dataset.ends, byCount: new Map()};
+      breaks.forEach((indices, i) => cached.byCount.set(i + 2, fromBreaks(WORDS, indices)));
       candidates.set(block, cached);
     }
-    for (let k = 2; k <= Math.min(6, WORDS.length); k++) { if (!cached.byCount.has(k)) cached.byCount.set(k, cut(WORDS, k, ENDS)); const q = cached.byCount.get(k); if (!q) continue; q.s = Math.min(most, Math.floor(10 * room / (0.6 * q.L)) / 10); q.k = k; tried.push(q); if (q.s >= aim(k) && q.even) break; }
+    for (let k = 2; k <= Math.min(6, WORDS.length); k++) {
+      if (!cached.byCount.has(k)) cached.byCount.set(k, cut(WORDS, k, ENDS));
+      const q = cached.byCount.get(k);
+      q.s = Math.min(most, Math.floor(10 * room / (0.6 * q.L)) / 10);
+      q.k = k; tried.push(q);
+      if (q.s >= aim(k) && q.even) break;
+    }
     const pick = tried.find(q => q.s >= aim(q.k) && q.even) || tried.find(q => q.s >= aim(q.k) && q.m >= 0.5 * q.L) || tried.slice().sort((x, y) => y.s - x.s)[0];
     // On a phone, a sentence too long for six lines at 15 px, the size of the text under a head, keeps 15 px and takes the browser's own line breaks.
     if (small && pick.s < 15) { c1.style.fontSize = '15px'; return { lines: 0, size: 15, room: Math.round(room) }; }
@@ -50,13 +69,21 @@ window.WIM = (() => {
     c1.innerHTML = pick.lines.map(ws => { const m = len(ws), extra = (room - 0.6 * pick.s * m) / m; return '<span class="ln"' + (extra > 0.05 && extra <= 0.09 * pick.s ? ' style="letter-spacing:' + extra.toFixed(2) + 'px"' : '') + '>' + ws.join(' ') + '</span>'; }).join(' ');
     return { lines: pick.lines.length, size: pick.s, room: Math.round(room) };
   }
+  function fit(block) {
+    const box = measure(block);
+    return box && applyFit(box);
+  }
   const seen = new WeakMap();
   function fitAll() {
-    const out = [];
+    const boxes = [];
+    // Horizontal padding depends only on container width. Read every affected
+    // box before changing the first headline, so the browser can lay them out together.
     document.querySelectorAll('.wim').forEach(b => {
       const w = b.clientWidth; if (seen.get(b) === w && b.querySelector('.c1') && b.querySelector('.c1').style.fontSize) return;
-      seen.set(b, w); const f = fit(b); if (f) out.push(f);
+      seen.set(b, w);
+      const box = measure(b, w); if (box) boxes.push(box);
     });
+    const out = boxes.map(applyFit);
     return out;
   }
   function start() {

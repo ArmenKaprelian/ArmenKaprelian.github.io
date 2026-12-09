@@ -1,7 +1,7 @@
 /* Home page additions to the site's shared stylesheet. */
 .visual { border: 0; }
 .visual::before, .visual::after, .index .label::before,
-.index a:focus-visible .label::before, .index a:hover .label::before { content: none; }
+.index a:hover:not(:focus-visible) .label::before { content: none; }
 .route-window { display: none; }
 .home .content .id { align-items: center; }
 .home .content .top h1 { font-size: clamp(28px,2.85vw,43px); letter-spacing: .01em; }
@@ -20,7 +20,7 @@
 .index a:is(:hover,:focus-visible,:active) .n, .index a[data-on] .n { color: var(--cursor-live); }
 /* Only the dividers between rows dim when a row is selected. */
 .index:has(a[data-on]) { --fade: 48%; }
-.index:has(a[data-on]) a:not([data-on]) > * { opacity: var(--fade); }
+.index:has(a[data-on]) a:not([data-on]) > :not(.n) { opacity: .65; }
 .index:has(a[data-on]) a + a { border-top-color: color-mix(in srgb, var(--dim) calc(.38 * var(--fade)), transparent); }
 .photo .caption-space { position: absolute; bottom: 100%; width: 100%; margin: 0; padding: 0 clamp(22px,2.8vw,45px) 16px; color: var(--muted); }
 .caption-space p { margin: 0; }

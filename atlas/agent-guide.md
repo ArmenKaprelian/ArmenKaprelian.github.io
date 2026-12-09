@@ -1,6 +1,6 @@
 # Visibility Atlas: a guide for AI agents
 
-Rebuilt from the atlas’s data when the atlas was published on 8 December 2026.
+Rebuilt from the atlas’s data when the atlas was published on 9 December 2026.
 
 The Visibility Atlas shows which Russian firms have financial statements in the public archive. Open the map at https://armenkaprelian.com/atlas/ and use this guide to help a reader find a place, interpret a number, or check a finding against the dissertation. Cite a numbered paragraph when you answer, for example, “guide 5.3.”
 
@@ -59,7 +59,7 @@ The Visibility Atlas shows which Russian firms have financial statements in the 
 
 2.16. **The 2021 cash sample.** The 1,503,173 eligible nonfinancial firms in this sample reported positive sales, positive assets, and cash on 2021 statements with no anomaly flag. They remain in the sample even if they later stop filing or leave the register.
 
-2.17. **When the map shows a number.** In the Cells view, a cell, square, or region needs at least 50 firms for the map to show a share. Grey indicates too few firms. The map withholds counts below 5 for individual lists in a cell. In 250 m city cells and 5 km density cells it reports counts below 10 as “fewer than 10.” The Firms view and 1 km squares give exact counts. The Firms view also gives the share with a statement at each location.
+2.17. **When the map shows a number.** In the Cells view, a cell, square, or region needs at least 50 firms for the map to show a share. The legend identifies cells with too few firms. The shared-locations layer outlines these cells. The map withholds counts below 5 for individual lists in a cell. In 250 m city cells and 5 km density cells it reports counts below 10 as “fewer than 10.” The Firms view and 1 km squares give exact counts. The Firms view also gives the share with a statement at each location.
 
 2.18. **City windows.** GO TO offers 22 cities (8.4). Each window is a square around a city. The information box gives its name and size, for example, “Moscow window, 90 by 90 km.” These windows have 250 m cells for 2021 and 1 km squares on the layer for locations shared by 100 or more firms.
 
@@ -89,13 +89,13 @@ The legend has its own **i** button. The triangles collapse and expand the cards
 
 4.1. In the LAYER card, use VIEW to switch between CELLS and FIRMS.
 
-4.2. **CELLS** groups firms into grid cells. Change: state-related groups them by region instead. As you zoom in, the grid can change from 100 km cells to 25 km cells, 1 km squares, and 250 m cells in city windows. The available sizes depend on the layer (5). Match the colour to the legend to read the range containing the cell’s value. For shares, grey means fewer than 50 firms (2.17).
+4.2. **CELLS** groups firms into grid cells. Change: state-related groups them by region instead. As you zoom in, the grid can change from 100 km cells to 25 km cells, 1 km squares, and 250 m cells in city windows. The available sizes depend on the layer (5). Match the colour to the legend to read the range containing the cell’s value. The legend identifies cells with fewer than 50 firms (2.17).
 
 4.3. **FIRMS** maps registered addresses for the selected year. It groups located eligible firms on no list by their house- or street-level coordinates and shows each located firm on the five lists separately (4.5). NOTE gives the totals. In 2024, the map shows 2,884,476 firms on no list at 687,806 locations and 4,194 firms on the five lists. In 2021, it shows 3,078,593 firms on no list at 692,057 locations and 4,034 firms on the five lists.
 
 4.4. **Pixels and dots.** When you zoom out, each screen pixel combines the firms on no list at all addresses it covers. The legend gives the distance a pixel spans. Blocks 2 pixels wide mark concentrations of 10–99 firms. Blocks 3 pixels wide mark 100 or more. As you zoom in, the map switches to dots, usually starting at 20 pixels per kilometre and earlier on small screens. Each dot represents one location. Larger dots represent more firms.
 
-4.5. **Firms on the five lists.** Before the year assigned on the map (2.8), a firm has a grey mark with a red rim. From that year on, solid red means the firm has a statement for the selected year. A hollow red mark means its statement is absent. Point to a mark to see the firm’s name (6.5).
+4.5. **Firms on the five lists.** Before the year assigned on the map (2.8), a firm has a thin red rim. Its fill follows its statement status or revenue-change class on those two layers and uses a neutral colour on other layers. From that year on, solid red means the firm has a statement for the selected year. A hollow red mark means its statement is absent. Point to a mark to see the firm’s name (6.5).
 
 4.6. **What the colours mean in FIRMS.** Statement share by year shows the share with a statement in each pixel or at each location. Median revenue change shows how firms’ revenue changed (5.6). Leading industry by year shows the leading industry class (5.7). The other layers measure groups of firms in cells. In FIRMS, their pixels vary in brightness with the number of firms. Once you zoom in to see individual locations, all of them use the same colour.
 
@@ -124,17 +124,17 @@ A cell needs at least 50 located firms in each year. At 100 km, 658 cells qualif
 
 The Atlas assigns a colour to regions with at least 50 state-related firms in each year. Amber marks declines and cyan marks increases. The six ranges are more than +20, +10 to +20, 0 to +10, −10 to 0, −20 to −10, and −20 percentage points or less. The legend counts the regions in each range and those shown in grey. Point to a region for both years’ counts and shares. UNDER THE CURSOR gives the comparison in rows and displays a note in place of a chart.
 
-5.5. **Usable 2021 accounts** (REVENUE). Each 100 km cell shows what share of its located eligible firms entered the 2021 cash sample (2.16 and Figure 2.9). The Atlas ranks cells with at least 50 located eligible firms by this share and divides them into five groups. The legend rounds the ranges to 5–33%, over 33–38%, over 38–43%, over 43–48%, and over 48–68%. The cell comparison in 5.6 uses the same cash sample.
+5.5. **Usable 2021 accounts** (REVENUE). Each 100 km cell shows what share of its located eligible firms entered the 2021 cash sample (2.16 and Figure 2.9). Figure 2.9 uses the same five bands for the cash and inventory samples. The four cutoffs divide the pooled distribution of both shares across the 667 cells with at least 50 located eligible firms. In each of these cells the calculation contributes one cash share and one inventory share. The Atlas displays the cash share. Of 3,277,638 located eligible firms, 1,485,591 entered the cash sample. The cutoffs are 33.3%, 38.3%, 43.0%, and 47.6% to one decimal place. A share equal to an unrounded cutoff belongs to the lower band. The cell comparison in 5.6 uses the same cash sample.
 
 5.6. **Median revenue change** (REVENUE). The two views answer different questions.
 
 **CELLS.** How did median real revenue in a 100 km cell change between 2021 and 2024? In each year, at least 50 firms from the fixed 2021 cash sample must report positive sales on statements with no anomaly flag. The median can change because firms’ revenues change or because different firms report. This comparison is descriptive and separate from the Chapter 3 estimates.
 
-The 100 km cell over Moscow had the most firms in the sample. In 2024, the Atlas observed 193,985 of its 271,272 sample firms. Their median real revenue was 27.4% above the cell’s 2021 median. The six ranges are more than +20%, +10% to +20%, 0% to +10%, −10% to 0%, −20% to −10%, and −20% or less.
+The 100 km cell over Moscow had the most firms in the sample. In 2024, the Atlas observed 193,985 of its 271,272 sample firms. Their median real revenue was 27.4% above the cell’s 2021 median. The seven ranges run from declines greater than 20% to gains of 40% or more, with boundaries at −20%, −10%, 0%, +10%, +20%, and +40%. A change on a boundary enters the higher range.
 
-**FIRMS.** How did a firm’s real revenue change relative to other firms? The Atlas first measures each firm’s percentage change from its own 2019–2021 average. It then compares that change with the median change among mapped firms on no list in the selected year. The six ranges are −50% or less, −50% to −20%, −20% to 0%, 0% to +50%, +50% to +150%, and more than +150%.
+**FIRMS.** How did a firm’s real revenue change relative to other firms? The Atlas first measures each firm’s percentage change from its own 2019–2021 average. It then compares that change with the median change among mapped firms on no list in the selected year. Zero means the firm matched that year’s median change. The six ranges, in percentage points, are −50 or less, −50 to −20, −20 to 0, 0 to +50, +50 to +150, and more than +150.
 
-A dot shows the median change at one address. For a pixel that covers several addresses, the Atlas takes the median of the address categories, weighting each address by the number of firms with both a baseline and revenue for the selected year. Blocks are 2 pixels wide for 10–99 such firms and 3 pixels wide for 100 or more. The faint background includes all mapped firms on no list.
+A dot shows the median change at one address. For a pixel that covers several addresses, the Atlas takes the median of the address categories, weighting each address by the number of firms with both a baseline and revenue for the selected year. Blocks are 2 pixels wide for 10–99 such firms and 3 pixels wide for 100 or more. A faint mark identifies a pixel or location with no usable revenue change.
 
 5.7. **Leading industry by year** (REVENUE). The leading division accounts for the largest share of nominal revenue in the cell that year. The calculation includes located eligible firms with a statement and positive revenue. The information box also gives the share of revenue earned by firms on any of the five lists.
 
@@ -160,7 +160,7 @@ Wholesale trade (46) accounted for the largest share of revenue nationally in bo
 
 5.9. **Locations shared by 100+ firms** (COUNTS). Choose a year to see what share of firms in each cell were registered at coordinates shared by at least 100 firms. The calculation covers located eligible firms on no list with a house- or street-level geocode. Less precise coordinates can put many firms at the same city centre even if they registered at different addresses.
 
-Darker cyan indicates a larger share. The legend distinguishes none, under 2.5%, 2.5–5%, 5–10%, 10–20%, and 20% or more. Zoom from 100 km cells to 25 km cells and, in the 22 city windows, to 1 km squares.
+In a cell with at least 50 firms, zero means that none of its firms was at a shared location. Lighter positive bands indicate larger shares. The positive bands start above 0%, at 2.5%, at 5%, at 10%, and at 20%. An outline marks cells with fewer than 50 firms, whose share is withheld. Zoom from 100 km cells to 25 km cells and, in the 22 city windows, to 1 km squares.
 
 The information box and UNDER THE CURSOR compare statement availability at these locations with availability elsewhere in the same cell. The chart follows both groups by year. NOTE gives the national comparison. In the table, “shared” means at least 100 firms at one location. The last two columns give the share of firms in each group with a statement.
 
@@ -253,7 +253,7 @@ Advance the year to see the highlight or press the red button to replay it. In F
 
 8.4. **GO TO.** Select a city name on the small map of Russia to centre the main map on one of the 22 cities. On a phone, use the row of city buttons. Each city's tooltip gives a fact about the place. Use FIND to look up a firm or LINK TO CURRENT VIEW to share the map as you see it (10.4).
 
-8.5. **FIND.** Type at least two letters of a name in Latin or Cyrillic. FIND checks both the short name and the name on file for firms on the five lists. Use the arrow keys to move through the matches and Enter to choose one, or click a match. The Atlas opens FIRMS, changes the year if necessary to show the firm, and centres the map on it. Press Escape to close the results and again to clear the search.
+8.5. **FIND.** Focus the field to browse up to ten list members with records in the selected year. Type at least two letters of a name in Latin or Cyrillic. FIND checks both the short name and the name on file for firms on the five lists. Use the arrow keys to move through the matches and Enter to choose one, or click a match. The Atlas opens FIRMS, changes the year if necessary to show the firm, and centres the map on it. Press Escape to close the results and again to clear the search.
 
 ## 9. Enlarging the chart
 

@@ -34,6 +34,9 @@
 .rail a:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
 @media (hover: hover) { .rail a:hover { color: var(--cursor-live); } }
 .readerbar { position: sticky; top: 0; z-index: 31; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-width: 0; padding: 6px 0; background: var(--stage); border-bottom: 1px solid var(--line); }
+@media (width < 78rem) {
+  .ed :focus-visible { scroll-margin-block-start: calc(var(--reader-height, 57px) + 8px); }
+}
 .reading-section { min-width: 0; font-size: 12px; line-height: 1.35; color: var(--muted); }
 .railbtn { flex: none; min-height: 44px; font: inherit; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--cursor); background: var(--stage); border: 2px solid var(--cursor); border-radius: 0; padding: 7px 10px; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .railbtn[aria-expanded="true"] { color: var(--stage); background: var(--cursor); }
