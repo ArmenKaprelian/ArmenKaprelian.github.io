@@ -6,7 +6,7 @@
   .ways3 a { display: grid; grid-template-rows: auto 1fr; height: 100%; border: 3px solid var(--cursor, #DB78B1); background: var(--panel, #091023); color: inherit; text-decoration: none; }
   .ways3 .shot { display: block; aspect-ratio: 4 / 3; overflow: hidden; border-bottom: 3px solid var(--cursor, #DB78B1); background: var(--stage, #03060E); }
   .ways3 .shot img { display: block; width: 100%; height: 100%; object-fit: contain; }      /* a picture wider than the frame stands whole on the stage's own ground */
-  .ways3 .txt { display: grid; align-content: start; gap: 10px; padding: clamp(12px, 1.2vw, 20px) clamp(14px, 1.4vw, 22px) clamp(14px, 1.4vw, 22px); }
+  .ways3 .txt { display: grid; grid-template-rows: auto auto 1fr auto; align-content: start; gap: 10px; padding: clamp(12px, 1.2vw, 20px) clamp(14px, 1.4vw, 22px) clamp(14px, 1.4vw, 22px); }
   .ways3 .k { font-size: clamp(13px, .8vw, 16px); line-height: 1.4; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .ways3 h2 { margin: 0; font-size: clamp(20px, 1.75vw, 36px); line-height: 1.12; font-weight: 700; color: var(--ink);
     -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, .5) 2px 3px); mask-image: repeating-linear-gradient(to bottom, #000 0 2px, rgba(0, 0, 0, .5) 2px 3px); }

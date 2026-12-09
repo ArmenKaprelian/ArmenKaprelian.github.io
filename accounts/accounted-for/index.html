@@ -37,8 +37,8 @@
   .card p.fig2:last-of-type { margin-bottom: 9px; }
   #key-note { margin-top: 8px; }                           /* the note stands clear of the last row of the key */
   /* The typecraft part approved on 3 December 2026 (the default since round 6, ?craft= switches it off): the two figures that count the hollow marks are set
-     hollow themselves, in the outline of the letters, and larger so that the outline reads. */
-  body.craft-hollow .fig2 b { font-size: 34px; line-height: 1.1; color: var(--panel, #091023); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; letter-spacing: .04em; }      /* the fill is the card's own colour, laid over the inner half of the stroke, so the joins inside a letter do not show */
+     larger. Until 8 December 2026 they were hollow themselves, in the outline of the letters. Since then they are filled. */
+  body.craft-hollow .fig2 b { font-size: 34px; line-height: 1.1; color: var(--ink); letter-spacing: .04em; }      /* filled, with no outline: an outline in the fill's colour closes the openings of the percent sign and the zero */
   body.craft-hollow .fig2 { display: flex; align-items: baseline; gap: 12px; }
   #field-label { position: absolute; bottom: 9px; left: 2.3%; right: 2.3%; color: var(--dim); margin: 0; pointer-events: none; font-size: 11px; font-weight: 500; line-height: 1.25; letter-spacing: .04em; }
   @media (max-width: 760px) { #field-label { bottom: 3px; } }
@@ -47,7 +47,7 @@
 <body class="craft-hollow">
 <header>
   <h1 style="--title-em:8.84">Accounted For</h1>
-  <p class="tag">Firms with foreign or joint ownership, three years on.</p>
+  <p class="tag">A three-year roll call. The firms with foreign or joint ownership in <span class="y0">2021</span>, followed to where the <span class="y1">2024</span> record finds them and where it loses them.</p>
   <nav class="also" aria-label="The other exhibits and the way back"><span>Also</span><a class="o" href="../balance/">A ruble for a ruble.</a><a class="c" href="../../research/adaptation/#nothing-to-declare">Nothing to Declare</a><a class="up" href="../">All three</a></nav>
 <a class="home" href="../../">Home</a></header>
 <main id="stage">

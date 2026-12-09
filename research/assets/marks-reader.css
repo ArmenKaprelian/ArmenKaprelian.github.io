@@ -53,3 +53,8 @@
 .ed .forecast-rows th,.ed .forecast-rows .value{width:auto}
 .ed .forecast-rows .forecaster{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:500px){.forecast-figure .forecast-rows{--org-width:31%;--value-width:7.3rem}}
+
+/* 8 December 2026: each forecast's name links to its source */
+.ed .forecast-rows .forecaster a,.ed .forecast-label a{color:inherit;text-decoration:underline;text-decoration-color:var(--dim);text-underline-offset:.18em}
+.ed .forecast-rows .forecaster a:hover,.ed .forecast-rows .forecaster a:focus-visible,.ed .forecast-label a:hover,.ed .forecast-label a:focus-visible{color:var(--cursor-live);text-decoration-color:currentColor}
+.ed .forecast-rows .forecaster a:focus-visible,.ed .forecast-label a:focus-visible{outline:1px solid var(--cursor-live);outline-offset:3px}

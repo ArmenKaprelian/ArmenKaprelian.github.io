@@ -97,7 +97,7 @@ The legend has its own **i** button. The triangles collapse and expand the cards
 
 4.5. **Firms on the five lists.** Before the year assigned on the map (2.8), a firm has a grey mark with a red rim. From that year on, solid red means the firm has a statement for the selected year. A hollow red mark means its statement is absent. Point to a mark to see the firm’s name (6.5).
 
-4.6. **What the colours mean in FIRMS.** Statement share by year shows the share with a statement in each pixel or at each location. Median revenue change (descriptive) shows how firms’ revenue changed (5.6). Leading industry by year shows the leading industry class (5.7). The other layers measure groups of firms in cells. In FIRMS, their pixels vary in brightness with the number of firms. Once you zoom in to see individual locations, all of them use the same colour.
+4.6. **What the colours mean in FIRMS.** Statement share by year shows the share with a statement in each pixel or at each location. Median revenue change shows how firms’ revenue changed (5.6). Leading industry by year shows the leading industry class (5.7). The other layers measure groups of firms in cells. In FIRMS, their pixels vary in brightness with the number of firms. Once you zoom in to see individual locations, all of them use the same colour.
 
 4.7. **Finding shared locations.** Under MARKS, turn on LOCATIONS SHARED BY 100+ FIRMS to draw a ring around each location with at least 100 firms on no list. The rings work on any layer in FIRMS. The legend gains a row and the information box identifies qualifying locations. To compare shares across areas, choose the layer with the same name in CELLS (5.9).
 
@@ -126,7 +126,7 @@ The Atlas assigns a colour to regions with at least 50 state-related firms in ea
 
 5.5. **Usable 2021 accounts** (REVENUE). Each 100 km cell shows what share of its located eligible firms entered the 2021 cash sample (2.16 and Figure 2.9). The Atlas ranks cells with at least 50 located eligible firms by this share and divides them into five groups. The legend rounds the ranges to 5–33%, over 33–38%, over 38–43%, over 43–48%, and over 48–68%. The cell comparison in 5.6 uses the same cash sample.
 
-5.6. **Median revenue change (descriptive)** (REVENUE). The two views answer different questions.
+5.6. **Median revenue change** (REVENUE). The two views answer different questions.
 
 **CELLS.** How did median real revenue in a 100 km cell change between 2021 and 2024? In each year, at least 50 firms from the fixed 2021 cash sample must report positive sales on statements with no anomaly flag. The median can change because firms’ revenues change or because different firms report. This comparison is descriptive and separate from the Chapter 3 estimates.
 
@@ -197,7 +197,7 @@ The next lines give the selected measure and firm counts for the cell, square, p
 | Locations shared by 100+ firms | Number of firms at shared locations and the share with a statement there and elsewhere |
 | List members, 2021 | Number of located firms and number on the five lists |
 | Usable 2021 accounts | Number of firms in the 2021 cash sample |
-| Median revenue change (descriptive) | The card names the region. There is no national estimate for this layer. |
+| Median revenue change | The card names the region. There is no national estimate for this layer. |
 
 In FIRMS, the national rows count firms on no list, their locations and statements, and firms on the five lists. Leading industry by year also gives the revenue breakdown across all locations.
 
@@ -282,7 +282,7 @@ Advance the year to see the highlight or press the red button to replay it. In F
 | `gs` | Change: state-related |
 | `cohort` | Usable 2021 accounts |
 | `lists` | List members, 2021 |
-| `fin` | Median revenue change (descriptive) |
+| `fin` | Median revenue change |
 | `industry` | Leading industry by year |
 | `shared` | Locations shared by 100+ firms |
 

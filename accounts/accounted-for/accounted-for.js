@@ -789,7 +789,6 @@
   sync();
   requestAnimationFrame(() => {
     st.render(); if (Object.keys(init).length) set(init); if (q.has('focus')) set({ focus: q.get('focus') });
-    if (!Object.keys(init).length && !q.has('focus') && !K.FROZEN && !K.REDUCED) { sweep.jump(0); sweep.set(1, 2.0, Motion.ease.linear); }      // the opening: the closing year arrives from the left
     warm();
   });
 })();

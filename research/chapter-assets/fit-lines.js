@@ -44,6 +44,8 @@ window.WIM = (() => {
     }
     for (let k = 2; k <= Math.min(6, WORDS.length); k++) { if (!cached.byCount.has(k)) cached.byCount.set(k, cut(WORDS, k, ENDS)); const q = cached.byCount.get(k); if (!q) continue; q.s = Math.min(most, Math.floor(10 * room / (0.6 * q.L)) / 10); q.k = k; tried.push(q); if (q.s >= aim(k) && q.even) break; }
     const pick = tried.find(q => q.s >= aim(q.k) && q.even) || tried.find(q => q.s >= aim(q.k) && q.m >= 0.5 * q.L) || tried.slice().sort((x, y) => y.s - x.s)[0];
+    // On a phone, a sentence too long for six lines at 15 px, the size of the text under a head, keeps 15 px and takes the browser's own line breaks.
+    if (small && pick.s < 15) { c1.style.fontSize = '15px'; return { lines: 0, size: 15, room: Math.round(room) }; }
     c1.classList.add('stacked'); c1.style.fontSize = pick.s + 'px';
     c1.innerHTML = pick.lines.map(ws => { const m = len(ws), extra = (room - 0.6 * pick.s * m) / m; return '<span class="ln"' + (extra > 0.05 && extra <= 0.09 * pick.s ? ' style="letter-spacing:' + extra.toFixed(2) + 'px"' : '') + '>' + ws.join(' ') + '</span>'; }).join(' ');
     return { lines: pick.lines.length, size: pick.s, room: Math.round(room) };

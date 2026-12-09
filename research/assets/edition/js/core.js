@@ -233,7 +233,7 @@
         if (section) {
           var heading = section.querySelector('h2') || section;
           // Let the native fragment navigation finish before moving reading focus.
-          requestAnimationFrame(function () { heading.tabIndex = -1; heading.focus({ preventScroll: true }); });
+          requestAnimationFrame(function () { if (!heading.matches('a[href]')) heading.tabIndex = -1; heading.focus({ preventScroll: true }); });
         }
       }
       openRail(false);
@@ -254,7 +254,7 @@
       if (!railBtn.getClientRects().length && rail.classList.contains('open')) openRail(false);
     }).observe(readerbar);
     var marks = {};
-    Array.prototype.forEach.call(rail.querySelectorAll('ol a'), function (a) { marks[a.getAttribute('href').slice(1)] = a; });
+    Array.prototype.forEach.call(rail.querySelectorAll('ol > li > a'), function (a) { marks[a.getAttribute('href').slice(1)] = a; });
     var sections = Object.keys(marks).map(function (id) { return document.getElementById(id); }).filter(Boolean);
     var pageName = rail.querySelector('[aria-current="page"]').textContent;
     var scheduled = false;

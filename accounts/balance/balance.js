@@ -128,7 +128,7 @@
     const dip = Math.ceil(b * Math.sin(THMAX)), fy = ground - q - dip - 10;          // the lower beam's heavy end stays above the ground at the steepest tilt
     const rod = Math.max(22, Math.ceil((Pw / 2 + 6) * Math.sin(THMAX)) + 18);        // a post long enough that the rider on the upper beam clears the plate above it at the steepest tilt
     const plate = fy - rod, maxH = Math.min(plate - (narrow ? 100 : 116) - dip, 0.72 * H), rho = (Pw * maxH) / MAXTRN;     // room above the tallest pile for the rise of a pan and for its total, a figure with two lines under it. rho: px squared for a trillion rubles
-    G = { W, H, narrow, m, Pw, gap, ground, fy, q, rod, top: narrow ? 86 : 108, b, plate, rho, maxH, cx: W / 2, r0: narrow ? 14 : 30, r1: narrow ? 16 : 36, piles: {}, units: {}, rider: null,
+    G = { W, H, narrow, m, Pw, gap, ground, fy, q, rod, top: narrow ? 86 : 108, b, plate, rho, maxH, cx: W / 2, r0: narrow ? 14 : 30, r1: narrow ? 34 : 36, piles: {}, units: {}, rider: null,
       cap: narrow ? 10.5 : W >= 1300 ? 12.5 : 11.5, amt: narrow ? 12 : W >= 1300 ? 15 : 13.5, note: W >= 1300 ? 12 : 10.5 };      // the lettering around the piles: captions, their amounts, and the two lines along the bottom
     G.capLh = Math.round(G.cap * 1.25);
     // The line under a headline figure is larger than the other captions (the author's note of 2 December on a-1440-hero.png): the
@@ -219,24 +219,34 @@
     const b = G.b, q = G.q, cx = G.cx, fy = G.fy, ex = b * Math.cos(th), ey = b * Math.sin(th);
     ctx.lineJoin = 'miter'; ctx.setLineDash([5, 5]); ctx.strokeStyle = T.dim; ctx.lineWidth = 1; seg(ctx, cx - b - 26, fy + 0.5, cx + b + 26, fy + 0.5); ctx.setLineDash([]);      // a level beam: a ruble gained for each ruble lost
     ctx.strokeStyle = T.dim; ctx.lineWidth = 1.5;                                                        // the stand
-    seg(ctx, cx - 5, fy, cx - 5, G.ground - 7); seg(ctx, cx + 5, fy, cx + 5, G.ground - 7); ctx.strokeRect(cx - 44, G.ground - 7, 88, 7); seg(ctx, cx - 120, G.ground, cx + 120, G.ground);
+    // 8 December 2026: the parts a balance has. seat: where the pillar's lines begin, under the cap. Lp: the pointer's length, to its tip inside the index plate.
+    const seat = 21, foot = G.ground - 7, Lp = foot - 18 - fy, hw = Math.ceil(Lp * Math.sin(THMAX)) + 8;
+    seg(ctx, cx - 5, fy + seat, cx - 5, foot); seg(ctx, cx + 5, fy + seat, cx + 5, foot); ctx.strokeRect(cx - 44, foot, 88, 7); seg(ctx, cx - 120, G.ground, cx + 120, G.ground);
+    // The knife-edge the upper beam rests on, on a cap wider than itself (on the bare pillar it read as an arrow). Then the index plate on the
+    // front of the pillar: a tick every three degrees, the middle one for a level beam.
+    ctx.fillStyle = T.stage; ctx.beginPath(); ctx.moveTo(cx, fy + 5.5); ctx.lineTo(cx + 7, fy + 16.5); ctx.lineTo(cx - 7, fy + 16.5); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillRect(cx - 12, fy + 16.5, 24, 4.5); ctx.strokeRect(cx - 12, fy + 16.5, 24, 4.5);
+    ctx.lineWidth = 1; ctx.fillRect(cx - hw, foot - 22, 2 * hw, 18); ctx.strokeRect(cx - hw + 0.5, foot - 21.5, 2 * hw - 1, 17);
+    const each = Lp * Math.sin(Math.PI / 60) >= 4 ? 1 : 3;
+    for (let i = -3; i <= 3; i += each) { const x = Math.round(cx - Lp * Math.sin(i * Math.PI / 60)) + 0.5; seg(ctx, x, foot - 5, x, foot - (i ? 9 : 12)); }
+    ctx.lineWidth = 1.5;
     ctx.strokeStyle = T.muted; ctx.lineWidth = 1.5; seg(ctx, cx - ex, fy + q - ey, cx + ex, fy + q + ey);      // the lower beam
-    for (const s of [-1, 1]) { const x = cx + s * ex, yu = fy + s * ey; seg(ctx, x, yu - G.rod, x, yu + q); }   // the posts
+    for (const s of [-1, 1]) { const x = cx + s * ex, yu = fy + s * ey; seg(ctx, x, yu - G.rod, x, yu + q); if (!G.narrow) { seg(ctx, x, yu - G.rod + 16, x - 16, yu - G.rod + 1); seg(ctx, x, yu - G.rod + 16, x + 16, yu - G.rod + 1); } }      // with the two struts of the bracket under each plate   // the posts
     ctx.save(); ctx.translate(cx, fy); ctx.rotate(th);                                                   // the upper beam: a rule, graduated on the lost side
+    ctx.strokeStyle = T.muted; ctx.fillStyle = T.muted; ctx.lineWidth = 1; seg(ctx, 0.5, seat, 0.5, Lp - 6); ctx.beginPath(); ctx.moveTo(-3, Lp - 7); ctx.lineTo(4, Lp - 7); ctx.lineTo(0.5, Lp); ctx.closePath(); ctx.fill();      // the pointer, fixed to the beam: it hangs in front of the pillar and stands on the middle tick when the beam is level
     ctx.fillStyle = T.stage; ctx.strokeStyle = T.ink; ctx.lineWidth = 1.5; ctx.fillRect(-b, -4.5, 2 * b, 9); ctx.strokeRect(-b, -4.5, 2 * b, 9);
     const x0 = -b + G.r0, x1 = -G.r1; ctx.strokeStyle = T.muted; ctx.lineWidth = 1;
     for (let i = 0; i <= 10; i++) { const x = Math.round(x0 + (x1 - x0) * i / 10) + 0.5; seg(ctx, x, -4.5, x, i % 5 ? -9 : -13); }
-    const xr = x0 + (x1 - x0) * k;                                                                       // the rider: fuchsia, because it is the control
+    const xr = x0 + (x1 - x0) * k;                                                                       // where the control hangs. It is drawn below, outside the beam's turn
     if (!G.narrow) { if (xr - x0 > 26) K.text(ctx, '0', x0, -18, { size: 11, color: T.dim, align: 'center' }); if (x1 - xr > 34) K.text(ctx, '100%', x1, -18, { size: 11, color: T.dim, align: 'center' }); }
-    ctx.fillStyle = T.stage; ctx.strokeStyle = T.cursor; ctx.lineWidth = 3; ctx.fillRect(xr - 6, -11, 12, 22); ctx.strokeRect(xr - 6, -11, 12, 22);
     ctx.restore();
-    ctx.fillStyle = T.stage; ctx.strokeStyle = T.ink; ctx.lineWidth = 1.5;                               // the pivots and the four joints
-    for (const [x, y, s] of [[cx, fy, 5], [cx, fy + q, 4], [cx - ex, fy - ey, 3.5], [cx + ex, fy + ey, 3.5], [cx - ex, fy + q - ey, 3.5], [cx + ex, fy + q + ey, 3.5]]) { ctx.fillRect(x - s, y - s, 2 * s, 2 * s); ctx.strokeRect(x - s, y - s, 2 * s, 2 * s); }
+    ctx.fillStyle = T.stage; ctx.strokeStyle = T.ink; ctx.lineWidth = 1.5;                               // the lower beam's pivot and the four joints (the upper beam rests on the knife-edge)
+    for (const [x, y, s] of [[cx, fy + q, 4], [cx - ex, fy - ey, 3.5], [cx + ex, fy + ey, 3.5], [cx - ex, fy + q - ey, 3.5], [cx + ex, fy + q + ey, 3.5]]) { ctx.fillRect(x - s, y - s, 2 * s, 2 * s); ctx.strokeRect(x - s, y - s, 2 * s, 2 * s); }
     for (const p of pans(th)) { ctx.strokeStyle = T.ink; ctx.lineWidth = 2; const l = p.x - G.Pw / 2 - 6, r = p.x + G.Pw / 2 + 6; ctx.beginPath(); ctx.moveTo(l, p.y - 4); ctx.lineTo(l, p.y + 1); ctx.lineTo(r, p.y + 1); ctx.lineTo(r, p.y - 4); ctx.stroke(); }      // the plates, with a lip at each end
-    const rx = cx + xr * Math.cos(th), ry = fy + xr * Math.sin(th); G.rider = { x: rx, y: ry, x0, x1 };
+    const rx = cx + xr * Math.cos(th), ry = fy + xr * Math.sin(th), sc = G.narrow ? 0.6 : 1; G.rider = { x: rx, y: ry + Math.round(5 + 15 * sc), x0, x1 };      // the pointer takes hold of the anvil's body
+    anvil(ctx, Math.round(rx), Math.round(ry), sc);                                                      // fuchsia, because it is the control. It hangs plumb at every tilt
     // The rider's label stands on a flat ground of the stage's colour, so that at no tilt the dashed level line runs through it.
     // On a narrow window the two beams are close, and the label stands under the lower one.
-    const drag = !state.used && !G.narrow, lab = drag ? 'Drag' : Math.round(100 * k) + '%', ls = drag ? 11.5 : G.narrow ? 11 : 13.5, lw = K.width(ctx, lab, ls, 700, drag), ly = ry + (G.narrow ? q + 15 : 28);
+    const drag = !state.used && !G.narrow, lab = drag ? 'Drag' : Math.round(100 * k) + '%', ls = drag ? 11.5 : G.narrow ? 11 : 13.5, lw = K.width(ctx, lab, ls, 700, drag), ly = ry + q + (G.narrow ? 15 : 21);
     ctx.fillStyle = T.stage; ctx.fillRect(Math.round(rx - lw / 2) - 4, Math.round(ly - ls) - 1, Math.ceil(lw) + 8, Math.round(ls) + 6);
     K.text(ctx, lab, rx, ly, { size: ls, weight: 700, caps: drag, color: drag ? T.cursor : T.ink, align: 'center' });
   }
@@ -639,15 +649,15 @@
     // The author's wording of 3 December 2026 (marks file, part 16). The zero belongs to the total, not to the record.
     $('q0').textContent = 'Some firms are still registered but have no ' + y1 + ' statement. They began with the hollow blocks, their ' + y0 + ' sales. They add nothing to the ' + y1 + ' total. What they sold that year is unknown.';
     const ratio = Math.round(S.gained / S.lost), times = TIMES[ratio] || K.n0.format(ratio) + ' times';
-    $('q1').innerHTML = (lv > 0 ? 'With those sales counted as lost, losses outweigh gains. ' : 'Even with those sales counted as lost, gains outweigh losses in this window. ') + 'With those firms left out, gains are about ' + times + ' the losses. <b>Drag the rider on the beam, or the slider here, to see how much rests on that choice.</b>';
+    $('q1').innerHTML = (lv > 0 ? 'With those sales counted as lost, losses outweigh gains. ' : 'Even with those sales counted as lost, gains outweigh losses in this window. ') + 'With those firms left out, gains are about ' + times + ' the losses. <b>Drag the anvil on the beam, or the slider here, to see how much rests on that choice.</b>';
     $('keep').value = Math.round(100 * k); $('kv').textContent = Math.round(100 * k) + '%';
     $('result').hidden = !state.revealed;
     $('result').innerHTML = lv > 0 && lv < 1 ? 'The scale is level at ' + Math.round(100 * lv) + '%. That is the share of their ' + y0 + ' sales those firms would need to have kept for recorded gains to equal recorded losses.'
-      : 'In this window gains outweigh losses wherever the rider stands.';
+      : 'In this window gains outweigh losses wherever the anvil hangs.';
     $('rz').setAttribute('aria-pressed', k <= 0.004); $('ro').setAttribute('aria-pressed', k >= 0.996);
     $('mr').setAttribute('aria-pressed', state.mode === 'r'); $('mi').setAttribute('aria-pressed', state.mode === 'i');
     $('w1').setAttribute('aria-pressed', state.period === 'w2021'); $('w0').setAttribute('aria-pressed', state.period === 'w2015');
-    $('weigh-note').innerHTML = state.mode === 'r' ? 'A block is one industry. Its area is rubles, on one scale for both piles.'
+    $('weigh-note').innerHTML = state.mode === 'r' ? 'Each “weight” on the scale is composed of industry blocks, with areas proportional to rubles.'
       : 'Each industry counts once. These firms lost sales in ' + (u.gain.length + u.loss.length) + ' industries. In ' + u.gain.length + ' of them, other firms gained more than was lost.';
     const sl = D.slopes[state.period][rule === 'z' ? 'full' : 'unfiled'];
     const intro = (sl.hi < 1 ? '<b>A ruble gained for each ruble lost? No.</b> ' : '') + 'Across ' + S.rows.length + ' industries, larger losses at firms with foreign or joint ownership were not matched by larger gains at other firms. ';
@@ -708,7 +718,23 @@
   // ---- the pointer: the rider is dragged along the beam, a block answers with its industry
   const local = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   const at = (x, y) => { for (let i = boxes.length - 1; i >= 0; i--) { const b = boxes[i]; if (x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h) return b; } return null; };
-  const onRider = (x, y) => G && G.rider && Math.hypot(x - G.rider.x, y - G.rider.y) <= 20;
+  // 8 December 2026: the control on the beam is a small anvil, the form the author picked. It is the control's fuchsia on the stage's ground, in outline, as the
+  // blocks it stands for are hollow. A hanger crosses the beam and the anvil hangs plumb under it by a ring on its face, between the two beams. x, y: its place on
+  // the beam's centre line. s: 1, or less on a narrow window. The face, the foot, and the foot's sides stand on whole pixels at s = 1, so that their lines are sharp.
+  function anvil(ctx, x, y, s) {
+    const t = y + 5, X_ = a => x + a * s, Y_ = b => t + b * s;
+    ctx.save(); ctx.strokeStyle = T.cursor; ctx.fillStyle = T.stage; ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
+    ctx.lineWidth = 3; seg(ctx, x, y - 8, x, Y_(1.5));                                                   // the hanger, across the beam
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, Y_(4.2), 2.7 * s, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();      // the ring
+    ctx.beginPath(); ctx.moveTo(X_(13), Y_(8)); ctx.lineTo(X_(-5), Y_(8));                               // the face, from the heel to the horn
+    ctx.quadraticCurveTo(X_(-11), Y_(8.3), X_(-16.5), Y_(10.8)); ctx.quadraticCurveTo(X_(-11), Y_(14.8), X_(-5), Y_(15));      // the horn, to its tip and back under it
+    ctx.bezierCurveTo(X_(-3.4), Y_(17.4), X_(-3.6), Y_(19), X_(-4.2), Y_(20.4)); ctx.quadraticCurveTo(X_(-5.4), Y_(23), X_(-10), Y_(24));      // the waist, and out to the foot
+    ctx.lineTo(X_(-10), Y_(27)); ctx.lineTo(X_(10), Y_(27)); ctx.lineTo(X_(10), Y_(24));
+    ctx.quadraticCurveTo(X_(5.4), Y_(23), X_(4.2), Y_(20.4)); ctx.bezierCurveTo(X_(3.6), Y_(19), X_(3.8), Y_(17), X_(6.5), Y_(15));
+    ctx.lineTo(X_(13), Y_(14)); ctx.closePath(); ctx.fill(); ctx.stroke();                               // under the heel
+    ctx.restore();
+  }
+  const onRider = (x, y) => G && G.rider && Math.hypot(x - G.rider.x, y - G.rider.y) <= 24;
   function onBeam(x, y) {                                    // the kept share under a point of the graduated arm, or null
     if (!G || !G.rider) return null;
     const th = tilt.get(), dx = x - G.cx, dy = y - G.fy, along = dx * Math.cos(th) + dy * Math.sin(th), off = -dx * Math.sin(th) + dy * Math.cos(th);
@@ -751,6 +777,32 @@
     if ('sel' in o) { state.sel = o.sel && SETS[state.period].by[o.sel] && ledgerOf(state.period, o.sel) ? o.sel : null; shown = state.sel; focus.jump(state.sel ? 1 : 0); }
     tilt.jump(tiltOf(state)); sync(); K.touch(); return true;
   }
+  // Preview the control once at rest. A reader who starts using the exhibit owns the scale immediately.
+  function scheduleNudge() {
+    const listeners = new AbortController();
+    let moving = false;
+    let timer = setTimeout(() => {
+      moving = true;
+      lift.set(0.12, 0.5);
+      tilt.set(tiltOf({ ...state, keep: 0.12 }), 0.5);
+      timer = setTimeout(() => {
+        lift.set(state.keep, 0.6);
+        retilt(0.6);
+        timer = setTimeout(() => listeners.abort(), 600);
+      }, 580);
+    }, 2100);
+    function cancel() {
+      clearTimeout(timer);
+      listeners.abort();
+      if (moving) {
+        lift.jump(state.keep);
+        tilt.jump(tiltOf(state));
+      }
+    }
+    for (const event of ['pointerdown', 'keydown', 'click', 'input', 'wheel']) {
+      addEventListener(event, cancel, { capture: true, passive: true, signal: listeners.signal });
+    }
+  }
   K.expose({ set, keep: setKeep, mode: setMode, period: setPeriod, select, find: () => find.box(), rider: () => G && G.rider, beamAt: (x, y) => onBeam(x, y), level: () => levelAt(SETS[state.period]), state: () => Object.assign({ lettered: lettered.slice(), round3: boxes.filter(b => !b.band && b.w >= 84 && b.h >= 22).length, tilt: +(tilt.get() * 180 / Math.PI).toFixed(2), boxes: boxes.length, rho: G && Math.round(G.rho) }, state),
     biggest: n => G.piles[state.period].map(p => [p.L.k, p.rects.slice(0, n || 3).map(r => r.c)]),
     // for a capture: where the bars of an opened industry are, and where one industry's block of a layer is
@@ -759,5 +811,10 @@
   const q = K.Q, init = {};
   for (const k of ['rule', 'keep', 'mode', 'period', 'sel']) if (q.has(k)) init[k] = q.get(k);
   sync();
-  requestAnimationFrame(() => { st.render(); if (Object.keys(init).length) set(init); else if (K.FROZEN || K.REDUCED) set({}); else retilt(1.5); });
+  requestAnimationFrame(() => {
+    st.render();
+    if (Object.keys(init).length) set(init);
+    else if (K.FROZEN || K.REDUCED) set({});
+    else { retilt(1.5); scheduleNudge(); }
+  });
 })();

@@ -41,6 +41,7 @@
   .nothing-to-declare-read .tstage:focus-visible .tmark path { stroke: var(--cursor-live); }
   @media (hover: hover) { .nothing-to-declare-read .tstage:hover b { color: var(--cursor-live); } .nothing-to-declare-read .tstage:hover .tmark path { stroke: var(--cursor-live); } }
   .nothing-to-declare-read .ref { margin-top: 12px; }
+  .nothing-to-declare-read .ref a { white-space: nowrap; }
   /* The note under the drawing also carries the readout of a pipe pointed at. Two lines are kept for it, so pointing never
      moves the page. */
   .ed figure.nothing-to-declare p.labnote, .nothing-to-declare p.labnote { max-width: none; min-height: 3.1em; }
@@ -70,7 +71,17 @@
   pre.tplan { margin: 0; font: 400 clamp(9.5px, calc(100cqi / 41), 19px)/1.3 var(--mono, 'Geist Mono', monospace); color: var(--ink); white-space: pre; overflow: hidden; }
   pre.tplan.narrow { display: none; font-size: clamp(9.5px, calc(100cqi / 33.6), 15px); }
   @container (max-width: 560px) { pre.tplan.wide { display: none; } pre.tplan.narrow { display: block; } }
-  pre.tplan .q { color: var(--dim); } pre.tplan .a { color: var(--fall, #F39523); } pre.tplan .g { color: var(--slate, #6B7482); } pre.tplan .f { color: var(--accent, #79CDBF); } pre.tplan .p { color: var(--accent-strong, #C7F8E7); } pre.tplan b { font-weight: 700; }`;
+  pre.tplan .q { color: var(--dim); } pre.tplan .a { color: var(--fall, #F39523); } pre.tplan .g { color: var(--slate, #6B7482); } pre.tplan .f { color: var(--accent, #79CDBF); } pre.tplan .p { color: var(--accent-strong, #C7F8E7); } pre.tplan b { font-weight: 700; }
+  /* 8 December 2026: the exhibit's name is a line of its own between WHAT IT MEANS and the drawing. It is 46 px at most and never wider than the
+     drawing's column, so that in the two-column layout it runs from the drawing's left edge to its right edge. */
+  .nothing-to-declare-line { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; margin: 30px 0 18px; }
+  .nothing-to-declare-line > .nothing-to-declare-head { grid-column: 1; min-width: 0; margin: 0; font-size: 46px; }
+  .nothing-to-declare-line .th-title { font-size: min(1em, calc((100cqi - 1px) / 15.9)); margin-right: -.3em; }      /* 15.9: the 18 characters without the tracking after the last one */
+  /* Room above and below the name: 1.5rem plus the layout's gap above, 1.75rem below. From 74rem the layout is a grid and its row gap is part of
+     that room. From 62rem to 74rem it is one column with no gap (marks-reader.css), so the margins hold all of it. Found by the audit of
+     8 December at 1,280 by 720, where the first form left the name resting on the drawing's caption. */
+  @container edition (min-width: 62rem) { .nothing-to-declare-line { margin: calc(1.5rem + clamp(1.5rem, 3cqi, 3rem)) 0 1.75rem; } }
+  @container edition (min-width: 74rem) { .nothing-to-declare-line { margin: 1.5rem 0 calc(1.75rem - clamp(1.5rem, 3cqi, 3rem)); } }`;
 
   // One window's account, in trillion 2021 rubles and in shares of the opening total.
   function account(D, w) {
@@ -87,7 +98,7 @@
     const OPT = { valve: 'open', alt: true, craft: ALL, flat: false };
     const VM = OPT.valve === 'out' ? 'out' : OPT.valve ? 'open' : '', V = !!VM, CARRY = VM === 'open';      // the valve's form: it opens (the default), it stays shut and a click leaves the firms out, or there is none
     // The typecraft trials. Each is a switch on the alternative lettering and does nothing without it.
-    //   head    the exhibit's name above the four stages
+    //   head    the exhibit's name, a line of its own between WHAT IT MEANS and the drawing (above the four stages until 8 December 2026)
     //   stack   where the claim cannot stand on one line at 26 px, lines of near-equal length are set to the full measure, 44 px at most
     //   nums    the figures of the claim's second paragraph in the page's colour for a figure that is read
         //   plan    the account as a schematic in type, at the head of the table of numbers (NothingToDeclare.numbers(D, {plan: true}))
@@ -97,8 +108,8 @@
     layout.classList.toggle('nothing-to-declare-headed', CR('head'));
     if (!document.getElementById('nothing-to-declare-css')) { const st = document.createElement('style'); st.id = 'nothing-to-declare-css'; st.textContent = CSS; document.head.appendChild(st); }
     layout.classList.toggle('nothing-to-declare-alt', OPT.alt);
-    const HEAD = CR('head') ? '<div class="nothing-to-declare-head"><span class="th-title">Nothing to Declare</span></div>' : '';
-    layout.innerHTML = (OPT.alt ? '<div class="nothing-to-declare-claim"><b>What it means</b><p class="c1">Appraising a drop strictly through <em>reported</em> sales may be generous.</p><p class="c2"><span>Firms with no statement three years later began with ' + NUM('17.0%') + ' of 2021 sales, up from ' + NUM('7.5%') + ' of 2015 sales.</span> <span>They add nothing to the 2024 total, and account for about half of the total ' + NUM('34.7%') + ' decline.</span></p></div>' : '') + `
+    const HEAD = CR('head') ? '<div class="nothing-to-declare-line"><div class="nothing-to-declare-head"><span class="th-title">Nothing to Declare</span></div></div>' : '';
+    layout.innerHTML = (OPT.alt ? '<div class="nothing-to-declare-claim"><b>What it means</b><p class="c1">Appraising a drop strictly through <em>reported</em> sales may be generous.</p><p class="c2"><span>Firms with no statement three years later began with ' + NUM('17.0%') + ' of 2021 sales, up from ' + NUM('7.5%') + ' of 2015 sales.</span> <span>They add nothing to the 2024 total, and account for about half of the total ' + NUM('34.7%') + ' decline.</span></p></div>' : '') + HEAD + `
       <figure class="fig nothing-to-declare" data-fig="nothing-to-declare">
         <div class="yearline"><span class="label"></span></div>
         <div class="nothing-to-declare-canvas"><canvas role="img"></canvas></div>
@@ -109,9 +120,9 @@
         </div>
       </figure>
       <div class="interpretation nothing-to-declare-read">
-        <p class="t-lead">Appraising a drop strictly through reported sales may be generous.</p>${HEAD}
+        <p class="t-lead">Appraising a drop strictly through reported sales may be generous.</p>
         <ol class="tstages">${[1, 2, 3, 4].map(k => '<li><button type="button" class="tstage" data-stage="' + k + '" aria-pressed="false">' + MARK + '<b></b><span></span></button></li>').join('')}</ol>
-        <p class="ref">In the dissertation: Section 3.5.2, Section 3.5.6, Table 3.5, Figure 3.7</p>
+        <p class="ref">In the dissertation: <a class="cornered" href="/research/dissertation.pdf#page=149">Section 3.5.2</a>, Section 3.5.6, Table 3.5, Figure 3.7</p>
       </div>`;
     if (OPT.alt) {                                              // the claim's first sentence: the largest size at which it stands on one line, between 22 and 48 px. Every letter of the typeface is 0.6 of its size wide
       const cb = layout.querySelector('.nothing-to-declare-claim'), c1 = cb.querySelector('.c1'), n = c1.textContent.length; let last = 0;
@@ -204,6 +215,17 @@
       ctx.restore();
     }
     function stroke(pts, color, a, lw, dash) { if (a <= 0.004 || pts.length < 2) return; ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round'; if (dash) ctx.setLineDash(dash); ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); ctx.restore(); }
+    // 8 December 2026: the valve is a handwheel seen from its face: rim, five spokes, hub. It turns three quarters of a turn, anticlockwise to open, as a handwheel
+    // does. It is the site's fuchsia, because the valve is a control, on a ground of the stage's colour. q runs from 0 (shut) to 1 (open).
+    function wheel(cx, cy, v, q, al) {
+      const col = state.valve ? T.live : T.cursor, r = v / 2 + 2, disc = rr => { ctx.beginPath(); ctx.arc(0, 0, rr, 0, 2 * Math.PI); };
+      ctx.save(); ctx.globalAlpha = al; ctx.translate(cx, cy); ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+      ctx.fillStyle = T.stage; disc(r); ctx.fill(); disc(r - 1.25); ctx.stroke();
+      ctx.rotate(-q * 1.5 * Math.PI); ctx.lineWidth = 2; ctx.beginPath();
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 2 * Math.PI / 5; ctx.moveTo(0, 0); ctx.lineTo((r - 2.5) * Math.cos(a), (r - 2.5) * Math.sin(a)); }
+      ctx.stroke(); ctx.fillStyle = col; disc(4); ctx.fill();
+      ctx.restore();
+    }
     const curve = (x0, x1, f) => { const n = Math.max(2, Math.ceil((x1 - x0) / 5)), pts = []; for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); pts.push([x, f(x)]); } return pts; };
 
     // Where everything stands for a window between the two (e), a level (L) and the canvas's size.
@@ -229,7 +251,7 @@
     function draw() {
       const e = val(era), key = e > 0.5 ? 'w2015' : 'w2021', [y0, y1] = YEARS[key], cur = ACC[key], run = playing(), p = run ? val(line) : END;
       const d1 = run ? soft(clamp(p / 0.6, 0, 1)) : 1, fr = run ? soft(clamp((p - 0.5) / 1.4, 0, 1)) : 1, L = run ? soft(clamp((p - 2.0) / 1.1, 0, 1)) : val(level);
-      const pulse = run ? clamp((p - 3.1) / 0.3, 0, 1) * clamp((END - p) / 0.4, 0, 1) : 0, a = [0, val(F[1]), val(F[2]), val(F[3]), Math.max(val(F[4]), pulse)];
+      const a = [0, val(F[1]), val(F[2]), val(F[3]), val(F[4])];      // 8 December 2026: the opening run no longer ends on the amber pipe alone
       // how strongly a part is drawn: 1 in focus or with no focus, DIM out of focus
       const em = (part, i) => { const m2 = part === 'left' ? 1 : part === 'right' ? 1 - L : 0; return 1 - (1 - DIM) * Math.max(a[1] * (part === 'block' ? 0 : 1), a[2] * (1 - m2), a[3] * (part === 'right' ? 0 : 1), a[4] * (i === NS ? 0 : 1)); };
       // round 8: the whole canvas is cleared in its own pixels. A clear in the drawing's units ended at a fraction of a pixel when the page is
@@ -299,18 +321,19 @@
         // a pipe with a closing statement: the fill steps to the closing level and takes the status's colour
         const t = Math.max(g.th[i], 0.02);
         band(xT, xB2, g.right(i), t, tone, eR); rect(xB2 + 2, g.yD[i], W - xB2 - 2, t, tone, eR);
-        if (b - t > 1.2 && grp) rect(xT, yB + t, xF2 - xT, b - t, HUE[i], GHOST * L * eR);      // by group: what the closing record no longer shows stays as a faint band of the pipe's colour
+        if (b - t > 4 && grp) {                                  // 8 December 2026: the pipe keeps a thin wall at its opening width, and tapers to the fill where the bend begins (a reducer, flat side up)
+          const tp = clamp(b - t, 8, 30), yw = yB + b - lw / 2;
+          ctx.save(); ctx.globalAlpha = 0.13 * L * eR; ctx.fillStyle = HUE[i]; ctx.beginPath(); ctx.moveTo(xT, yB + t); ctx.lineTo(xF2, yB + t); ctx.lineTo(xF2 - tp, yB + b); ctx.lineTo(xT, yB + b); ctx.closePath(); ctx.fill(); ctx.restore();
+          stroke([[xT, yw], [xF2 - tp, yw], [xF2, yB + t]], HUE[i], L * eR, lw);
+        } else if (b - t > 1.2 && grp) rect(xT, yB + t, xF2 - xT, b - t, HUE[i], GHOST * L * eR);      // by group: where less than 4 px is missing, it stays a faint band of the pipe's colour
         else if (b - t > 1.2) { stroke([[xT, yB + b - lw / 2], [xF2, yB + b - lw / 2], [xF2, yB + t]], T.flow, 0.8 * L * eR, lw); rect(xT, yB + t, xF2 - xT, b - t, T.flow, 0.05 * L * eR); }      // by year: the pipe's wall keeps the opening width, and the empty part is what is no longer recorded
         else if (t - b > 1.2) stroke([[xT + 2, yB + b], [xF2, yB + b]], T.stage, 0.55 * L * eR, lw);      // closing sales above the opening level: the opening width shows as a line inside the fill
       }
-      for (let i = 0; i < 4; i++) if (!(V && i === NS)) rect(xT - 1.25, g.yB[i] - 4, 2.5, Math.max(g.b[i], 1.5) + 8, T.ink, 0.92 * L * em('right', i));      // the seam: a collar on every pipe where the closing record begins
-      if (V) {                                                    // the valve on the dashed pipe, at the seam: the site's fuchsia because it is a control. Its gate lies across the pipe while nothing passes, and along it when the valve is open
+      for (let i = 0; i < 4; i++) if (!(V && i === NS)) { const y = g.yB[i], h = Math.max(g.b[i], 1.5), ac = 0.92 * L * em('right', i);      // the seam: on every pipe where the closing record begins, a pair of flanges, bolted face to face (one collar until 8 December 2026)
+        rect(xT - 1, y - 5, 2, h + 10, T.stage, L); rect(xT - 4, y - 5, 3, h + 10, T.ink, ac); rect(xT + 1, y - 5, 3, h + 10, T.ink, ac); }
+      if (V) {                                                    // the valve on the dashed pipe, at the seam: the site's fuchsia because it is a control. A handwheel: it turns anticlockwise to open (a gate across the pipe until 8 December 2026)
         const v = vSide(g), cx = xT, cy = g.yB[NS] + g.b[NS] / 2, al = clamp(L * 2 - 0.6, 0, 1) * Math.max(em('right', NS), 0.6);
-        if (al > 0.004) {
-          ctx.save(); ctx.globalAlpha = al; ctx.fillStyle = T.stage; ctx.fillRect(cx - v / 2, cy - v / 2, v, v);
-          ctx.strokeStyle = state.valve ? T.live : T.cursor; ctx.lineWidth = 2.5; ctx.strokeRect(cx - v / 2 + 1.25, cy - v / 2 + 1.25, v - 2.5, v - 2.5);
-          ctx.translate(cx, cy); ctx.rotate((1 - q) * Math.PI / 2); ctx.fillStyle = T.ink; ctx.fillRect(-(v - 13) / 2, -2.5, v - 13, 5); ctx.restore();
-        }
+        if (al > 0.004) wheel(cx, cy, v, q, al);
       }
       // round 8: no word along the pipe (the author's decision of 4 December)
       ctx.restore();
@@ -322,21 +345,25 @@
       // ---- lettering: two totals, and for each pipe its name, its share of the opening sales and what the closing record shows
       const ys = G.years, yb = G.bigY, yu = G.unitY, eB = em('block', -1), eC = em('right', -1), aR = clamp(L * 3, 0, 1) * (front >= W ? 1 : 0);
       const eBv = lerp(eB, 1, o), eCv = lerp(eC, 1, turned);
+      // 8 December 2026, on a window that is not narrow: a total stands on its trunk with its year over it, the two heads keep the first line, and the change and
+      // what the closing total includes go under the closing column
+      const tb = G.trunk ? G.yT - 8 : yb, ty = G.trunk ? tb - Math.round(0.715 * G.big) - 8 : ys, yh = G.headY, under = g.yD[NS] + g.b[NS] + 10;
+      const yc = G.trunk ? under + Math.round(0.72 * (G.small + 3)) : yu, yi = G.trunk ? yc + G.small + 3 : yu + G.small + 3;
       const closingText = keepClosingLabels && state.orangeHover ? 1 : eC;
       const totalText = lerp(closingText, 1, q), changeText = lerp(closingText, 1, turned);
       LAST = { focus4: +a[4].toFixed(3), open: +eBv.toFixed(3), close: +totalText.toFixed(3), change: +changeText.toFixed(3), slot: [Math.round((xB2 + W) / 2), Math.round(g.yD[NS] + g.b[NS] / 2)], bend: [Math.round((xF2 + xB2) / 2), Math.round(g.right(NS)((xF2 + xB2) / 2) + g.b[NS] / 2)] };
-      text(y0, 0, ys, { size: G.small, caps: true, alpha: clamp(d1 * 2, 0, 1) * eB });
-      big(n1.format((g.total - o * g.open[NS]) * d1), 0, yb, G.big, 'left', clamp(d1 * 2, 0, 1) * eBv);
+      text(y0, 0, ty, { size: G.small, caps: true, alpha: clamp(d1 * 2, 0, 1) * eB });
+      big(n1.format((g.total - o * g.open[NS]) * d1), 0, tb, G.big, 'left', clamp(d1 * 2, 0, 1) * eBv);
       if (o > 0.004) text('\u2212' + n1.format(g.open[NS]) + (G.narrow ? '' : ' left out'), 0, yu, { size: G.small, weight: 700, color: mark4, alpha: o * eBv });      // valve closed: what the opening total no longer counts
-      text(y1, W, ys, { size: G.small, caps: true, align: 'right', alpha: aR * closingText });
+      text(y1, W, ty, { size: G.small, caps: true, align: 'right', alpha: aR * closingText });
       // round 8: a head over each column of percentages at the seam, on the line of the two years. They stand at full strength whenever a row under them does
-      text(y0 + ' sales', xT - 9, ys, { size: G.small, caps: true, align: 'right', alpha: seen(xT - 60) * em('left', NS) });
-      text(G.narrow ? y1 + ' record' : 'in the ' + y1 + ' record', xT + 10, ys, { size: G.small, caps: true, alpha: late * em('right', NS) });
-      big(n1.format(g.shown + qa * g.open[NS]), W, yb, G.big, 'right', aR * totalText, mix(T.ink, mark4, qa));      // valve open: the total is not the record's, and takes the colour of the firms it adds
-      { const tot = 100 * ((g.close[0] + g.close[1] + g.close[2] + g.remainder + qa * g.open[NS]) / (g.total - o * g.open[NS]) - 1); text((tot < 0 ? '\u2212' : '+') + n1.format(Math.abs(tot)) + '%', W, yu, { size: G.small + 3, weight: 700, color: mix(T.ink, mark4, qa), align: 'right', alpha: late * changeText * (front >= W ? 1 : 0) }); }
+      text(y0 + ' sales', xT - 9, yh, { size: G.small, caps: true, align: 'right', alpha: seen(xT - 60) * em('left', NS) });
+      text(G.narrow ? y1 + ' record' : 'in the ' + y1 + ' record', xT + 10, yh, { size: G.small, caps: true, alpha: late * em('right', NS) });
+      big(n1.format(g.shown + qa * g.open[NS]), W, tb, G.big, 'right', aR * totalText, mix(T.ink, mark4, qa));      // valve open: the total is not the record's, and takes the colour of the firms it adds
+      { const tot = 100 * ((g.close[0] + g.close[1] + g.close[2] + g.remainder + qa * g.open[NS]) / (g.total - o * g.open[NS]) - 1); text((tot < 0 ? '\u2212' : '+') + n1.format(Math.abs(tot)) + '%', W, yc, { size: G.small + 3, weight: 700, color: mix(T.ink, mark4, qa), align: 'right', alpha: late * changeText * (front >= W ? 1 : 0) }); }
       if (g.remainder > 0 && front >= W) {
         const included = 'incl. ' + Math.round(g.remainder * 1000) + ' bn';
-        const labelY = yu + G.small + 3;
+        const labelY = yi;
         const labelWidth = width(included, G.small, 500);
         rect(W - labelWidth - 3, labelY - G.small + 1, labelWidth + 3, G.small + 1, T.stage, late * changeText);
         text(included, W, labelY, { size: G.small, color: T.muted, align: 'right', alpha: late * changeText });
@@ -434,14 +461,25 @@
     function size() {
       const w = Math.round(box.clientWidth); if (!w) return;
       const narrow = w < 620, mid = !narrow && w < 880, u = clamp(w / 220, 1.9, 4.8);
-      const bw = narrow ? 26 : clamp(Math.round(0.07 * w), 52, 80), fan = narrow ? Math.round(0.19 * w) : clamp(Math.round(0.13 * w), 96, 150);
       const name = narrow ? 11.5 : mid ? 12.5 : 14, num = narrow ? 14 : mid ? 16 : 18, bigS = narrow ? 30 : clamp(Math.round(0.05 * w), 38, 54), small = narrow ? 11.5 : 13;
+      // 8 December 2026, on a window that is not narrow: each total stands on its trunk, so a trunk is as long as its total (four characters), and the bends give up half of what the trunks take
+      const trunk = !narrow, tw = Math.ceil(width('00.0', bigS, 700));
+      const bw0 = narrow ? 26 : clamp(Math.round(0.07 * w), 52, 80), fan0 = narrow ? Math.round(0.19 * w) : clamp(Math.round(0.13 * w), 96, 150);
+      const bw = trunk ? Math.max(bw0, tw + 2) : bw0, fan = trunk ? Math.max(Math.round(0.75 * fan0), fan0 - Math.round((bw - bw0) / 2)) : fan0;
       const rows = narrow ? name + 5 + num : num, gap = Math.ceil(rows + 9 + Math.max(12, OVER * u + 8)), years = 12, bigY = years + 9 + Math.round(0.715 * bigS), unitY = bigY + 9 + small + 2;
       const hd = Math.round((narrow ? 1.1 : 0.8) * small);        // round 8: the line of the two heads over the columns at the seam. On a narrow window a pipe's name stands under them, so they keep more room
-      const yL = Math.ceil(rows + 14) + hd, yT = Math.max(yL + 2 * gap, unitY + 14);      // the first pipe's top, with its lettering above it, and the two blocks' top: the blocks stand at the middle of the five pipes, under their totals
-      const xF1 = bw + fan, xB2 = w - bw, xF2 = xB2 - fan, xT = Math.round((xF1 + xF2) / 2);
+      const yL = Math.ceil(rows + 14) + hd + (trunk ? 14 : 0), yT = Math.max(yL + 2 * gap, unitY + 14);      // the first pipe's top, with its lettering above it, and the two blocks' top: the blocks stand at the middle of the five pipes, under their totals
+      const xF1 = bw + fan, xB2 = w - bw, xF2 = xB2 - fan; let xT = Math.round((xF1 + xF2) / 2);
+      if (trunk) {                                               // the seam stands at the middle unless a name left of it would touch a pipe: then it moves right, only as far as that needs
+        let need = xT; const cap = 0.72 * name;
+        for (const k of ['w2021', 'w2015']) { let co = 0; const A = ACC[k], nmk = NAMES(YEARS[k]);
+          for (let i = 0; i < 5; i++) { const o = A.lanes[i].open, yA = yT + co * u, yB = yL + co * u + i * gap, lo = yB - 9 - cap - 6, hi = yB - 3, pB = i ? A.lanes[i - 1].open * u : 0, yAp = yA - pB, yBp = yB - gap - pB;
+            let x = xF1; for (; x > bw; x--) { const t = (x - bw) / fan, top = yA + (yB - yA) * soft(t), above = i ? yAp + (yBp - yAp) * soft(t) + pB : -1e9; if (top < hi || above > lo) break; }
+            need = Math.max(need, Math.ceil(x + 1 + width(nmk[A.lanes[i].key][1], name, 500, true) + 16 + width(n1.format(A.lanes[i].share) + '%', num, 700) + 9)); co += o; } }
+        xT = Math.min(need, xF2 - 150);
+      }
       const h = Math.ceil(Math.max(yL + OMAX * u + 4 * gap, yT + CMAX * u) + 12), sc = scale();
-      G = { u, narrow, bw, fan, name, num, big: bigS, small, gap, years, bigY, unitY, yL, yT, xF1, xT, xF2, xB2, valve: narrow ? 20 : 26 };      // valve: its least side. It is drawn as tall as the collars on the other pipes where the pipe is thick enough
+      G = { u, narrow, bw, fan, name, num, big: bigS, small, gap, years, bigY, unitY, yL, yT, xF1, xT, xF2, xB2, valve: narrow ? 20 : 26, trunk, headY: trunk ? 17 : years };      // valve: its least side. It is drawn as tall as the collars on the other pipes where the pipe is thick enough
       if (w !== W || h !== H || sc !== S) { W = w; H = h; S = sc; box.style.height = h + 'px'; canvas.width = Math.ceil(w * sc); canvas.height = Math.ceil(h * sc); dirty = true; }      // round 8: never narrower than the drawing
     }
     // The part of the drawing under a point: 1 the opening block, 2 the pipes before the seam, 3 the closing side, 4 the dashed pipe.

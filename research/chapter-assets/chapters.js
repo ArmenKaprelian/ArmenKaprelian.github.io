@@ -53,4 +53,14 @@
     }, {rootMargin: '320px'});
     observer.observe(host);
   }
+  // The index leads to the card of Accounted For, which follows the exhibit. The exhibit takes its height when it is drawn,
+  // so a link to the card draws the exhibit first and then puts the card back where the link placed it.
+  const card = document.getElementById('accounted-for');
+  async function toCard() {
+    if (!card || location.hash !== '#accounted-for' || host.dataset.ready) return;
+    await open();
+    if (location.hash === '#accounted-for') card.scrollIntoView();
+  }
+  addEventListener('hashchange', toCard);
+  toCard();
 })();

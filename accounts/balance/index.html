@@ -46,6 +46,10 @@
   .ends { display: flex; justify-content: space-between; margin-top: 2px; }
   .ends .btn { flex: 0 0 auto; min-height: 30px; padding: 4px 9px; }
   @media (pointer: coarse) { .ends .btn { min-height: 40px; } }
+  footer span { overflow: visible; }
+  footer a { color: var(--ink); white-space: nowrap; text-decoration: underline; text-decoration-color: var(--dim); text-underline-offset: 2px; }
+  footer a:focus-visible { color: var(--cursor-live); outline: 2px solid currentColor; outline-offset: 2px; }
+  @media (hover: hover) { footer a:hover { color: var(--cursor-live); text-decoration-color: currentColor; } }
 </style>
 </head>
 <body>
@@ -55,7 +59,7 @@
 <nav aria-label="The other exhibits and the way back" class="also"><span>Also</span><a class="o" href="../accounted-for/">Accounted For</a><a class="c" href="../../research/adaptation/#nothing-to-declare">Nothing to Declare</a><a class="up" href="../">All three</a></nav>
 <a class="home" href="../../">Home</a></header>
 <main id="stage">
-<canvas aria-label="A scale. On one pan, a pile of blocks for the sales that firms lost. On the other, a pile for the sales that firms gained. Each block is one industry. A rider on the beam sets how much of the sales of firms with no closing statement to count."></canvas>
+<canvas aria-label="A scale. On one pan, blocks for the sales that firms lost. On the other, blocks for the sales that firms gained. Each block is one industry. A small anvil that hangs from the beam sets how much of the sales of firms with no closing statement to count."></canvas>
 <button class="btn" hidden="" id="back" type="button">All industries</button>
 <div hidden="" id="tile"></div>
 </main>
@@ -88,7 +92,7 @@
 <span class="lab">Window</span><div aria-label="Window" class="seg" role="group"><button aria-pressed="true" class="btn" id="w1" type="button">2021–2024</button><button aria-pressed="false" class="btn" id="w0" type="button">2015–2018</button></div>
 <span class="lab" id="findlabel">Find</span><div class="find"><div class="fbox"><input aria-autocomplete="list" aria-controls="findlist" aria-expanded="false" aria-labelledby="findlabel" autocapitalize="off" autocomplete="off" enterkeyhint="go" id="findinput" inputmode="search" placeholder="An industry" role="combobox" spellcheck="false" type="text"/><div aria-labelledby="findlabel" class="flist" hidden="" id="findlist" role="listbox"></div></div></div>
 </div>
-<p class="hint" id="weigh-note" style="margin-top:8px"></p>
+<p class="hint" id="weigh-note" style="margin-top:8px;text-wrap:balance"></p>
 </div>
 </section>
 <section class="card" id="read">
@@ -100,7 +104,7 @@
 </section>
 </aside>
 <footer>
-<span>Source: Author's calculations using RFSD v3.1.0, from the saved industry tables behind Figure 3.5.</span>
+<span>Source: Author's calculations using RFSD v3.1.0, from the saved industry tables behind <a href="/research/dissertation.pdf#page=157">Figure 3.5</a>.</span>
 </footer>
 <script src="../data/a.js"></script>
 <script src="../../atlas/js/motion-core.js"></script>
