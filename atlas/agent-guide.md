@@ -179,9 +179,7 @@ The Atlas calculates this descriptive comparison from registered addresses. Chap
 
 The next lines give the selected measure and firm counts for the cell, square, pixel, location, or region. The box also shows coordinates and the distance a pixel covers, for example, “1 px = 7.4 km.” For a regional comparison, use the line at the bottom of the map (7.3).
 
-6.2. **The sidebar card.** UNDER THE CURSOR repeats the figures in labelled rows, gives the number of firms behind each share, and adds a profile and a chart where available. In FIRMS, it also names nearby firms on the five lists. The card and its enlarged chart follow the pointer across the map. Move into the sidebar or onto the enlarged chart to keep the last selection in view.
-
-**How to read the chart.** The usual line shows the share of located eligible firms in the selected cell with a statement each financial year. It omits years with fewer than 50 firms. In FIRMS, the chart describes the surrounding 100 km cell. For a 1 km square based on registered addresses, it describes the surrounding 25 km cell. The 250 m city cells and 5 km density cells cover 2021 alone, so they have no time series. On Locations shared by 100+ firms, separate lines compare shared locations and other locations. Each group needs at least 50 firms in a year for its share to appear. Change: state-related gives a note in place of a chart.
+6.2. **The sidebar card.** UNDER THE CURSOR repeats the figures in labelled rows, gives the number of firms behind each share, and adds a profile and a chart (9.1) where available. In FIRMS, it also names nearby firms on the five lists. The card follows the pointer across the map. Move into the sidebar to keep the last selection in view.
 
 **How to read LEADING.** On Leading industry by year, the card gives each division’s share of nominal revenue at the selected cell, square, pixel, or location. It includes firms with a statement and positive revenue. The card shows up to eight leading divisions in the layer’s colours and combines any remaining divisions in a final row.
 
@@ -255,15 +253,15 @@ Advance the year to see the highlight or press the red button to replay it. In F
 
 8.5. **FIND.** Focus the field to browse up to ten list members with records in the selected year. Type at least two letters of a name in Latin or Cyrillic. FIND checks both the short name and the name on file for firms on the five lists. Use the arrow keys to move through the matches and Enter to choose one, or click a match. The Atlas opens FIRMS, changes the year if necessary to show the firm, and centres the map on it. Press Escape to close the results and again to clear the search.
 
-## 9. Enlarging the chart
+## 9. Reading the chart in UNDER THE CURSOR
 
-9.1. On screens wider than 900 pixels, click the chart in UNDER THE CURSOR to enlarge it over the map. It continues to follow the selection. Click either version of the chart or press Escape to close the enlarged view.
+9.1. The usual line shows the share of located eligible firms in the selected cell with a statement each financial year. It omits years with fewer than 50 firms. In FIRMS, the chart describes the surrounding 100 km cell. For a 1 km square based on registered addresses, it describes the surrounding 25 km cell. The 250 m city cells and 5 km density cells cover 2021 alone, so they have no time series. On Locations shared by 100+ firms, separate lines compare shared locations and other locations. Each group needs at least 50 firms in a year for its share to appear. Change: state-related gives a note in place of a chart.
 
 ## 10. Moving around the map and sharing a view
 
 10.1. **Mouse.** Scroll or use + and − to zoom. Drag to move the map. Click a cell to zoom to it or to a city within it. From a city, the next click brings you to the 20 km scale. Click again to zoom in by a factor of 2.5. In FIRMS, each click beyond the 20 km scale zooms in by a factor of 4. Hold Shift and click to zoom out from the selected point.
 
-10.2. **Keyboard.** With the map in focus, press + or − to zoom and 0 to fit the country. Use the arrow keys to move the map. Hold Shift with an arrow key for smaller steps. Escape closes the enlarged chart.
+10.2. **Keyboard.** With the map in focus, press + or − to zoom and 0 to fit the country. Use the arrow keys to move the map. Hold Shift with an arrow key for smaller steps.
 
 10.3. **Touch.** Drag with one finger to move the map. Pinch to zoom, tap a cell to see its values, or double-tap to zoom in.
 

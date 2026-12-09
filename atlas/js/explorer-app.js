@@ -43,7 +43,7 @@
           hoverUnit.key = null;
           refreshHover();
         }
-        if (pop.cursor && pop.cursor.listed) drawCellPanel(pop.cursor);
+        if (cursorSelection && cursorSelection.listed) drawCellPanel(cursorSelection);
       })
       .catch(() => {})  // A later lookup or hover retries a failed request.
       .finally(() => { listedRevenueRequest = null; });
@@ -212,6 +212,7 @@
   // ---- state -----------------------------------------------------------------------------------
   const NAT = { cx: (BM.extents.national.x[0] + BM.extents.national.x[1]) / 2, cy: (BM.extents.national.y[0] + BM.extents.national.y[1]) / 2 };
   const state = { layer: 'share', year: 2024, cam: { cx: NAT.cx, cy: NAT.cy, k: 0.2 }, hover: null, mode: 'cells' };
+  let cursorSelection = null;   // The unit displayed in UNDER THE CURSOR; null shows Russia.
   const hoverUnit = { key: null, tw: 0, th: 0, foot: '', prof: '' };   // the hovered unit's key and the tile's measured size (round 14): a pointer move inside the same unit moves the tile and writes the footer only   // the landing (round 10): the Cells view, 2024, the leading-industry layer when its data exist (set below), the national zoom
   const FIVE_LISTS_ROW = '<div class="row p">The five lists are the sanctions list, the decree list, the 2020 filing-exemption list, and the government and presidential strategic lists.</div>';   // round 32 (1 November 2026): the term defined on the legend’s reading side wherever the red marks show
   const LAYERS = [
@@ -705,7 +706,7 @@ function ensureFirmView(y,c=state.cam) {
   function touchesCurrentGrid(group, key) {
     if (group === 'history' || group === 'cityHistory') {
       const matches = h => { const r = historyRequest(h); return r && r[0] === group && r[1] === key; };
-      return (cardOpen('cursor') || pop.id === 'cursor') && matches(pop.cursor);
+      return cardOpen('cursor') && matches(cursorSelection);
     }
     if (state.mode !== 'cells') return false;
     const y = +key, l = state.layer, k = state.cam.k;
@@ -736,7 +737,7 @@ function ensureFirmView(y,c=state.cam) {
       gridJobs.delete(id);
       if (touchesCurrentGrid(group, key)) {
         if (group === 'history' || group === 'cityHistory') {
-          drawCursorChart(pop.cursor); if (pop.id === 'cursor') drawCursorChart(pop.cursor, 'pochart');
+          drawCursorChart(cursorSelection);
         } else {
           layersDirty(); natMix.key = ''; hoverUnit.key = null;
           if (!flight && !press && !pinch && !settleTimer) {
@@ -767,8 +768,7 @@ function ensureFirmView(y,c=state.cam) {
     return Promise.resolve(true);
   }
   function ensureSharedCity(y, retry = true) { return requestGrid('sharedCity', y, retry); }
-  function cursorChartVisible(target) {
-    if (target === 'pochart') return pop.id === 'cursor';
+  function cursorChartVisible() {
     if (!cardOpen('cursor')) return false;
     const rect = $('cellchart').getBoundingClientRect();
     return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
@@ -1484,21 +1484,18 @@ void main() {
   // The legend and the note (24 October 2026): a title row with a toggle and a body, collapsible; collapsed by default
   // on a narrow map (under 600 px) and remembered per viewer; written only when the text changes.
   // The cards' collapse toggles (the author's addition of 25 October): a toggle per card, the state remembered per viewer, a collapsed card's chart not drawn (its canvas has no size) and redrawn on opening.
-  // The side column's cards in one list (round 18): each card's id, whether it has a reading block (its i and cr-ID), its chart's canvas, whether the chart pops
-  // out over the map, and its redraw (the Under the cursor chart is drawn by drawCellPanel). CARDS, READS, POP_CHART, POP_DRAW and the redraws in setCard,
-  // redrawAll and the reading blocks' handler come from it, and window.__atlas.cardFacts() gives it to the audit, so a new card is one entry here, its HTML in
-  // explorer.html, its reading text in fillReads and its draw function.
-  // 6 December 2026 (the author's request): the three chart cards (the odds ratios, national availability, the groups) are gone, so no card has a redraw of
-  // its own now; the list's fields stay as they were for a later card. LAYER, GO TO and UNDER THE CURSOR keep their order.
   const CARD_LIST = [
     { id: 'layer' },
     { id: 'goto', read: true },
-    { id: 'cursor', read: true, chart: 'cellchart', pop: t => drawCursorChart(pop.cursor, t) }];
+    { id: 'cursor', read: true, chart: 'cellchart' }];
   const CARDS = CARD_LIST.map(c => c.id), cardUI = {};
-  const redrawCharts = () => { for (const c of CARD_LIST) if (c.redraw) c.redraw(); };   // the column's charts in the list's order (round 18)
   const cardOpen = id => (cardUI[id] ? cardUI[id] === 'open' : true);
   function applyCards() { for (const id of CARDS) { const sec = $('card-' + id), body = $('cb-' + id), t = $('ct-' + id), open = cardOpen(id); body.hidden = !open; sec.classList.toggle('collapsed', !open); t.setAttribute('aria-expanded', String(open)); t.setAttribute('aria-label', (open ? 'Collapse ' : 'Expand ') + $('h2-' + id).textContent.trim().toLowerCase()); } }
-  function setCard(id, v) { cardUI[id] = v; applyCards(); if (v !== 'open' && pop.id === id) closePop(); if (v === 'open') { drawCellPanel(pop.cursor); redrawCharts(); } if (pop.id) placePopout(); }
+  function setCard(id, v) {
+    cardUI[id] = v;
+    applyCards();
+    if (v === 'open') drawCellPanel(cursorSelection);
+  }
   function readPref(key) { try { const v = localStorage.getItem(key); return v === 'open' || v === 'closed' ? v : null; } catch (e) { return null; } }
   function writePref(key, v) { try { localStorage.setItem(key, v); } catch (e) { /* no storage */ } }
   const ui = { legend: readPref('atlas-legend'), note: readPref('atlas-note'), ctx: readPref('atlas-context'), legendRead: readPref('atlas-legend-read') };   // legendRead: 'open' shows the legend's reading side (round 14)
@@ -2297,7 +2294,7 @@ void main() {
   const WHEEL_RATE = 0.0015, PINCH_RATE = 0.018;   // zoom per pixel of wheel delta: a mouse wheel or two-finger scroll, and a trackpad pinch (author's tuning, 24 October 2026)
   const pointers = new Map(); let press = null, pinch = null, lastPointer = null, lastTap = null;
   const overControl = (ev, sel) => !!(ev.target && ev.target.closest && ev.target.closest(sel));
-  const MAP_UI = '.zoombox, .toggle, button, input, .maplegend, .mapnote, .ctx, .popout';   // the map's overlays and controls (round 15, the author's item 1): a press on any of them is theirs, never a click on the map under them (a press on the legend's "i" had flown the map to the cell beneath)
+  const MAP_UI = '.zoombox, .toggle, button, input, .maplegend, .mapnote, .ctx';   // the map's overlays and controls (round 15, the author's item 1): a press on any of them is theirs, never a click on the map under them (a press on the legend's "i" had flown the map to the cell beneath)
   function localXY(ev) { const r = wrap.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
   function hideHover(opts = {}) { /* keepRegion: a wheel tick keeps the hovered region until the settled hover re-reads it, so the strip does not flip twice a tick */ $('tip').style.display = 'none'; undockTile(); state.hover = null; if (hoverRegionName && !opts.keepRegion) { hoverRegionName = null; updateContext(); } stillOff(); drawOverlay(null); wrap.classList.remove('clickable', 'zoomable'); if (opts.keepRegion) return; hoverUnit.key = null; restOff(); }   // a wheel step (keepRegion) keeps the hovered unit's cache; a hover that ends (the pointer left the map, a drag began) also ends the card's wait for rest, so the card keeps its last unit (6 December 2026)
   function syncCursor(h) {
@@ -2344,7 +2341,7 @@ void main() {
   function tileObstacles() {
     if (obsCache) return obsCache;
     const m = wrap.getBoundingClientRect();
-    return obsCache = ['legend', 'mapnote', 'zoombox', 'ctxstrip', 'popout'].map(id => { const el = $(id); if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? { id, x: r.left - m.left, y: r.top - m.top, x1: r.right - m.left, y1: r.bottom - m.top } : null; }).filter(Boolean);
+    return obsCache = ['legend', 'mapnote', 'zoombox', 'ctxstrip'].map(id => { const el = $(id); if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? { id, x: r.left - m.left, y: r.top - m.top, x1: r.right - m.left, y1: r.bottom - m.top } : null; }).filter(Boolean);
   }
   const meets = (a, b, g = 2) => a.x < b.x1 + g && a.x1 > b.x - g && a.y < b.y1 + g && a.y1 > b.y - g;
   // Eight anchors around the cursor, each keeping d px of clearance on at least one axis so the tile never covers the hovered
@@ -2407,7 +2404,7 @@ void main() {
   function stillOff() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = true; wrap.classList.remove('cursor-live'); }
   function clearCursorDetail() {   // the card forgets its unit; the caller redraws it at rest once the new layer or year is set (restRefresh)
     stillOff(); restOff();
-    hoverUnit.key = null; pop.cursor = null;
+    hoverUnit.key = null; cursorSelection = null;
   }
   // Reuse the region already identified for the context strip. A sweep across empty
   // cells in one region gets one timer. Leaving for the sidebar keeps the last chart.
@@ -2426,7 +2423,7 @@ void main() {
     const region = hoverRegionName;
     if (restTimer && restRegion === region) return;
     restOff();
-    if (region ? pop.cursor?.kind === 'region' && pop.cursor.region === region : !pop.cursor) return;
+    if (region ? cursorSelection?.kind === 'region' && cursorSelection.region === region : !cursorSelection) return;
     restRegion = region;
     restTimer = setTimeout(() => {
       restTimer = 0;
@@ -2434,7 +2431,7 @@ void main() {
         drawCellPanel(region ? { kind: 'region', region } : null);
     }, REST_MS);
   }
-  function restRefresh() { if (!pop.cursor) drawCellPanel(null); }   // the card at rest redrawn: the layer, the year or the data it reads changed
+  function restRefresh() { if (!cursorSelection) drawCellPanel(null); }   // the card at rest redrawn: the layer, the year or the data it reads changed
   function leaveHoverSurface() {
     if (!lastPointer?.inside) return;
     lastPointer.inside = false;
@@ -2449,7 +2446,7 @@ void main() {
   function showHoverAt(x, y, opts = {}) {
     const km = kmFromPx(x, y); const former = state.hover, h = hitAt(km); h.kmx = km.x; h.kmy = km.y; h.px0 = x; h.py0 = y; state.hover = h;
     if (!opts.tick && historyRequest(h) && (opts.touch || !former || former.grid !== h.grid || former.ix !== h.ix || former.iy !== h.iy)
-        && (cursorChartVisible('cellchart') || pop.id === 'cursor')) ensureCursorHistory(h);
+        && cursorChartVisible()) ensureCursorHistory(h);
     if (h.region === undefined) h.region = regionAt(x, y);
     { const rn = h.region && regIndex.has(h.region) ? h.region : null; if (rn !== hoverRegionName) { hoverRegionName = rn; updateContext(); } }   // the strip follows the cursor's region (round 10); the overlay outlines it
     const tip = $('tip'), key = unitKey(h), fresh0 = key !== hoverUnit.key, prof = profileFor(h), pkey = prof ? prof.id : '', fresh = fresh0 || pkey !== hoverUnit.prof;
@@ -2472,8 +2469,7 @@ void main() {
     }
     tip.style.left = b.x + 'px'; tip.style.top = b.y + 'px';
     tileState = { box: b, cursor: [x, y], mark: mark ? [h.px, h.py] : null, anchor: b.anchor, fallback: !!b.fallback, slid: !!b.slid, searched: !!b.searched, docked: !!b.docked, relaxed: b.relaxed || null };
-    // The card and its enlarged chart follow every distinct hit on a unit, including during a sweep; a hit on no cell or mark leaves the card as it is and
-    // starts its wait for rest (6 December 2026).
+    // The card follows each distinct unit. Over empty space it waits before showing the region or Russia.
     if (fresh || !former) { hoverUnit.key = key; if (emptyHit(h)) restSoon(); else { restOff(); drawCellPanel(h); } }
     drawOverlay(h); syncCursor(h);
     if (!opts.tick) armStill(!!opts.touch);
@@ -2604,7 +2600,7 @@ void main() {
     return { ctx, w: rect.width, h: rect.height };
   }
   function drawCellPanel(h) {
-    pop.cursor = h; cardMix = null;
+    cursorSelection = h; cardMix = null;
     if (!cardOpen('cursor')) return;
     // The panel's rows (the author's correction of 25 October): one short label per row in tracked capitals, the value at the left and wrapping, the leading division as its
     // short name with the code and the share and its class beneath, the ranked mix as swatch rows, each listed firm as a name line with its listing year and one muted line
@@ -2730,29 +2726,24 @@ void main() {
     info.innerHTML = rows.length ? rows.map(([k, v, t]) => (t === 'block' ? `<div class="listed">${v}</div>` : t === 'full' ? `<div class="full">${v}</div>` : t === 'loc' ? `<span>${k}</span><b class="loc">${v}</b>` : `<span>${k}</span><b>${v}</b>`)).join('') : `<span class="muted">${state.mode === 'firms' ? 'Hover a mark' : 'Hover a cell'}</span><b></b>`;
     fillPanelProfile(h);   // the profile under the rows (round 15, item 9C)
     drawCursorChart(h);
-    if (pop.id === 'cursor') drawCursorChart(pop.cursor, 'pochart');
   }
-  // The Under the cursor chart (round 17, the author's request of 27 October 2026): drawn in its card or, enlarged, in the pop-out with 14 px text. The pop-out
-  // and card show the same unit during travel and after the pointer leaves the map, and the region or Russia over empty space.
-  // The pop-out title identifies that unit's region.
-  function drawCursorChart(h, target) {
-    const id = target || 'cellchart', big = !!target, sz = big ? 14 : 12, L = big ? 56 : 44;
-    if (!big && !cardOpen('cursor')) return;
-    if (big) { const t = $('h2-cursor').textContent + (h ? (h.region ? ' · ' + h.region : '') : ' · Russia'); $('potitle').textContent = t; $('popout').setAttribute('aria-label', t); placePopout(); }
-    const { ctx, w, hgt = 0 } = chartCtx(id); const hh = $(id).getBoundingClientRect().height;
-    const note = t => Motion.paragraph(ctx, t, 8, 24, w - 16, { size: big ? 14 : 13, color: theme.muted });
+  function drawCursorChart(h) {
+    if (!cardOpen('cursor')) return;
+    const { ctx, w, h: hh } = chartCtx('cellchart');
+    const sz = 12, L = 44;
+    const note = t => Motion.paragraph(ctx, t, 8, 24, w - 16, { size: 13, color: theme.muted });
     const chart = (pts, xDomain, xTicks, eras, caption) => {
-      CH.lines(ctx, { x: L, y: 14, w: w - L - (big ? 64 : 56), h: hh - 52 }, [{ label: '{y}', color: theme.accent, points: pts, gapAfter: [2018] }], { xDomain, yDomain: [0, 100], theme, yTicks: [0, 50, 100], xTicks, xFmt: v => (v === 2025 ? "25*" : String(v).slice(2)), labelSize: sz, lineWidth: big ? 2.5 : 2, eras, yFmt: v => v + '%', axisSize: sz, axisDy: 20 });
-      const cap = Motion.measure(ctx, caption, big ? 12 : 11, 400) <= w - 16 ? caption : caption.replace(/, (\d{4} to \d{4}|by year)$/, '');   // a caption wider than the canvas drops its year suffix, which the axis shows (round 10)
-      Motion.text(ctx, cap, 8, hh - 2, { size: big ? 12 : 11, color: theme.dim });
+      CH.lines(ctx, { x: L, y: 14, w: w - L - 56, h: hh - 52 }, [{ label: '{y}', color: theme.accent, points: pts, gapAfter: [2018] }], { xDomain, yDomain: [0, 100], theme, yTicks: [0, 50, 100], xTicks, xFmt: v => (v === 2025 ? "25*" : String(v).slice(2)), labelSize: sz, lineWidth: 2, eras, yFmt: v => v + '%', axisSize: sz, axisDy: 20 });
+      const cap = Motion.measure(ctx, caption, 11, 400) <= w - 16 ? caption : caption.replace(/, (\d{4} to \d{4}|by year)$/, '');   // a caption wider than the canvas drops its year suffix, which the axis shows (round 10)
+      Motion.text(ctx, cap, 8, hh - 2, { size: 11, color: theme.dim });
     };
     const ERAS = [{ from: 2018.5, to: 2025.5, color: theme.highlightBand }];
     const sharedChart = (there, rest) => {   // the share with a statement at shared points and elsewhere, by year: a unit's (round 16) or Russia's
       const margin = Math.max(...[['shared', there], ['elsewhere', rest]].filter(([, p]) => p.length).map(([t, p]) => Motion.measure(ctx, t + ' ' + Motion.fmt.pct(p[p.length - 1].y, 1), sz, 500))) + 22;   // the longer end label fits
-      const caption = ['share with a statement,', 'at shared locations and elsewhere'], size = big ? 12 : 11;
+      const caption = ['share with a statement,', 'at shared locations and elsewhere'], size = 11;
       const wrap = Motion.measure(ctx, caption.join(' '), size, 400) > w - 16;
       CH.lines(ctx, { x: L, y: 14, w: w - L - margin, h: hh - 52 - (wrap ? 14 : 0) }, [{ label: 'shared {y}', color: theme.accentStrong, points: there, gapAfter: [2018] }, { label: 'elsewhere {y}', color: theme.accent, points: rest, gapAfter: [2018] }],
-        { xDomain: [2013.5, 2025.5], yDomain: [0, 100], theme, yTicks: [0, 50, 100], xTicks: [2014, 2018, 2021, 2025], xFmt: v => (v === 2025 ? "25*" : String(v).slice(2)), labelSize: sz, lineWidth: big ? 2.5 : 2, eras: ERAS, yFmt: v => v + '%', labelFmt: v => Motion.fmt.pct(v, 1), axisSize: sz, axisDy: 20, spreadLabels: true });
+        { xDomain: [2013.5, 2025.5], yDomain: [0, 100], theme, yTicks: [0, 50, 100], xTicks: [2014, 2018, 2021, 2025], xFmt: v => (v === 2025 ? "25*" : String(v).slice(2)), labelSize: sz, lineWidth: 2, eras: ERAS, yFmt: v => v + '%', labelFmt: v => Motion.fmt.pct(v, 1), axisSize: sz, axisDy: 20, spreadLabels: true });
       if (wrap) Motion.text(ctx, caption[0], 8, hh - 16, { size, color: theme.dim });
       Motion.text(ctx, wrap ? caption[1] : caption.join(' '), 8, hh - 2, { size, color: theme.dim });
     };
@@ -2784,7 +2775,7 @@ void main() {
     const request = historyRequest(h);
     const history = request && histories.get(gridID(request[0], request[1]));
     if (request && !history) {
-      if (cursorChartVisible(id)) ensureCursorHistory(h, false);
+      if (cursorChartVisible()) ensureCursorHistory(h, false);
       return note(unavailableGrid(request[0], request[1], 'statement history'));
     }
     if (h.shared) {   // round 16: the share with a statement at shared points and elsewhere in this cell or square, by year
@@ -2814,44 +2805,18 @@ void main() {
     chart(pts, [2013.5, 2025.5], [2014, 2018, 2021, 2025], [{ from: 2018.5, to: 2025.5, color: theme.highlightBand }], `share with a statement, this ${h.grid} km cell, by year`);
   }
   // A tapped square may be above a phone's visible cursor chart. Load its
-  // history when the reader scrolls the chart into view or opens the pop-out.
+  // history when the reader scrolls the chart into view.
   if (window.IntersectionObserver) new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting) && cardOpen('cursor') && pop.cursor) {
-      ensureCursorHistory(pop.cursor); drawCursorChart(pop.cursor);
+    if (entries.some(entry => entry.isIntersecting) && cardOpen('cursor') && cursorSelection) {
+      ensureCursorHistory(cursorSelection); drawCursorChart(cursorSelection);
     }
   }).observe($('cellchart'));
-  // ---- the pop-out (round 15, the author's item 5.4 and its revision of 26 October 2026) -------------------------------------------------------------------
-  // A click on a card's chart (the Under the cursor chart alone since 6 December 2026) enlarges it over the map, always at the map's lower right, 12 px above the scale bar and the zoom box so the
-  // controls stay in reach; its border rests in a dark green and lights to the card's green under the pointer, its title green throughout. A click on the
-  // enlarged chart, a second click on the card's chart or Escape puts it back; opening another chart replaces it. Not on the phone layout, where the cards stack
-  // under the map and the chart already spans the screen. No dragging, no connector.
-  const pop = { id: null, cursor: null };   // cursor: the last unit the Under the cursor chart drew, which its pop-out keeps (round 17)
-  const POP_CHART = Object.fromEntries(CARD_LIST.filter(c => c.pop).map(c => [c.id, c.chart])), POP_DRAW = Object.fromEntries(CARD_LIST.filter(c => c.pop).map(c => [c.id, c.pop]));   // from the card list (round 18; the Under the cursor chart since round 17, while LAYER and GO TO have none)
-  const popAllowed = () => window.matchMedia('(min-width: 901px)').matches;
-  function placePopout() {
-    const el = $('popout'); if (!pop.id) { el.hidden = true; dropObstacles(); return; }
-    const m = wrap.getBoundingClientRect(), W = Math.round(Math.min(640, Math.max(360, 0.6 * m.width)));
-    const canvasH = Math.round(Math.min(360, Math.max(200, 0.5 * m.height))); el.style.width = W + 'px'; $('pochart').style.height = canvasH + 'px';
-    el.hidden = false; const H = el.getBoundingClientRect().height;
-    const ctrl = ['zoombox'].map(id => $(id)).filter(e => e && getComputedStyle(e).display !== 'none').map(e => e.getBoundingClientRect().top - m.top);
-    const floor = (ctrl.length ? Math.min(...ctrl) : m.height - 12 - (stripOpen() ? 42 : 0)) - 12;
-    const visibleH = el.getBoundingClientRect().height;
-    el.style.top = Math.round(Math.max(12, floor - visibleH)) + 'px'; dropObstacles();   // round 17: the tile keeps clear of an open pop-out, which the Under the cursor chart invites the reader to hover past
+  function redrawAll() {
+    sizeCanvases();
+    drawMap();
+    drawCellPanel(cursorSelection);
+    syncZoomButtons();
   }
-  function openPop(id) {
-    if (pop.id === id || !id || !popAllowed()) { closePop(); return; }
-    const prev = pop.id; pop.id = id; if (prev) $(POP_CHART[prev]).classList.remove('out'); $(POP_CHART[id]).classList.add('out');
-    $('potitle').textContent = $('h2-' + id).textContent; $('popout').setAttribute('aria-label', $('h2-' + id).textContent);
-    const el = $('popout'); if (!prev && !reduceMotion()) { el.classList.add('in'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove('in'))); }
-    placePopout(); POP_DRAW[id]('pochart');
-  }
-  function closePop() { if (!pop.id) return; $(POP_CHART[pop.id]).classList.remove('out'); pop.id = null; placePopout(); }
-  for (const [id, cid] of Object.entries(POP_CHART)) { const c = $(cid); c.tabIndex = 0; c.setAttribute('role', 'button'); c.addEventListener('click', () => openPop(id)); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPop(id); } }); }
-  $('popout').addEventListener('click', closePop);
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop.id && !refsIsOpen() && !(e.target && e.target.closest && e.target.closest('input'))) closePop(); });
-  document.querySelector('.side').addEventListener('scroll', () => { if (pop.id) placePopout(); }, { passive: true });
-  window.addEventListener('scroll', () => { if (pop.id) placePopout(); }, { passive: true });
-  function redrawAll() { sizeCanvases(); drawMap(); drawCellPanel(pop.cursor); if (pop.id && (!popAllowed() || !cardOpen(pop.id))) closePop(); redrawCharts(); if (pop.id) placePopout(); syncZoomButtons(); }
 
   // ---- controls -------------------------------------------------------------------------------------
   const layersEl = $('layers');
@@ -3259,7 +3224,7 @@ void main() {
   // page behind is inert. Escape, the close toggle or a press outside close it, focus returns to the button, and the page's own keys stand down while it is open.
   // It opens in 180 ms from its centre line and closes in 140 ms, and under reduced motion it appears and goes at once. Every entry is the atlas's own provenance.
   const REFS_ALPHA = 98, GLOSS = D.glossary || null;
-  const refsIsOpen = () => { const d = $('refs'); return !!(d && d.open); };
+
   const lnk = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(text || url)}</a>`;
   const longDate = d => { const m = /^(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?$/.exec(d || ''); if (!m) return d || ''; return [m[3] ? String(+m[3]) : '', m[2] ? MONTHS[+m[2] - 1] : '', m[1]].filter(Boolean).join(' '); };   // 2024-06-12 as 12 June 2024
   function globeIcon() {   // the green i meshed with a wire globe, 40 by 40
@@ -3367,7 +3332,8 @@ void main() {
   READS.forEach(id => $('ci-' + id).addEventListener('click', () => {
     readUI[id] = readUI[id] === 'open' ? 'closed' : 'open'; writePref('atlas-read-' + id, readUI[id]);
     if (readUI[id] === 'open' && !cardOpen(id)) { writePref('atlas-card-' + id, 'open'); setCard(id, 'open'); }
-    applyReads(); if (id === 'cursor') drawCellPanel(pop.cursor); else if (CARD_LIST.find(c => c.id === id).chart) redrawCharts();   // the block moves the chart down: redraw at its new place
+    applyReads();
+    if (id === 'cursor') drawCellPanel(cursorSelection);
   }));
   const P = (...xs) => xs.filter(Boolean).map(x => `<p>${x}</p>`).join(''), H = t => `<span class="h">${esc(t)}</span> `;
   function fillReads() {
@@ -3381,7 +3347,7 @@ void main() {
       H('Boundaries') + 'Regional boundaries come from geoBoundaries gbOpen (CC BY 4.0) and OpenStreetMap/Wambacher 2017 (ODbL).');
     $('cr-cursor').innerHTML = P(
       H('On the map') + 'Point to a mark or tap it to see the figures for a cell, square, pixel, or address in the selected year. The state-related layer gives regional figures for 2021 and 2024.',
-      H('Empty space') + 'Pause over empty land for 300 milliseconds to see the region. In either view, the totals cover eligible firms registered there with mapped addresses. Outside the mapped regions, the card shows Russia. Move into the sidebar or enlarged chart to keep your selection.',
+      H('Empty space') + 'Pause over empty land for 300 milliseconds to see the region. In either view, the totals cover eligible firms registered there with mapped addresses. Outside the mapped regions, the card shows Russia. Move into the sidebar to keep your selection.',
       H('The chart') + 'What share of eligible firms with mapped addresses had a statement each year? For a 1 km address square, the line follows the surrounding 25 km cell. For a location or pixel in Firms, it follows the surrounding 100 km cell. The 250 m and 5 km cells show 2021 only.',
       H('Shared locations') + 'In the selected cell or square, one line covers firms at locations shared by at least 100 firms. The other covers firms elsewhere. Each line requires 50 firms in its group that year.',
       H('Russia') + 'In Cells, the national chart covers eligible firms with mapped addresses. In Firms, it covers firms on no list with a building or street match.',
@@ -3433,7 +3399,7 @@ void main() {
     const m = wrap.getBoundingClientRect();
     const rel = id => { const el = $(id); const r = el.getBoundingClientRect(); const visible = !el.hidden && getComputedStyle(el).display !== 'none' && r.width > 0 && r.height > 0; return { x: r.left - m.left, y: r.top - m.top, x1: r.right - m.left, y1: r.bottom - m.top, visible }; };
     const pb = $('pulse'), pulse = Object.assign(rel('pulse'), { disabled: pb.disabled, title: pb.title });   // the side panel's year row, for the audit (map-relative boxes like the others)
-    return { overflow: overflowing(), header: { box: rel('hdr'), left: rel('hleft'), lockup: rel('lockup'), right: rel('hright') }, map: { x: 0, y: 0, x1: m.width, y1: m.height, visible: true }, legend: rel('legend'), note: rel('mapnote'), zoom: rel('zoombox'), tip: rel('tip'), pulse, yearrow: rel('yearrow'), year: rel('year'), yearlabel: rel('yearlabel'), yearui: rel('yearui'), cards: Object.fromEntries(CARDS.map(id => [id, { card: rel('card-' + id), head: rel('ch-' + id), title: rel('h2-' + id), toggle: rel('ct-' + id), info: rel(id === 'layer' ? 'methodbtn' : 'ci-' + id), body: rel('cb-' + id), open: cardOpen(id) }])), popout: rel('popout'), popId: pop.id, notetoggle: rel('notetoggle'), notelabel: rel('notelabel'), yline2: rel('yline2'), yearrun: rel('yearrun'), pulselabel: rel('pulselabel'), minimap: rel('minimap'), presets: (() => { const b = PRESETS.find(p => p.button.isConnected && !p.button.classList.contains('keep')).button, r = b.getBoundingClientRect(); return { x: r.left - m.left, y: r.top - m.top, x1: r.right - m.left, y1: r.bottom - m.top, visible: getComputedStyle(b).display !== 'none' && r.width > 0 }; })(), thumb: rel('yearthumb'), yearPct: +(getComputedStyle($('yearslider')).getPropertyValue('--pct') || 0), thumbHit: (() => { let v = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } for (const r of rules) if (r.selectorText && /::-webkit-slider-thumb/.test(r.selectorText) && r.style.width) v = Math.min(parseFloat(r.style.width), parseFloat(r.style.height)); } return v; })(), strip: rel('ctxstrip'), striptoggle: rel('ctxtoggle'), glyph: rel('ctxglyph'), stripOpen: stripOpen(), tipRelaxed: $('tip').style.display !== 'none' && tileState ? tileState.relaxed : null };
+    return { overflow: overflowing(), header: { box: rel('hdr'), left: rel('hleft'), lockup: rel('lockup'), right: rel('hright') }, map: { x: 0, y: 0, x1: m.width, y1: m.height, visible: true }, legend: rel('legend'), note: rel('mapnote'), zoom: rel('zoombox'), tip: rel('tip'), pulse, yearrow: rel('yearrow'), year: rel('year'), yearlabel: rel('yearlabel'), yearui: rel('yearui'), cards: Object.fromEntries(CARDS.map(id => [id, { card: rel('card-' + id), head: rel('ch-' + id), title: rel('h2-' + id), toggle: rel('ct-' + id), info: rel(id === 'layer' ? 'methodbtn' : 'ci-' + id), body: rel('cb-' + id), open: cardOpen(id) }])), notetoggle: rel('notetoggle'), notelabel: rel('notelabel'), yline2: rel('yline2'), yearrun: rel('yearrun'), pulselabel: rel('pulselabel'), minimap: rel('minimap'), presets: (() => { const b = PRESETS.find(p => p.button.isConnected && !p.button.classList.contains('keep')).button, r = b.getBoundingClientRect(); return { x: r.left - m.left, y: r.top - m.top, x1: r.right - m.left, y1: r.bottom - m.top, visible: getComputedStyle(b).display !== 'none' && r.width > 0 }; })(), thumb: rel('yearthumb'), yearPct: +(getComputedStyle($('yearslider')).getPropertyValue('--pct') || 0), thumbHit: (() => { let v = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } for (const r of rules) if (r.selectorText && /::-webkit-slider-thumb/.test(r.selectorText) && r.style.width) v = Math.min(parseFloat(r.style.width), parseFloat(r.style.height)); } return v; })(), strip: rel('ctxstrip'), striptoggle: rel('ctxtoggle'), glyph: rel('ctxglyph'), stripOpen: stripOpen(), tipRelaxed: $('tip').style.display !== 'none' && tileState ? tileState.relaxed : null };
   }
   // Driven by tools/atlas-audit.py: switch the layer and the year, redraw, and hand back the text boxes, the overlays'
   // boxes and the camera; the camera moves here are instant.
@@ -3455,7 +3421,7 @@ void main() {
     minimapVerify() { return verifyMinimap(); },   // the rendered labels checked against the built widths (25 October): true when it rebuilt
     layouts() { const mm = $('minimap'); return { stage: [stage.width, stage.height], cam: { cx: state.cam.cx, cy: state.cam.cy, k: state.cam.k }, kfit: kFit(), minimap: { builds: mmBuilds, width: mm ? Math.round(mm.getBoundingClientRect().width) : 0, boxes: MMAP ? Math.round(MMAP.cities.reduce((t, c) => t + (c.box.x1 - c.box.x), 0)) : 0 }, strip: { clipped: this.context().clipped }, obstacles: tileObstacles().length, verified: layoutsVerified.slice(-6) }; },   // every load-time layout, for the hidden-frame check (round 11, item 7)
     minimapClick(label) { const p = PRESETS.find(p => p.label === label); if (!p || !p.node) return null; return flyTo(p.target(), { instant: true }).then(() => cam()); },   // the group's own path, instant
-    hoverKm(x, y, opts) { const c = cam(); const px = c.ox + (x - c.cx) * c.k, py = c.oy - (y - c.cy) * c.k; let h; if (opts && opts.show && px >= 0 && px < stage.width && py >= 0 && py < stage.height) { lastPointer = { x: px, y: py, inside: true }; h = showHoverAt(px, py, { touch: !!opts.touch }); } else { const km = { x, y, px, py }; h = hitAt(km); h.kmx = x; h.kmy = y; state.hover = h; pop.cursor = h; } return { kind: h.kind || 'cell', address: !!(h.kind === 'firm' || h.address), grid: h.grid, origin: h.origin || [0, 0], fine: !!h.fine, micro: !!h.micro, n: h.n == null ? null : h.n, listed: h.listed || null }; },
+    hoverKm(x, y, opts) { const c = cam(); const px = c.ox + (x - c.cx) * c.k, py = c.oy - (y - c.cy) * c.k; let h; if (opts && opts.show && px >= 0 && px < stage.width && py >= 0 && py < stage.height) { lastPointer = { x: px, y: py, inside: true }; h = showHoverAt(px, py, { touch: !!opts.touch }); } else { const km = { x, y, px, py }; h = hitAt(km); h.kmx = x; h.kmy = y; state.hover = h; cursorSelection = h; } return { kind: h.kind || 'cell', address: !!(h.kind === 'firm' || h.address), grid: h.grid, origin: h.origin || [0, 0], fine: !!h.fine, micro: !!h.micro, n: h.n == null ? null : h.n, listed: h.listed || null }; },
     click(x, y, opts) { const c = cam(); const p = { x, y, px: c.ox + (x - c.cx) * c.k, py: c.oy - (y - c.cy) * c.k }; const h = hitAt(p); h.kmx = x; h.kmy = y; const r = ladderTarget(h, p, !!(opts && opts.shift)); return (r ? flyTo(r.target, { instant: true }) : Promise.resolve()).then(() => Object.assign(this.camera(), { moved: !!r, rung: r ? r.rung : null })); },
     zoom(dir) { return flyTo(dir > 0 ? stepCentre(2) : dir < 0 ? stepCentre(0.5) : fitTarget(), { instant: true }).then(() => this.camera()); },
     zoomBy(f, km) { const c = cam(); const p = km ? { x: km[0], y: km[1], px: c.ox + (km[0] - c.cx) * c.k, py: c.oy - (km[1] - c.cy) * c.k } : null; return flyTo(p ? stepAt(p, f) : stepCentre(f), { instant: true }).then(() => this.camera()); },   // an instant step by a factor, anchored at a km point or the centre (the audit's wheel)
@@ -3517,7 +3483,7 @@ void main() {
     glyph(name) { return regionGlyph(name); },
     jump(t) { return flyTo(t, { instant: true }).then(() => cam()); },
     hoverOff() { lastPointer = null; hideHover(); return true; },   // round 9: clear a hover (the frames tool's rest frames); the pointer is forgotten too, so a settle does not revive it (round 13)
-    mix() { return { card: cardOpen('cursor'), rest: !pop.cursor, unit: cardMix ? cardMix.unit : null, rows: cardMix ? cardMix.rows.map(r => ({ code: r.code, name: divShort(r.code) + (r.code ? ` (${divPad(r.code)})` : ''), pct: r.share ? r.share + '%' : '<1%', colour: mixColour(r.code) })) : null, other: cardMix ? cardMix.other : null, list: [...document.querySelectorAll('#cellinfo .mix .r')].map(r => ({ name: r.querySelector('.nm').textContent, pct: r.querySelector('.pc') ? r.querySelector('.pc').textContent : null })) }; },   // the revenue mix as the UNDER THE CURSOR card prints it (6 December 2026; the map's box before): the rows behind the LEADING row and the list, and the list as drawn; rest says the card describes Russia
+    mix() { return { card: cardOpen('cursor'), rest: !cursorSelection, unit: cardMix ? cardMix.unit : null, rows: cardMix ? cardMix.rows.map(r => ({ code: r.code, name: divShort(r.code) + (r.code ? ` (${divPad(r.code)})` : ''), pct: r.share ? r.share + '%' : '<1%', colour: mixColour(r.code) })) : null, other: cardMix ? cardMix.other : null, list: [...document.querySelectorAll('#cellinfo .mix .r')].map(r => ({ name: r.querySelector('.nm').textContent, pct: r.querySelector('.pc') ? r.querySelector('.pc').textContent : null })) }; },   // the revenue mix as the UNDER THE CURSOR card prints it (6 December 2026; the map's box before): the rows behind the LEADING row and the list, and the list as drawn; rest says the card describes Russia
     still() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = true; wrap.classList.remove('cursor-live'); drawOverlay(state.hover); return true; },
     live(on) { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = !on; wrap.classList.toggle('cursor-live', !!on); drawOverlay(state.hover); return !cursorStill; },   // a test hook: hold the moving state for a frame
     overlayCost(n = 30) { const t0 = performance.now(); let mx = 0; for (let i = 0; i < n; i++) { const a = performance.now(); drawOverlay(state.hover); mx = Math.max(mx, performance.now() - a); } return { mean: +((performance.now() - t0) / n).toFixed(3), max: +mx.toFixed(3) }; },
@@ -3537,7 +3503,7 @@ void main() {
         needed.push(ensureMicro(y));
       }
       await Promise.all(needed); drawMap(); restRefresh(); refreshHover();
-      if (cursorChartVisible('cellchart') && pop.cursor) await ensureCursorHistory(pop.cursor);
+      if (cursorChartVisible() && cursorSelection) await ensureCursorHistory(cursorSelection);
     },
     cities: Object.fromEntries(bmp.cities.map(c => [c.label, [c.x, c.y]])),
     twinNote(y) { return twinNotes[y] == null ? null : twinNotes[y]; },   // the gzip comment of a loaded twin (round 10)
@@ -3545,7 +3511,7 @@ void main() {
     grain(on) { document.documentElement.classList.toggle('nograin', on === false); return !document.documentElement.classList.contains('nograin'); },   // the surface grain on or off, for the audit's contrast guard (round 10)
     card(id, open, persist) { if (persist) writePref('atlas-card-' + id, open ? 'open' : 'closed'); setCard(id, open == null ? null : open ? 'open' : 'closed'); return cardOpen(id); },   // a card's collapse state (round 10)
     cards() { return Object.fromEntries(CARDS.map(id => [id, cardOpen(id)])); },
-    cardFacts() { return CARD_LIST.map(c => ({ id: c.id, read: !!c.read, chart: c.chart || null, pop: !!c.pop })); },   // the card list (round 18), for the audit
+    cardFacts() { return CARD_LIST.map(c => ({ id: c.id, read: !!c.read, chart: c.chart || null })); },   // the card list (round 18), for the audit
     noteState() { return { open: !$('notebody').hidden, pref: ui.note || null, band: bandUnderCameraOwn()[0], strip: stripOpen() }; },   // the note's state and what decides it (round 10)
     ghost() { const c = cam(), gl = groundLayout(kFit()); return { alpha: GHOST_ALPHA, drawn: ghostDrawn, laid: gl.placed.length, hidden: gl.hidden.map(g => g.city.label), sizes: gl.placed.map(g => [g.city.label, g.size]), colour: theme.tileInk, scale: c.k / kFit() }; },   // the ghost names (round 10; on the ground since round 16)
     hoverRegion() { return hoverRegionName; },
@@ -3553,7 +3519,7 @@ void main() {
     pixelsAt(id, px, py) { const cv = $(id), d = window.devicePixelRatio || 1, g = cv.getContext('2d'), out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) out.push(Array.from(g.getImageData(Math.round((px + dx) * d), Math.round((py + dy) * d), 1, 1).data)); return out; },   // the 3 by 3 pixels of a canvas around a point   // the city-window hand-over (round 10): the window's strength, the outside layer's alpha and whether it is outlined
     method(open) { if (open != null) { ui.method = open ? 'open' : 'closed'; applyMethod(); } return this.methodState(); },
     methodMore(more) { if (more != null) { ui.methodMore = more ? 'open' : 'closed'; applyMethod(); } return this.methodState(); },
-    popout(id) { if (id === null) closePop(); else if (id) openPop(id); return pop.id; },   // the pop-out (round 15, item 5.4)
+
     extras() { return { on: true, run: runState.on }; },   // the year run (round 15, item 7B; the blink and the cat key went in round 30)
     profiles() {   // every region's and city window's profile (round 15, item 9): what profile_check.py re-derives
       const out = { regions: {}, windows: {}, medians: !!PROF, insights: !!INS };

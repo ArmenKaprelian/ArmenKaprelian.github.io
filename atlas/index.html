@@ -19,7 +19,7 @@
 <title>Visibility Atlas ⌜Armen Kaprelian⌟</title>
 <meta name="description" content="Visibility Atlas: which Russian firms stay visible under sanctions, and which do not. Financial statements of Russian firms by place, year and group, 2012 to 2025.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="build" content="local preview f822bb03f483">
+<meta name="build" content="local preview 46526280aaf3">
 <style>
 /* The atlas's and the explainer's Geist Mono, served from their own fonts/ folder (round 36, the author's decision of 2 November 2026, in
    place of IBM Plex Mono's fifteen subset files of round 20): Vercel's variable file, one face for every weight the pages use (400, 500 and
@@ -283,12 +283,12 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 /* The surface grain (round 10, the author's item 22): one 128 px fractal-noise tile (feTurbulence, two octaves, stitched, desaturated) as a second background layer on every
    chrome surface, each pixel black or white with an alpha sized to the theme's surface so the lift and the drop are equal (about 6 levels, 2.5 percent of the range; the header and footer bands with their own alphas), composited normally; never on the map
    canvas or in the video; the audit's guard measures the text contrast on a grained patch against the plain surface (within 0.05). The nograin class clears it for that measure. */
-.card, .maplegend, .tooltip, .ctx, .zoombox, .mapnote, .popout, header, footer { background-image: var(--grain); background-size: 128px 128px; background-repeat: repeat; }
+.card, .maplegend, .tooltip, .ctx, .zoombox, .mapnote, header, footer { background-image: var(--grain); background-size: 128px 128px; background-repeat: repeat; }
 header, footer { background-color: var(--band); background-image: var(--grain-band); }   /* the bands (round 15): the stage and the panel grain */
 /* The title bars (round 15, the author's revision of 26 October 2026, for every panel): the row with the title, the i and the toggle on a bar halfway from the stage to black
    (#020307, the sRGB midpoint of #03060E and #000000). The bar spans the panel
    inside its border, as its top layer: over the GO TO card's graticule, which runs on under it. A collapsed panel is its bar. */
-.card > .chead, .maplegend > .lhead, .mapnote > .nhead, .popout > .pohead { background-color: var(--bar); background-image: var(--grain-bar); background-size: 128px 128px; background-repeat: repeat; }
+.card > .chead, .maplegend > .lhead, .mapnote > .nhead { background-color: var(--bar); background-image: var(--grain-bar); background-size: 128px 128px; background-repeat: repeat; }
 .card > .chead { margin: -8px -10px 0; padding: 8px 10px; }
 .card.collapsed > .chead { margin-bottom: -8px; }
 .maplegend > .lhead { margin: -6px -8px 0; padding: 5px 8px; }
@@ -297,8 +297,7 @@ header, footer { background-color: var(--band); background-image: var(--grain-ba
 .mapnote > .nhead { margin: -6px -10px 0; padding: 6px 10px; }
 .mapnote > .lbody { margin-top: 6px; }
 .mapnote:has(> .lbody[hidden]) > .nhead { margin-bottom: -6px; }
-.popout > .pohead { margin: -8px -10px 0; padding: 8px 10px; }
-.nograin .card, .nograin .maplegend, .nograin .tooltip, .nograin .ctx, .nograin .zoombox, .nograin .mapnote, .nograin .popout, .nograin header, .nograin footer, .nograin .card > .chead, .nograin .maplegend > .lhead, .nograin .mapnote > .nhead, .nograin .popout > .pohead { background-image: none; }
+.nograin .card, .nograin .maplegend, .nograin .tooltip, .nograin .ctx, .nograin .zoombox, .nograin .mapnote, .nograin header, .nograin footer, .nograin .card > .chead, .nograin .maplegend > .lhead, .nograin .mapnote > .nhead { background-image: none; }
 
 .method .mtext p { margin: 0 0 6px; }
 #methodintro, #methodread { white-space: pre-line; }
@@ -404,17 +403,6 @@ header, footer { background-color: var(--band); background-image: var(--grain-ba
 @media (min-width: 901px) { .presets { display: none; } }
 @media (prefers-reduced-motion: reduce) { .minimap.drawn .city .ld { animation: none; } }
 canvas.chart { width: 100%; height: 170px; display: block; }
-@media (min-width: 901px) { #cellchart { cursor: zoom-in; } #cellchart.out { outline: 2px solid var(--context); outline-offset: 2px; } }   /* round 17 (the author's request): the Under the cursor chart pops out over the map, at its own 170 px in the card (the column's three chart cards went on 6 December 2026) */
-/* The pop-out (round 15): the chart enlarged over the map beside its card, joined to the card by a short line across the gap; a click on it, on its card's chart or
-   Escape puts it back. No dragging. */
-.popout { position: absolute; right: 12px; z-index: 7; box-sizing: border-box; background-color: color-mix(in srgb, var(--panel) 95%, transparent); border: 3px solid color-mix(in srgb, var(--context) 28%, var(--panel)); padding: 8px 10px 6px; cursor: zoom-out; opacity: 1; transition: opacity 0.15s; }   /* the panel at 95 percent, the map faint through it (the author's pick of 27 October 2026, after 80 and 90; opaque before); at rest the border the green at 28 percent over the panel (40 before), the card's green under the pointer */
-.popout:hover { border-color: var(--context); }
-.popout.in { opacity: 0; transition: none; }
-.popout .pohead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.popout .potitle { color: var(--context); font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
-.popout .pohint { color: var(--dim); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; white-space: nowrap; }
-.mapwrap .popout canvas { position: static; inset: auto; display: block; width: 100%; margin-top: 6px; }   /* in the panel's flow, not stretched over the map as the map's own canvases are */
-@media (prefers-reduced-motion: reduce) { .popout { transition: none; } }
 .muted { color: var(--muted); }
 /* The Under the cursor panel (the author's correction of 25 October): one label per row in tracked capitals, the value at the left and wrapping inside the card; the
    leading division as a swatch, its short name, the code and the share with the class beneath; the ranked mix as swatch rows; each listed firm as a name line with
@@ -540,7 +528,6 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
       <button class="btn" type="button" id="zoom-fit" aria-label="Fit the whole country" title="FIT THE WHOLE COUNTRY (0)"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="zf" id="zoomfactor" aria-hidden="true">×1.0</span></button>
     </div>
     <div class="ctx" id="ctxstrip"><svg class="glyph" id="ctxglyph" viewBox="0 0 22 22" aria-hidden="true"><path id="ctxpathA" pathLength="100" d=""></path><path id="ctxpathB" pathLength="100" d="" class="out"></path></svg><div class="ctxt" id="ctxtext"><div class="lead" id="ctxlead"><span class="t" id="ctxA"></span><span class="t hid" id="ctxB"></span></div></div><button class="toggle" id="ctxtoggle" type="button" aria-expanded="true" aria-controls="ctxtext" aria-label="Collapse the context line"></button></div>
-    <div class="popout" id="popout" hidden role="dialog" aria-modal="false" aria-labelledby="potitle"><div class="pohead"><span class="potitle" id="potitle"></span><span class="pohint">Click to put back</span></div><canvas id="pochart" aria-hidden="true"></canvas></div>
     <div class="tooltip tile" id="tip"><div id="tipbody"></div><div class="t-foot" id="tipfoot"><span class="coord"><span class="num" id="tlat"></span> <span id="tlatH"></span>, <span class="num" id="tlon"></span> <span id="tlonH"></span></span><span class="scale">1 px = <span class="num" id="tscale"></span><span id="tunit"></span></span><span class="firms" id="tfirmsw" hidden><span class="num" id="tfirms"></span> firms in view</span></div></div>
   </div>
   <aside class="side">
@@ -572,7 +559,7 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
       <div class="cbody" id="cb-cursor">
       <div class="cread" id="cr-cursor" hidden></div>
       <div class="kv" id="cellinfo"><span class="muted">Hover a cell</span><b></b></div>
-      <canvas class="chart" id="cellchart" aria-label="Share with a statement by year for the selected map unit, region or Russia"></canvas>
+      <canvas class="chart" id="cellchart" role="img" aria-label="Share with a statement by year for the selected map unit, region or Russia"></canvas>
       <div class="profile" id="cellprofile" hidden></div>
       </div>
     </section>
@@ -611,5 +598,5 @@ a.btn.homelink { display: inline-block; font-size: 14px; line-height: 1.4; text-
 <script src="js/pixel-field.js"></script>
 <script src="js/agent-guide.js"></script>   <!-- the link the footer's TEACH YOUR AGENT copies, to the guide tools/agent_guide.py builds (agent-guide.md beside the page) -->
 <script src="js/atlas-outlines.js"></script>
-<script src="js/explorer-app.js"></script>
+<script src="js/explorer-app.js?v=inline-chart-1"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "78b9bd8de7fc4aeda663357ef41abbd4"}'></script><!-- End Cloudflare Web Analytics -->
