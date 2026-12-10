@@ -21,6 +21,21 @@
   }
   #back { right: auto; left: 50%; transform: translateX(-50%); top: 8px; }
   #stage canvas { touch-action: pan-y; }
+  /* Center the beam rider's anvil body on the slider track. */
+  #keep {
+    --anvil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20.75 -5 38 45'%3E\
+%3Cg fill='%2303060E' stroke='%23DB78B1' stroke-width='2' stroke-linejoin='round'%3E\
+%3Cpath d='M13 8 H-5 Q-11 8.3 -16.5 10.8 Q-11 14.8 -5 15 C-3.4 17.4 -3.6 19 -4.2 20.4 Q-5.4 23 -10 24 V27 H10 V24 Q5.4 23 4.2 20.4 C3.6 19 3.8 17 6.5 15 L13 14 Z'/%3E\
+%3C/g%3E%3C/svg%3E");
+  }
+  @media (forced-colors: none) {
+    #keep::-webkit-slider-thumb {
+      width: 32px; height: 36px; margin-top: -16.5px; border: 0; background: var(--anvil) center / contain no-repeat;
+    }
+    #keep::-moz-range-thumb {
+      width: 32px; height: 36px; border: 0; background: var(--anvil) center / contain no-repeat;
+    }
+  }
   .name { margin: 0 0 2px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; line-height: 1.35; }
   .led { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 4px 8px; align-items: baseline; margin: 6px 0 8px; font-size: 13px; line-height: 1.35; }
   .led .g { grid-column: 1 / -1; margin-top: 7px; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
