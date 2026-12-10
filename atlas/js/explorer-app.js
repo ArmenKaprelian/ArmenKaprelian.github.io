@@ -71,7 +71,7 @@
              ramp5: ['#269C96', '#50B5AA', '#79CDBF', '#A1E4D3', '#C7F8E7'],
              change6: (() => { const t = [1, 2, 3, 4, 5, 6].map(i => tok('div-' + i)); return t.every(Boolean) ? t : ['#FFB000', '#F39523', '#EA7719', '#50B5AA', '#79CDBF', '#A1E4D3']; })(),   // classes 1 to 6, the largest decline first; the same six serve the revenue layer (div6)
              density: '#79CDBF',
-             ghost: tok('ghost') || '#1F3350',   // one step above the land (round 10): the hand-over outline, the hairline borders
+             ghost: tok('ghost'), detailBorder: tok('map-border-detail'),
              go: tok('go') || '#9CC8FF',
              tileInk: tok('tile-ink') || '#CFE6FF',   // the tile's text, and the ghost names from 8B on (rounds 15 and 16)   // the GO TO card's ice (item 21): the ghost names take it at 30 percent, so the two stay tied (round 12, final)
              neutral: FM ? FM.neutral.dark : '#B5C3D1', zero: tok('zero') || (FM && FM.zero ? FM.zero.dark : '#6B7482'), treated: tok('treated') || '#E31A1C', treatedOutline: '#FFD9D9' };
@@ -352,8 +352,9 @@
   function filmLight(k) {
     return state.mode === 'firms' ? 0.45 + 0.55 * nationalLight(k) : 0;
   }
-  // The same navy land sits underneath every data layer. Keep the SVG locator's own land.
-  const mapTheme = { ...theme, land: '#14243C' };
+  // The main map uses the Atlas land and its own detailed boundary colour.
+  const mapTheme = { ...theme, border: theme.detailBorder };
+  const boundaryPx = 0.55;
   function drawMap(opts) {
     drawLog = [];
     const flight = !!(opts && opts.flight), motion = !!(opts && opts.motion);   // a flight frame skips the two DOM touches: the audit box and the legend; a wheel step (motion) leaves the strip to the settle
@@ -362,7 +363,11 @@
     mctx.fillStyle = theme.stage; mctx.fillRect(0, 0, stage.width, stage.height);
     const borderAlpha = ghostAlpha(c.k);
     motionBorder = (flight || motion) && stage.scale >= 2 && borderAlpha > 0;
-    MM.drawBasemap(mctx, stage, c, bmp, mapTheme, { borderPx: c.k > 9 ? 1.2 : 0.8, lod0Colour: theme.ghost, lod0Alpha: borderAlpha, lod0Px: motionBorder ? 0.99 / stage.scale : 1, afterLand: () => { if (state.mode !== 'firms' && grpLayer()) drawGroupFills(c); } }); drawLog.push('basemap');
+    MM.drawBasemap(mctx, stage, c, bmp, mapTheme, {
+      borderPx: boundaryPx, lod0Colour: theme.ghost, lod0Alpha: borderAlpha,
+      lod0Px: motionBorder ? Math.min(boundaryPx, 0.99 / stage.scale) : boundaryPx,
+      afterLand: () => { if (state.mode !== 'firms' && grpLayer()) drawGroupFills(c); }
+    }); drawLog.push('basemap');
     markBox = { x: stage.width / 2 - 48, y: stage.height - (stripOpen() ? (narrow() ? 44 : 26) : 0) - 44 - 96, x1: stage.width / 2 + 48, y1: stage.height - (stripOpen() ? (narrow() ? 44 : 26) : 0) - 44 };   // the mark's box, which the ghost names keep clear of (round 12, final)
     MM.markAGK(mctx, stage.width / 2, stage.height - (stripOpen() ? (narrow() ? 44 : 26) : 0) - 44 - 48, 96, theme.ink, 0.04); drawLog.push('mark');   // the authorship mark (round 10, the author's item 17): fixed in screen space at the lower edge, under every data layer, 4 percent
     const L = state.layer;
