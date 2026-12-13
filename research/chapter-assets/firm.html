@@ -48,8 +48,8 @@ input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline
   <p class="story" id="story"></p>
   <div class="row"><span class="label">Estimated share</span> <output id="out">move the slider</output> <span class="label" id="unit" hidden>of 100 firms like it</span></div>
   <div class="scale">
-    <svg id="svg" viewBox="0 0 960 150" data-h="150" role="img" aria-label="A scale from 50 to 100 firms in 100 with a public statement for 2025."></svg>
-    <input id="guess" type="range" min="50" max="100" step="1" value="75" aria-label="How many of 100 firms like it have a public statement for 2025">
+    <svg id="svg" viewBox="0 0 960 150" data-h="150" role="img" aria-label="Number of firms with an available statement for 2025, from 50 to 100 out of 100."></svg>
+    <input id="guess" type="range" min="50" max="100" step="1" value="75" aria-label="How many of 100 firms like it have a statement available for 2025">
   </div>
   <div class="acts">
     <button type="button" class="btn" id="show" disabled>See the share</button>
@@ -72,7 +72,7 @@ input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline
   const $ = id => document.getElementById(id), svg = $('svg'), g = $('guess'), out = $('out'), unit = $('unit');
   let q = 0, moved = false, shown = false;
   const hint = svg.sliderHint = { value: 82, rest: 82, at: phase => 82 + 6 * Math.sin(phase) };
-  function story() { $('story').innerHTML = 'It is the end of 2024. A Russian firm has a public statement for the year, and a year later it is still registered. Ranked by total assets, it is in <b>' + NAME[q] + '</b> of such firms. Of 100 firms like it, how many have a public statement again for 2025?'; }
+  function story() { $('story').innerHTML = 'A Russian firm has a statement available for 2024 and is still registered at the end of 2025. Ranked by total assets, it is in <b>' + NAME[q] + '</b> of such firms. Of 100 firms like it, how many stay visible in 2025?'; }
   function draw() {
     // a narrow chart is drawn on half the coordinate width with larger lettering and the row names above the rows. The slider's
     // left and width are fractions of the chart, so they hold at both widths, and its top is set here.
@@ -105,8 +105,8 @@ input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline
   function reveal() {
     shown = true; g.disabled = true; $('show').hidden = true; $('skip').hidden = true; $('again').hidden = false; $('reads').hidden = false;
     document.querySelectorAll('[data-q]').forEach(b => b.disabled = true);
-    $('found').textContent = SH[q].toFixed(1) + ' of 100 firms in ' + NAME[q] + ' by assets had a public statement again.';
-    if (moved) { const d = +g.value - SH[q]; $('you').textContent = 'You said ' + g.value + '. ' + (Math.abs(d) <= 2 ? 'Your estimate was within two percentage points of the observed share.' : d < 0 ? 'More statements stayed public than you expected.' : 'Fewer statements stayed public than you expected.'); $('you').hidden = false; } else $('you').hidden = true;
+    $('found').textContent = SH[q].toFixed(1) + ' of 100 firms in ' + NAME[q] + ' by assets stayed visible in 2025.';
+    if (moved) { const d = +g.value - SH[q]; $('you').textContent = 'You said ' + g.value + '. ' + (Math.abs(d) <= 2 ? 'Your estimate was within two percentage points of the observed share.' : d < 0 ? 'More firms stayed visible than you expected.' : 'Fewer firms stayed visible than you expected.'); $('you').hidden = false; } else $('you').hidden = true;
     $('fact').innerHTML = 'Among firms with a 2024 statement that remained eligible and registered, the share with a statement for 2025 rises with size, from <b>84.9%</b> in the smallest fifth to <b>95.2%</b> in the largest.';
     $('own').innerHTML = 'Among firms with foreign or joint ownership in this fifth it was <b>' + FJ[q].toFixed(1) + '</b> of 100. Their share is lower in every fifth, and the gap closes with size. These are observed shares, with nothing held constant.';
     draw();

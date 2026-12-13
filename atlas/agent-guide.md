@@ -57,7 +57,7 @@ The Visibility Atlas shows which Russian firms have financial statements in the 
 
 2.15. **Revenue.** Nominal revenue is in current rubles. The Atlas converts it to constant 2021 rubles using the World Bank’s linked GDP deflator for Russia, rebased to 2021. It assigns revenue to the place where the firm is registered.
 
-2.16. **The 2021 cash sample.** The 1,503,173 eligible nonfinancial firms in this sample reported positive sales, positive assets, and cash on 2021 statements with no anomaly flag. They remain in the sample even if they later stop filing or leave the register.
+2.16. **The 2021 cash sample.** The 1,503,173 eligible nonfinancial firms in this sample reported positive sales, positive assets, and cash on 2021 statements with no anomaly flag. They remain in the sample even if later statements are missing or they leave the register.
 
 2.17. **When the map shows a number.** In the Cells view, a cell, square, or region needs at least 50 firms for the map to show a share. The legend identifies cells with too few firms. The shared-locations layer outlines these cells. The map withholds counts below 5 for individual lists in a cell. In 250 m city cells and 5 km density cells it reports counts below 10 as “fewer than 10.” The Firms view and 1 km squares give exact counts. The Firms view also gives the share with a statement at each location.
 

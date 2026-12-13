@@ -298,7 +298,7 @@
       });
       if (note) {
         note.hidden = !odds;
-        note.textContent = 'In ' + st.year + ', the odds of continued reporting were lowest in the smallest asset quintile. ' +
+        note.textContent = 'In ' + st.year + ', the odds of continued statement availability were lowest in the smallest asset quintile. ' +
           'All four comparisons with that quintile were significant at the 5% level.';
       }
       whens(fig, st.show);
