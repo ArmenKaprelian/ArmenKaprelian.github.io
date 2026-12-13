@@ -69,7 +69,7 @@ The cities are Moscow, St Petersburg, Novosibirsk, Vladivostok, Yekaterinburg, K
 
 3.1. The header gives the title, subtitle, author, and dissertation title. When there is room, **Chapter 2: Opacity** links to the chapter. REFERENCES opens the source panel (13). HOME takes you to the author’s website.
 
-3.2. The map is on the left. The legend explains the colours (7.1). NOTE gives national figures (7.2). A line along the bottom of the map describes the place in view (7.3), with zoom controls at the right (7.4).
+3.2. The map is on the left. The legend explains the colours (7.1). NOTE gives national figures (7.2). The zoom controls are at the lower right of the map (7.3).
 
 3.3. The sidebar has three cards. Select the **i** button on a card to open its explanation.
 
@@ -177,9 +177,11 @@ The Atlas calculates this descriptive comparison from registered addresses. Chap
 
 6.1. **The information box on the map.** Point to a location to see a small box, called a tile in this guide. The first line names the region. In CELLS, except on Change: state-related, the red number at the end of that line counts firms on the five lists with coordinates inside the cell in the layer’s year. It uses the grid size you see and shows 0 if there are none.
 
-The next lines give the selected measure and firm counts for the cell, square, pixel, location, or region. The box also shows coordinates and the distance a pixel covers, for example, “1 px = 7.4 km.” For a regional comparison, use the line at the bottom of the map (7.3).
+The next lines give the selected measure and firm counts for the cell, square, pixel, location, or region. The box also shows coordinates and the distance a pixel covers, for example, “1 px = 7.4 km.” For a regional comparison, read the lines under the region’s name in UNDER THE CURSOR (6.2).
 
 6.2. **The sidebar card.** UNDER THE CURSOR repeats the figures in labelled rows, gives the number of firms behind each share, and adds a profile and a chart (9.1) where available. In FIRMS, it also names nearby firms on the five lists. The card follows the pointer across the map. Move into the sidebar to keep the last selection in view.
+
+**The region’s own figures.** While a cell, square, pixel, or location is under the pointer, the card gives the region’s figures under its name, for the layer’s year. In the Firms view, the card shows the year beside the region’s name when it differs from the year on the slider. On most layers these are the number of firms, the share with a statement, and, for years other than 2021, the change from 2021. **Change, 2024 against 2021** labels both years in the figures and gives the difference between the two shares. **Leading industry by year** names the region’s leading division and its share of revenue. **List members, 2021** counts the region’s firms on the five lists. In both views, these figures cover all located eligible firms registered in the region. A small outline beside the name shows the region’s shape.
 
 **How to read LEADING.** On Leading industry by year, the card gives each division’s share of nominal revenue at the selected cell, square, pixel, or location. It includes firms with a statement and positive revenue. The card shows up to eight leading divisions in the layer’s colours and combines any remaining divisions in a final row.
 
@@ -224,20 +226,9 @@ The Atlas takes display names from the lists in Latin letters. It abbreviates th
 
 7.2. **NOTE.** This panel gives the national figures for the selected layer and year. On Statement share by year, it gives the share of eligible firms with a statement and names the provider. In FIRMS, it gives the totals for the year.
 
-7.3. **The line at the bottom of the map.** The outline on the left identifies the place the sentence describes. At the national scale, the figures cover Russia. Zoom in for the region under the pointer or at the centre of the map, or for a city window. Regional figures count firms registered in that region.
+7.3. **Zoom.** Use + and − to zoom in and out. The button with brackets fits the whole country on the map. Its number gives the zoom relative to that view, starting at ×1.0. These controls sit at the lower right of the map.
 
-On most layers, the line gives the number of firms, the share with a statement, and, for years other than 2021, the change from 2021. The following selections give more specific information.
-
-- **Change, 2024 against 2021** gives the shares in both years.
-- **Leading industry by year** names the leading division and gives its share of revenue.
-- **List members, 2021** counts the place’s firms on the five lists. The map itself shows the sanctions list (5.8).
-- **FIRMS** counts firms on no list, their locations, and firms on the five lists in the selected year.
-
-On a narrow map, use the triangle at the right to open a shorter summary in two rows or to close it again. It starts closed. On a wide map, the line stays open.
-
-7.4. **Zoom.** Use + and − to zoom in and out. The button with brackets fits the whole country on the map. Its number gives the zoom relative to that view, starting at ×1.0. These controls sit at the right end of the summary or, on narrow maps, just above it.
-
-7.5. City names appear directly on the map. The author’s initials appear as a watermark near the bottom.
+7.4. City names appear directly on the map. The author’s initials appear as a watermark near the bottom.
 
 ## 8. Choosing a layer, year, or place
 

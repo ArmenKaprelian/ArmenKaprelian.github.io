@@ -143,8 +143,6 @@
     const origin = [Number(w.x[0].toFixed(3)), Number(w.y[0].toFixed(3))];
     win1[label] = { d: { origin }, cx: origin[0] + 45, cy: origin[1] + 45 };
   }
-  const cityYear = {};   // label -> year -> {d: the window's totals}; round 31: cellsyears.json carries the windows' totals (city_totals), their 1 km cells moved to cellsyears-city.json, which the atlas never read
-  { const T = CY.city_totals; if (T) for (let i = 0; i < T.year.length; i++) (cityYear[T.label[i]] = cityYear[T.label[i]] || {})[T.year[i]] = { d: { sum_n: T.sum_n[i], sum_a: T.sum_a[i] } }; }
   const years = CY.mapped_years;
   const yearIndex = {}; CY.avail.year.forEach((y, i) => { (yearIndex[y] = yearIndex[y] || []).push(i); });
   const cellKey = (ix, iy) => iy * 65536 + ix;
@@ -198,7 +196,7 @@
   const needsDensity = (layer, year, k) => layer === 'density' || (layer === 'share' && year === 2021 && fineZoom(k) > 0);
   const fineA = k => nat && needsDensity(state.layer, state.year, k) ? fineZoom(k) : 0;
   // The year the red count in the Cells view's tile reads (the author's decision of 25 October 2026): each layer's own year, as its facts give it (LAYER_FACTS,
-  // round 18), and the slider's year on the layers that follow it; the strip keeps the slider's year.
+  // round 18), and the slider's year on the layers that follow it.
   const layerYear = () => { const L = layerOf(state.layer); return L && L.year != null ? L.year : state.year; };   // the layer's own year from its facts (round 18)
   function listedInCell(h) {   // the firms on the five lists present in that year at coordinates inside the hovered cell's square, exact, 0 included
     if (!TRN || h.kmx == null || h.grp) return null; const g = h.grid || 100, o = h.origin || [0, 0], x0 = o[0] + Math.floor((h.kmx - o[0]) / g) * g, y0 = o[1] + Math.floor((h.kmy - o[1]) / g) * g, yi = layerYear() - 2014; let n = 0;
@@ -272,9 +270,11 @@
   // ratios 2 and 3 in the lab's headless browser on the Intel GPU (measured 24 October 2026); the author may test the other setting.
   let layersOn = true;   // the field and marks canvases are shown in the firms view only, so the cells view composites the two canvases it always had
   const stage = { width: 0, height: 0, scale: 1, base() { mctx.setTransform(stage.scale, 0, 0, stage.scale, 0, 0); } };
+  const narrow = () => stage.width < 600;
   function sizeCanvases() {
     const r = { width: wrap.clientWidth, height: wrap.clientHeight }, dpr = window.devicePixelRatio || 1;   // the content box inside the 1 px border (25 October 2026: the border box was read before, 2 px larger than the canvases' box, so the browser resampled every canvas by 0.17 %)
     stage.width = Math.max(1, Math.round(r.width)); stage.height = Math.max(1, Math.round(r.height)); stage.scale = dpr;
+    wrap.classList.toggle('narrow', narrow());
     for (const c of [mapC, fieldC, marksC, ovC].concat(field2d ? [field2d.canvas] : [])) { c.width = Math.ceil(r.width * dpr); c.height = Math.ceil(r.height * dpr); c.style.width = stage.width + 'px'; c.style.height = stage.height + 'px'; }   // an explicit CSS size, so a device pixel is a device pixel
     window.__atlasCanvases.marks = { w: stage.width, h: stage.height };
     MM.listedCityK = Math.min(stage.width, stage.height) / 95;   // the city preset's zoom at this stage, where the listed marks' national extra ends (round 11, item 2)
@@ -357,8 +357,8 @@
   const boundaryPx = 0.55;
   function drawMap(opts) {
     drawLog = [];
-    const flight = !!(opts && opts.flight), motion = !!(opts && opts.motion);   // a flight frame skips the two DOM touches: the audit box and the legend; a wheel step (motion) leaves the strip to the settle
-    Motion.audit.scene = 'map'; if (!flight) window.__atlasCanvases.map = { w: stage.width, h: stage.height }; if (!flight && !motion) queueMicrotask(updateContext);   // the strip follows every settled draw, never a flight frame or a wheel step   // the canvases' own size (the content box), for the audit
+    const flight = !!(opts && opts.flight), motion = !!(opts && opts.motion);   // a flight frame skips the two DOM touches: the audit box and the legend
+    Motion.audit.scene = 'map'; if (!flight) window.__atlasCanvases.map = { w: stage.width, h: stage.height };   // the canvases' own size (the content box), for the audit
     const c = cam(); stage.base();
     mctx.fillStyle = theme.stage; mctx.fillRect(0, 0, stage.width, stage.height);
     const borderAlpha = ghostAlpha(c.k);
@@ -368,8 +368,8 @@
       lod0Px: motionBorder ? Math.min(boundaryPx, 0.99 / stage.scale) : boundaryPx,
       afterLand: () => { if (state.mode !== 'firms' && grpLayer()) drawGroupFills(c); }
     }); drawLog.push('basemap');
-    markBox = { x: stage.width / 2 - 48, y: stage.height - (stripOpen() ? (narrow() ? 44 : 26) : 0) - 44 - 96, x1: stage.width / 2 + 48, y1: stage.height - (stripOpen() ? (narrow() ? 44 : 26) : 0) - 44 };   // the mark's box, which the ghost names keep clear of (round 12, final)
-    MM.markAGK(mctx, stage.width / 2, stage.height - (stripOpen() ? (narrow() ? 44 : 26) : 0) - 44 - 48, 96, theme.ink, 0.04); drawLog.push('mark');   // the authorship mark (round 10, the author's item 17): fixed in screen space at the lower edge, under every data layer, 4 percent
+    markBox = { x: stage.width / 2 - 48, y: stage.height - 44 - 96, x1: stage.width / 2 + 48, y1: stage.height - 44 };   // the mark's box, which the ghost names keep clear of (round 12, final)
+    MM.markAGK(mctx, stage.width / 2, stage.height - 44 - 48, 96, theme.ink, 0.04); drawLog.push('mark');   // the authorship mark (round 10, the author's item 17): fixed in screen space at the lower edge, under every data layer, 4 percent
     const L = state.layer;
     if (state.mode === 'firms') { drawLog.push('firms'); if (!layersOn) { fieldC.hidden = false; marksC.hidden = false; layersOn = true; layersDirty(); }
       const key = layersKey(c), fieldNew = key !== lastFieldKey; drawFirms(c, fieldNew); lastFieldKey = key;
@@ -879,14 +879,18 @@ function ensureFirmView(y,c=state.cam) {
   }
   // Ghost names (round 10, the author's item 13a): the 22 preset cities in large tracked capitals one step above the land, under every data layer, at most
   // twenty-two text calls per frame. ghostAlpha (1 below k 1, 0 at k 3, linear in log k) fades the basemap's regional hairlines.
-  let GHOST_RANK = null;   // computed on first use: citySum's cache is declared later in the script
+  let GHOST_RANK = null;
   // The sizes (round 12, the author's item C of 25 October): a steeper weight on the 2021 located-firm count of each city's window, so the two capitals stand out
   // without the rest looking small. Four anchors on the log of the count, linear between them: the smallest window 24 px, the third largest 30, St Petersburg 38,
   // Moscow 44; so the other twenty lie on a gentle slope from 30 down to 24 by their counts (2021: Moscow 762,760, St Petersburg 262,429, Yekaterinburg 93,659,
   // Murmansk 9,983 at the foot). Round 10 sized by rank alone, 34 down to 26.
   const GHOST_MIN = 24, GHOST_SIZES = [24, 30, 38, 44];   // at the smallest count, the third largest, the second, the largest
   const ghostRank = () => GHOST_RANK || (GHOST_RANK = (() => {
-    const rows = bmp.cities.map(city => ({ city, n: ((citySum(city.label, 2021) || {}).n) || 0 })).sort((a, b) => b.n - a.n);
+    const counts = new Map(), totals = CY.city_totals;
+    if (totals) totals.year.forEach((year, i) => {
+      if (year === 2021) counts.set(totals.label[i], totals.sum_n[i]);
+    });
+    const rows = bmp.cities.map(city => ({ city, n: counts.get(city.label) || 0 })).sort((a, b) => b.n - a.n);
     const L = rows.map(r => Math.log(Math.max(1, r.n))), knots = [[L[L.length - 1], GHOST_SIZES[0]], [L[2], GHOST_SIZES[1]], [L[1], GHOST_SIZES[2]], [L[0], GHOST_SIZES[3]]];
     const sizeOf = ln => { if (ln >= knots[3][0]) return knots[3][1]; for (let k = 3; k >= 1; k--) if (ln >= knots[k - 1][0]) { const [x0, s0] = knots[k - 1], [x1, s1] = knots[k]; return Math.round(x1 > x0 ? s0 + (s1 - s0) * (ln - x0) / (x1 - x0) : s0); } return knots[0][1]; };
     return rows.map((r, i) => ({ city: r.city, n: r.n, size: sizeOf(L[i]) }));
@@ -1503,13 +1507,12 @@ void main() {
   }
   function readPref(key) { try { const v = localStorage.getItem(key); return v === 'open' || v === 'closed' ? v : null; } catch (e) { return null; } }
   function writePref(key, v) { try { localStorage.setItem(key, v); } catch (e) { /* no storage */ } }
-  const ui = { legend: readPref('atlas-legend'), note: readPref('atlas-note'), ctx: readPref('atlas-context'), legendRead: readPref('atlas-legend-read') };   // legendRead: 'open' shows the legend's reading side (round 14)
+  const ui = { legend: readPref('atlas-legend'), note: readPref('atlas-note'), legendRead: readPref('atlas-legend-read') };   // legendRead: 'open' shows the legend's reading side (round 14)
   CARDS.forEach(id => { cardUI[id] = readPref('atlas-card-' + id); $('ct-' + id).addEventListener('click', () => { const v = cardOpen(id) ? 'closed' : 'open'; writePref('atlas-card-' + id, v); setCard(id, v); }); }); applyCards();
   const legendOpen = () => (ui.legend ? ui.legend === 'open' : stage.width >= 600);
   // The note (round 15, the author's general point 5 of 26 October 2026): without a stored choice it starts expanded, like the legend and the cards, on a map 600 px
   // wide or more, and collapsed on a narrow map; the viewer's own toggle is remembered and wins.
   const noteOpen = () => (ui.note ? ui.note === 'open' : stage.width >= 600);
-  function syncNoteDefault() { if (ui.note) return; if ($('notebody').hidden === noteOpen()) applyPanels(); }
   function applyPanels(textChanged = false) {
     dropObstacles();
     const lo = legendOpen(), no = noteOpen();
@@ -1526,7 +1529,6 @@ void main() {
     }
   }
   // On a narrow map (under 600 px) one panel is open at a time: opening the legend closes the note and the reverse.
-  const narrow = () => stage.width < 600;
   function setLegend(v) { ui.legend = v; if (v === 'open' && narrow()) ui.note = 'closed'; applyPanels(); }
   function setNote(v) { ui.note = v; if (v === 'open' && narrow()) ui.legend = 'closed'; applyPanels(); }
   $('legendtoggle').addEventListener('click', () => { const v = legendOpen() ? 'closed' : 'open'; writePref('atlas-legend', v); setLegend(v); });
@@ -1538,7 +1540,6 @@ void main() {
   // by share descending, each with its class colour (fixed per division, never by rank), the division's name and its share of that
   // unit's revenue, at most eight divisions and then "other divisions"; outside the mapped regions, the mix of Russia
   // (nationalMix; the mix of the view before). The first division is the card's LEADING row and the others are listed under it.
-  window.addEventListener('resize', () => requestAnimationFrame(applyStrip));   // after the canvases are re-sized: the strip's narrow form follows the map's width
   let cardMix = null;   // the mix the card prints now (its LEADING row and the list under it), for the audit's window.__atlas.mix()
   function mixRowsFor(h) {   // the hovered unit's rows, or null where the unit carries none
     if (!h) return null;
@@ -1554,51 +1555,29 @@ void main() {
     return null;
   }
   const mixColour = code => theme.ind9[(IND_CLASS[code] || 9) - 1];
-  // ---- the context strip (round 9, 25 October 2026) ------------------------------------------------------------------------
-  // One line along the bottom of the map: a fact about the region under the camera (the country, the registry region or the
-  // city window, by zoom band and layer, from the loaded data: regions.json and the page's own totals).
-  // At the left the region's simplified outline, stroked on over 0.4 s when the region changes. Nothing external, no fetch. The data wire that
-  // carried the line from round 10 (a scrolling track of dated statements, the cat facts and the lead slot) was removed in round 30 (the author's
-  // request of 30 October 2026); its reduced-motion form, this round-9 line, is now the only form.
   let obsCache = null;   // the tile's obstacle boxes (the panels), read once per layout and dropped when a panel is written, toggled or resized
   const dropObstacles = () => { obsCache = null; };
   const regIndex = new Map();   // region -> year -> row index of regions.json
   if (REG) for (let i = 0; i < REG.rows; i++) { let m = regIndex.get(REG.region[i]); if (!m) regIndex.set(REG.region[i], m = new Map()); m.set(REG.year[i], i); }
   const regRow = (name, y) => { const m = regIndex.get(name); return m && m.has(y) ? m.get(y) : null; };
-  const citySums = {};   // label -> year -> {n, a} over the 1 km window's cells
-  function citySum(label, y) { const d = cityYear[label] && cityYear[label][y] ? cityYear[label][y].d : null; if (!d) return null; citySums[label] = citySums[label] || {}; if (!citySums[label][y]) citySums[label][y] = { n: d.sum_n, a: d.sum_a }; return citySums[label][y]; }   // the window's own totals (round 15: the sum over the cells had counted the firms of the cells whose statements are withheld, under 10 firms, and not their statements, so every window's share read 2 to 8 points low)
-  const stripState = { fact: null, glyphName: null, cur: 'A', tickRaf: 0 };
-  const stripOpen = () => (narrow() ? ui.ctx === 'open' : true);   // round 37: on a map 600 px wide or more the line is the map's footer and always open; on a narrower map (round 30, the author's pick of 30 October 2026) it starts collapsed, as the legend and the note do, opens in two rows, and the viewer's own choice is kept
-  function applyStrip() { dropObstacles(); const open = stripOpen(), el = $('ctxstrip'), t = $('ctxtoggle'), zb = $('zoombox'); if (!narrow()) { if (zb.parentElement !== el) el.appendChild(zb); } else if (zb.parentElement === el) wrap.insertBefore(zb, el);   // round 37: the zoom buttons sit at the bar's right end on a wide map, in their own box above the line on a phone-width map
-    el.classList.toggle('narrow', narrow()); wrap.classList.toggle('narrow', narrow()); el.classList.toggle('closed', !open); wrap.classList.toggle('strip-open', open); t.setAttribute('aria-expanded', String(open)); t.setAttribute('aria-label', open ? 'Collapse the context line' : 'Expand the context line'); }
-  $('ctxtoggle').addEventListener('click', () => { const v = stripOpen() ? 'closed' : 'open'; writePref('atlas-context', v); ui.ctx = v; applyStrip(); syncNoteDefault(); if (v === 'open') updateContext(true); });
-  const pts = (n, d) => `${fmt.signed(d)} percentage points`;
-  const shareOf = (a, n) => (n ? 100 * a / n : null);
-  // The fact under the camera: {band, name, kind, text (HTML with the figures in .num spans), nums (the figures, for the tick)}
-  function factFor(band, name, full) {   // full: the full form whatever the map's width
-    const y = state.year, L = state.layer, ys = y + (y === 2025 ? '*' : ''), N = [], num = (v, f) => { N.push(v); return `<span class="num">${f}</span>`; };
-    const nw = !full && narrow();   // the short forms: no change clause, no basis words
-    const loc = s => `<span class="loc">${esc(s)}</span>`;   // the place name in tracked capitals (round 10)
-    const sp = (f) => `<span class="num">${f}</span>`;   // the short forms (a second tier under the narrow ones): used only when the narrow text overflows the strip, measured once per fact change
-    const shareLine = (label, n, a, n21, a21, what) => { const sh = shareOf(a, n), s21 = shareOf(a21, n21), Nf = [], nf = (v, f) => { Nf.push(v); return sp(f); }; let t = `${label}, ${ys}: ${nf(n, fmt.int(n))} ${nw ? 'firms' : what}, ${nf(sh, fmt.pct(sh))} with a statement`; if (!nw && y !== 2021 && s21 != null && sh != null) t += `, ${nf(sh - s21, pts(0, sh - s21))} against 2021`; return { text: t, nums: Nf, short: `${label}, ${ys}: ${sp(fmt.pct(sh))} with a statement`, shortNums: [sh] }; };
-    if (band === 'city' && L === 'industry') { band = 'region'; name = regionAt(stage.width / 2, stage.height / 2) || name; }   // no window-level industry aggregate exists: the region's leading division (registered-in basis)
-    if (band === 'city') {
-      const cs = citySum(name, y), c21 = citySum(name, 2021);
-      if (cs && cs.n) return Object.assign({ band, name, kind: 'city-' + L }, shareLine(nw ? loc(name) : `${loc(name)} window`, cs.n, cs.a, c21 ? c21.n : 0, c21 ? c21.a : 0, 'located firms in the 1 km cells'));
-      band = 'region';   // no window figures: the region's fact
+  // The region covers all located eligible firms registered there, even in the Firms view.
+  function regionFigures(name) {
+    const L = state.layer, y = layerYear(), i = regRow(name, y);
+    const supported = j => j != null && REG.n[j] >= 50;
+    if (!supported(i)) return '';
+    const share = j => 100 * REG.a[j] / REG.n[j];
+    if (L === 'industry' && REG.d1[i] !== 255) return `${esc(divShort(REG.d1[i]))} (${divPad(REG.d1[i])}), ${REG.s1[i]}% of revenue`;
+    if (L === 'lists') return `${fmt.int(REG.listed[i])} of ${fmt.int(REG.n[i])} on any of the five lists`;
+    const i21 = regRow(name, 2021);
+    if (L === 'change' && supported(i21)) {
+      // The Change layer is fixed at 2024. Subtract the unrounded shares.
+      return `${fmt.pct(share(i21))} with a statement in 2021, ${fmt.pct(share(i))} in 2024<br>${fmt.signed(share(i) - share(i21))} percentage points`;
     }
-    if (band === 'region' && !regIndex.has(name)) { band = 'national'; name = 'Russia'; }
-    const i = REG ? regRow(name, y) : null, i21 = REG ? regRow(name, 2021) : null, nat = band === 'national';
-    const n = i != null ? REG.n[i] : null, a = i != null ? REG.a[i] : null, n21 = i21 != null ? REG.n[i21] : 0, a21 = i21 != null ? REG.a[i21] : 0;
-    const what = nat ? 'located firms' : 'firms registered in the region';
-    if (state.mode === 'firms' && nat && FM && FM.by_year[y]) { const by = FM.by_year[y]; return { band, name, kind: 'firms', text: nw ? `${loc('Russia')}, ${ys}: ${num(by.firms, fmt.int(by.firms))} firms on no list (comparison group)` : `${loc('Russia')}, ${ys}: ${num(by.firms, fmt.int(by.firms))} firms on no list (comparison group) at ${num(by.addresses, fmt.int(by.addresses))} locations, and ${num(by.listed, fmt.int(by.listed))} on any of the five lists`, nums: N, short: `${loc('Russia')}, ${ys}: ${sp(fmt.int(by.firms))} on no list (comparison group)`, shortNums: [by.firms] }; }
-    if (i == null) { const t = totals[y]; if (t) return { band, name, kind: 'share-t', text: `${loc('Russia')}, ${ys}: ${num(t.located, fmt.int(t.located))} located firms, ${num(t.located_stmt_share, fmt.pct(t.located_stmt_share))} with a statement`, nums: N }; return { band, name, kind: 'none', text: '', nums: N }; }
-    if (L === 'industry' && REG.d1[i] !== 255) { const d = REG.d1[i]; return { band, name, kind: 'industry', text: nw ? `${loc(name)}, ${ys}: ${esc(divShort(d))} (${divPad(d)}), ${num(REG.s1[i], REG.s1[i] + '%')} of revenue` : `${loc(name)}, ${ys}: ${esc(divShort(d))} (${divPad(d)}) leads with ${num(REG.s1[i], REG.s1[i] + '%')} of ${nat ? '' : 'this region’s '}revenue`, nums: N, short: `${loc(name)}, ${ys}: ${esc(divShort(d))} (${divPad(d)}), ${sp(REG.s1[i] + '%')} of revenue`, shortNums: [REG.s1[i]] }; }   // the short label with its code, never the code alone (the author's rule of 25 October 2026)
-    if (L === 'lists') return { band, name, kind: 'lists', text: nw ? `${loc(name)}, ${ys}: ${num(REG.listed[i], fmt.int(REG.listed[i]))} of ${num(n, fmt.int(n))} on any of the five lists` : `${loc(name)}, ${ys}: ${num(REG.listed[i], fmt.int(REG.listed[i]))} of ${num(n, fmt.int(n))} ${nat ? 'located firms' : 'firms registered in the region'} match any of the five lists`, nums: N, short: `${loc(name)}, ${ys}: ${sp(fmt.int(REG.listed[i]))} on any of the five lists`, shortNums: [REG.listed[i]] };
-    if (L === 'change') { const i24 = regRow(name, 2024); if (i24 != null && i21 != null) { const s21 = shareOf(REG.a[i21], REG.n[i21]), s24 = shareOf(REG.a[i24], REG.n[i24]); return { band, name, kind: 'change', text: `${loc(name)}: ${num(s21, fmt.pct(s21))} with a statement in 2021, ${num(s24, fmt.pct(s24))} in 2024, ${num(s24 - s21, pts(0, s24 - s21))}`, nums: N, short: `${loc(name)}: ${sp(fmt.pct(s21))} in 2021, ${sp(fmt.pct(s24))} in 2024`, shortNums: [s21, s24] }; } }
-    return Object.assign({ band, name, kind: 'share' }, shareLine(loc(name), n, a, n21, a21, what));
+    const figures = `${fmt.int(REG.n[i])} firms, ${fmt.pct(share(i))} with a statement`;
+    if (y === 2021 || !supported(i21)) return figures;
+    return figures + `<br>${fmt.signed(share(i) - share(i21))} percentage points against 2021`;
   }
-  let hoverRegionName = null;   // the region under the cursor (round 10, G13b): the strip follows it below the city band and the overlay outlines it (its fill on the map went in round 30)
+  let hoverRegionName = null;   // the region under the cursor (round 10, G13b): the overlay outlines it (its fill on the map went in round 30)
   // Round 16: the two layers' data, loaded on first use, and their drawing.
   function decodeGroups() {   // the state-related firms' rows (ownership); the file's unitary-enterprise rows are not read (the author's revision of 27 October 2026)
     const R = D.groups.regions, by = new Map(), tot = { n21: 0, a21: 0, n24: 0, a24: 0 };
@@ -1644,51 +1623,6 @@ void main() {
   }
   const regionPaths = new Map();
   const regionPath = name => { if (!regionPaths.has(name)) regionPaths.set(name, MM.partsToPath(BM.lod0.parts.filter(p => p.name === name))); return regionPaths.get(name); };
-  function bandUnderCamera() {
-    const c = cam();
-    if (hoverRegionName && regIndex.has(hoverRegionName) && !(c.k >= 1.5 && bandUnderCameraOwn()[0] === 'city')) return ['region', hoverRegionName];
-    return bandUnderCameraOwn();
-  }
-  let bandOwnMemo = { key: '', v: null };   // the camera's own band, computed once per settled camera, year and layer (the note's default and the strip ask on every hover-driven region change)
-  function bandUnderCameraOwn() {
-    const c = cam(), key = c.cx + '|' + c.cy + '|' + c.k + '|' + state.year + '|' + state.layer; if (bandOwnMemo.key === key) return bandOwnMemo.v; const v = bandUnderCameraOwnCalc(c); bandOwnMemo = { key, v }; return v;
-  }
-  function bandUnderCameraOwnCalc(c) {
-    if (c.k < 3 * kFit()) return ['national', 'Russia'];
-    const near = nearestCity(c).city.label, w = win1[near] ? win1[near].d : null;
-    if (c.k >= 1.5 && w && c.cx >= w.origin[0] && c.cx < w.origin[0] + 90 && c.cy >= w.origin[1] && c.cy < w.origin[1] + 90 && cityYear[near] && cityYear[near][state.year]) return ['city', near];
-    const rn = regionAt(stage.width / 2, stage.height / 2);
-    return rn && regIndex.has(rn) ? ['region', rn] : ['national', 'Russia'];
-  }
-  function updateContext(force) {
-    syncNoteDefault();
-    if (!stripOpen()) return;
-    const [band, name] = bandUnderCamera(), f = factFor(band, name);
-    const same = stripState.fact && stripState.fact.kind === f.kind && stripState.fact.name === f.name && (stripState.fact.full || stripState.fact.text) === f.text;
-    if (same && !force) return;
-    const prev = stripState.fact; stripState.fact = f;
-    const gname = band === 'national' ? 'Russia' : band === 'city' ? regionAt(stage.width / 2, stage.height / 2) || 'Russia' : name;
-    setStripText(f, prev); setGlyph(gname);   // the line shows the hovered region at once (round 16: the author's pick of 27 October 2026, wsA)
-  }
-  function setStripText(f, prev) {   // crossfade the two stacked spans; when the previous fact had the same figures, the numbers count to the new values
-    const ina = stripState.cur === 'A' ? $('ctxB') : $('ctxA'), out = stripState.cur === 'A' ? $('ctxA') : $('ctxB'); stripState.cur = stripState.cur === 'A' ? 'B' : 'A';
-    ina.innerHTML = f.text; f.full = f.text;
-    ina.classList.remove('compact-industry');
-    if (f.short && (ina.scrollWidth > ina.clientWidth + 1 || ina.scrollHeight > ina.clientHeight + 1)) {
-      ina.innerHTML = f.short; f.text = f.short; f.nums = f.shortNums || [];
-      // Keep the region, year, industry and denominator within the phone strip's existing height.
-      if (f.kind === 'industry' && narrow() && ina.scrollHeight > ina.clientHeight + 1) ina.classList.add('compact-industry');
-    }
-    ina.classList.add('live'); ina.classList.remove('hid'); out.classList.add('hid'); out.classList.remove('live');
-    if (stripState.tickRaf) { cancelAnimationFrame(stripState.tickRaf); stripState.tickRaf = 0; }
-    if (prev && prev.kind === f.kind && prev.nums.length === f.nums.length && f.nums.length && !reduceMotion()) {
-      const spans = ina.querySelectorAll('.num'), finals = [...spans].map(sp => sp.textContent), t0 = performance.now();
-      const fmtLike = (final, v) => { const m = final.match(/^([+−-]?)([\d,]+)(\.(\d+))?(.*)$/); if (!m) return final; const dec = m[4] ? m[4].length : 0; const sign = m[1] === '−' || m[1] === '-' ? (v < 0 ? '−' : m[1] === '+' ? '+' : '') : (m[1] === '+' ? (v < 0 ? '−' : '+') : ''); return sign + fmt.int(Math.floor(Math.abs(v))).replace(/\.\d+$/, '') .replace(/^(\d)/, '$1') + (dec ? '.' + Math.abs(v).toFixed(dec).split('.')[1] : '') + m[5]; };
-      const step = () => { stripState.tickRaf = 0; const u = Math.min(1, (performance.now() - t0) / 300), e = Motion.ease.outCubic(u); spans.forEach((sp, j) => { sp.textContent = u >= 1 ? finals[j] : fmtLike(finals[j], prev.nums[j] + (f.nums[j] - prev.nums[j]) * e); }); if (u < 1) stripState.tickRaf = requestAnimationFrame(step); };
-      stripState.tickRaf = requestAnimationFrame(step);
-    }
-    setTimeout(() => { if (stripState.fact === f) ina.classList.remove('live'); }, 320);
-  }
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   // The REFERENCES icon's scanlines (round 15's wire lines, on the icon since round 16; the wire went in round 30): a 2 px bar and a 1 px gap with a 1 px
   // offset, each rounded to whole device pixels so the lines stay even at fractional device ratios (browser zoom, display scaling); recomputed when the ratio changes.
@@ -1699,7 +1633,7 @@ void main() {
   }
   refsStripes(1);
 
-  // The region glyph: one pre-simplified outline per region from the basemap's parts (the largest ring and any ring with at least a
+  // The region's outline, drawn beside its name in the card: one pre-simplified outline per region from the basemap's parts (the largest ring and any ring with at least a
   // quarter of its area, Douglas-Peucker to about 60 points, fitted into 22 by 22), built once on first use; Russia's outline traced
   // once from the filled parts on an offscreen canvas (the mainland's outer boundary).
   const glyphs = new Map();
@@ -1721,16 +1655,6 @@ void main() {
     }
     glyphs.set(name, d); return d;
   }
-  function setGlyph(name) {
-    if (!name || name === stripState.glyphName) return;
-    const first = !stripState.glyphName; stripState.glyphName = name; const d = regionGlyph(name);
-    const ina = stripState.glyphCur === 'A' ? $('ctxpathB') : $('ctxpathA'), out = stripState.glyphCur === 'A' ? $('ctxpathA') : $('ctxpathB'); stripState.glyphCur = stripState.glyphCur === 'A' ? 'B' : 'A';
-    ina.setAttribute('d', d); out.classList.add('out'); out.classList.remove('live');
-    if (first || reduceMotion()) { ina.classList.add('nt'); ina.style.strokeDashoffset = '0'; ina.classList.remove('out'); void ina.getBoundingClientRect(); ina.classList.remove('nt'); return; }
-    ina.classList.add('nt'); ina.style.strokeDashoffset = '100'; ina.classList.remove('out'); void ina.getBoundingClientRect(); ina.classList.remove('nt'); ina.classList.add('live'); ina.style.strokeDashoffset = '0';
-    setTimeout(() => { if (stripState.glyphName === name) ina.classList.remove('live'); }, 450);
-  }
-  stripState.glyphCur = 'A'; applyStrip();
   const lastLegend = { title: null, html: null, note: null, read: false };
   // The industry legend's counts for the current view (round 9): the cells of the active grid whose squares meet the camera's km
   // rectangle, or the addresses in the visible x band and y range; recomputed only when the view, year, layer or mode changed.
@@ -2197,7 +2121,7 @@ void main() {
     const c = state.cam; for (const p of PRESETS) { const t = p.target(), on = String(Math.abs(t.cx - c.cx) < 0.01 && Math.abs(t.cy - c.cy) < 0.01 && Math.abs(t.k / c.k - 1) < 1e-6); p.button.setAttribute('aria-pressed', on); if (p.node) p.node.setAttribute('aria-pressed', on); }
   }
   // Motion work and settle work (round 14): a wheel step draws the map, the zoom buttons and the tile from the hovered unit's cache; the settle, 150 ms after
-  // the last step (or at once after a flight, a drag or a pinch), counts the firms in view, rebuilds the tile and the panels once, updates the strip, the wire and the
+  // the last step (or at once after a flight, a drag or a pinch), counts the firms in view, rebuilds the tile and the panels once, and updates the
   // presets' pressed state. Before, every wheel step ran the whole settle. (It also summed the view's revenue mix until 6 December 2026.)
   let settleTimer = 0;
   function afterWheelStep() { syncZoomButtons(); refreshHover(); if (settleTimer) clearTimeout(settleTimer); settleTimer = setTimeout(() => { settleTimer = 0; afterCameraMove(); }, 150); }
@@ -2207,7 +2131,7 @@ void main() {
     findPin = -1;   // a found firm leads the tooltip's names only until the camera moves on
     writeHash();
     scheduleMapDetail(state.cam);
-    syncZoomButtons(); countFirmsInView(); hoverUnit.key = null; refreshHover(); updateContext();
+    syncZoomButtons(); countFirmsInView(); hoverUnit.key = null; refreshHover();
     syncPresetPressed();
   }
 
@@ -2265,9 +2189,9 @@ void main() {
   const WHEEL_RATE = 0.0015, PINCH_RATE = 0.018;   // zoom per pixel of wheel delta: a mouse wheel or two-finger scroll, and a trackpad pinch (author's tuning, 24 October 2026)
   const pointers = new Map(); let press = null, pinch = null, lastPointer = null, lastTap = null;
   const overControl = (ev, sel) => !!(ev.target && ev.target.closest && ev.target.closest(sel));
-  const MAP_UI = '.zoombox, .toggle, button, input, .maplegend, .mapnote, .ctx';   // the map's overlays and controls (round 15, the author's item 1): a press on any of them is theirs, never a click on the map under them (a press on the legend's "i" had flown the map to the cell beneath)
+  const MAP_UI = '.zoombox, .toggle, button, input, .maplegend, .mapnote';   // the map's overlays and controls (round 15, the author's item 1): a press on any of them is theirs, never a click on the map under them (a press on the legend's "i" had flown the map to the cell beneath)
   function localXY(ev) { const r = wrap.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
-  function hideHover(opts = {}) { /* keepRegion: a wheel tick keeps the hovered region until the settled hover re-reads it, so the strip does not flip twice a tick */ $('tip').style.display = 'none'; undockTile(); state.hover = null; if (hoverRegionName && !opts.keepRegion) { hoverRegionName = null; updateContext(); } stillOff(); drawOverlay(null); wrap.classList.remove('clickable', 'zoomable'); if (opts.keepRegion) return; hoverUnit.key = null; restOff(); }   // a wheel step (keepRegion) keeps the hovered unit's cache; a hover that ends (the pointer left the map, a drag began) also ends the card's wait for rest, so the card keeps its last unit (6 December 2026)
+  function hideHover(opts = {}) { /* keepRegion: a wheel tick keeps the hovered region until the settled hover re-reads it */ $('tip').style.display = 'none'; undockTile(); state.hover = null; if (!opts.keepRegion) hoverRegionName = null; stillOff(); drawOverlay(null); wrap.classList.remove('clickable', 'zoomable'); if (opts.keepRegion) return; hoverUnit.key = null; restOff(); }   // a wheel step (keepRegion) keeps the hovered unit's cache; a hover that ends (the pointer left the map, a drag began) also ends the card's wait for rest, so the card keeps its last unit (6 December 2026)
   function syncCursor(h) {
     const r = h && !press ? ladderTarget(h, kmFromPx(h.px0, h.py0), false) : null;
     wrap.classList.toggle('clickable', !!r && r.rung !== 'zoom'); wrap.classList.toggle('zoomable', !!r && r.rung === 'zoom');
@@ -2312,20 +2236,19 @@ void main() {
   function tileObstacles() {
     if (obsCache) return obsCache;
     const m = wrap.getBoundingClientRect();
-    return obsCache = ['legend', 'mapnote', 'zoombox', 'ctxstrip'].map(id => { const el = $(id); if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? { id, x: r.left - m.left, y: r.top - m.top, x1: r.right - m.left, y1: r.bottom - m.top } : null; }).filter(Boolean);
+    return obsCache = ['legend', 'mapnote', 'zoombox'].map(id => { const el = $(id); if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 ? { id, x: r.left - m.left, y: r.top - m.top, x1: r.right - m.left, y1: r.bottom - m.top } : null; }).filter(Boolean);
   }
   const meets = (a, b, g = 2) => a.x < b.x1 + g && a.x1 > b.x - g && a.y < b.y1 + g && a.y1 > b.y - g;
   // Eight anchors around the cursor, each keeping d px of clearance on at least one axis so the tile never covers the hovered
   // mark; the first inside the map and clear of every panel wins; a second pass slides the anchors along their free axis.
-  function placeTile(x, y, tw, th, obsAll, touch, r) {   // tiers: every panel; then without the note; then without the legend; then without both (the controls, the scale bar and the strip always stay clear)
+  function placeTile(x, y, tw, th, obsAll, touch, r) {   // tiers: every panel; then without the note; then without the legend; then without both (always keep the zoom controls clear)
     const tiers = [[], ['mapnote'], ['legend'], ['mapnote', 'legend']];
     // a tap's 24 px gives way to the hover's clearance before the last resort (round 14: the search lands the firm at the map's centre, where a 360 px phone had no place for a tall tile at 24 px)
     for (const d of touch ? [24, Math.max(14, r + 9)] : [Math.max(14, r + 9)]) for (const drop of tiers) { const obs = drop.length ? obsAll.filter(o => !drop.includes(o.id)) : obsAll; const b = placeTileAmong(x, y, tw, th, obs, touch, r, d); if (!b.fallback) { if (drop.length) b.relaxed = drop.map(id => id === 'mapnote' ? 'note' : id); return b; } }
     return placeTileAmong(x, y, tw, th, obsAll, touch, r);
   }
   // The docked tile (round 14, the author's decision of 25 October 2026): on a map under 600 px wide, where the floating tile has no clear place, the tile spans the map's
-  // width less 12 px margins along its top edge, so its lines wrap less and it is shorter. It may cover the note and the legend, never the zoom box, the scale
-  // bar or the strip, and the point stays below it with the hover's clearance.
+  // width less 12 px margins along its top edge, so its lines wrap less and it is shorter. It may cover the note and the legend, never the zoom box or the point.
   function dockTile(x, y, obs, r) {
     const tip = $('tip'), d = Math.max(14, r + 9);
     tip.classList.add('docked'); tip.style.width = (stage.width - 24) + 'px';
@@ -2334,7 +2257,7 @@ void main() {
       tip.classList.add('tight');
       b.y1 = b.y + tip.offsetHeight;
     }
-    if (y >= b.y1 + d && !obs.some(o => (o.id === 'zoombox' || o.id === 'ctxstrip') && meets(b, o))) {
+    if (y >= b.y1 + d && !obs.some(o => o.id === 'zoombox' && meets(b, o))) {
       const soft = obs.filter(o => (o.id === 'mapnote' || o.id === 'legend') && meets(b, o)).map(o => (o.id === 'mapnote' ? 'note' : o.id));
       if (soft.length) b.relaxed = soft;
       return b;
@@ -2377,7 +2300,7 @@ void main() {
     stillOff(); restOff();
     hoverUnit.key = null; cursorSelection = null;
   }
-  // Reuse the region already identified for the context strip. A sweep across empty
+  // Reuse the region already identified under the cursor. A sweep across empty
   // cells in one region gets one timer. Leaving for the sidebar keeps the last chart.
   const REST_MS = 300; let restTimer = 0, restRegion = null;
   function emptyHit(h) {   // nothing drawn under the cursor: no cell with a located firm, no square, pixel or coordinate pair, no listed firm's mark
@@ -2419,7 +2342,7 @@ void main() {
     if (!opts.tick && historyRequest(h) && (opts.touch || !former || former.grid !== h.grid || former.ix !== h.ix || former.iy !== h.iy)
         && cursorChartVisible()) ensureCursorHistory(h);
     if (h.region === undefined) h.region = regionAt(x, y);
-    { const rn = h.region && regIndex.has(h.region) ? h.region : null; if (rn !== hoverRegionName) { hoverRegionName = rn; updateContext(); } }   // the strip follows the cursor's region (round 10); the overlay outlines it
+    hoverRegionName = h.region && regIndex.has(h.region) ? h.region : null;   // the overlay outlines the cursor's region (round 10)
     const tip = $('tip'), key = unitKey(h), fresh0 = key !== hoverUnit.key, prof = profileFor(h), pkey = prof ? prof.id : '', fresh = fresh0 || pkey !== hoverUnit.prof;
     if (fresh0) $('tipbody').innerHTML = tipText(h);
     if (pkey !== hoverUnit.prof) hoverUnit.prof = pkey;   // the hovered unit's profile, for the UNDER THE CURSOR card (the tile's box went in round 30)
@@ -2543,7 +2466,7 @@ void main() {
     }
     ev.preventDefault();
   });
-  // The zoom box (bottom right) and the scale bar beside it.
+  // Zoom controls at the lower right of the map.
   $('zoom-in').addEventListener('click', () => flyTo(stepCentre(2)));
   $('zoom-out').addEventListener('click', () => flyTo(stepCentre(0.5)));
   $('zoom-fit').addEventListener('click', () => flyTo(fitTarget()));
@@ -2578,6 +2501,7 @@ void main() {
     // of state, memberships and revenue; the cell-series provenance lives in the method block. The tooltip keeps the glance view; this is the detail view. With no unit
     // (h null) the rows describe Russia (6 December 2026).
     const info = $('cellinfo'); const rows = [], y = state.year, L = state.layer;
+    const place = name => `<svg class="rglyph" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><path d="${regionGlyph(name)}"/></svg>${esc(name)}`;   // the region's name with its outline (13 December 2026)
     const row = (k, v, t) => rows.push([k, v, t]);
     const revenueRows = unit => {
       row('Revenue sample', `${fmt.int(unit.f)} with a 2019–2021 baseline and ${y} revenue`);
@@ -2591,7 +2515,15 @@ void main() {
     const FIVE = 'Any of the<br>five lists';   // the one label longer than WITH REVENUE, on two lines, so the label column leaves the leading division one line
     const mixList = (m, wait) => '<div class="mix">' + (m ? m.rows.slice(1).map(r => `<div class="r"><span class="ksw" style="background:${mixColour(r.code)}"></span><span class="nm" title="${esc(divLabel(r.code))}">${esc(divShort(r.code))}${r.code ? ` (${divPad(r.code)})` : ''}</span><span class="pc">${r.share ? r.share + '%' : '<1%'}</span></div>`).join('') + (m.other > 0 ? `<div class="r"><span class="ksw"></span><span class="nm">other divisions</span><span class="pc">${m.other}%</span></div>` : '') : wait ? `<div class="r"><span class="nm">${esc(wait)}</span></div>` : '') + '</div>';
     const mixRow = (m, wait) => { cardMix = m ? { unit: m.unit, rows: m.rows, other: m.other } : null; row('', mixList(m, wait), 'full'); };
-    if (h && h.region) row('Region', esc(h.region), 'loc');
+    if (h?.region) {
+      // At rest over land the detailed regional rows below already give these counts.
+      const figures = h.kind === 'region' ? '' : regionFigures(h.region);
+      // Firms follow the slider even on a fixed-year layer. Change already names both years.
+      const regionYear = layerYear();
+      const showYear = figures && state.mode === 'firms' && regionYear !== y && L !== 'change';
+      row('Region', place(h.region) + (showYear ? `, ${regionYear}` : ''), 'loc');
+      if (figures) row('', `<span class="sub">${figures}</span>`, 'full');
+    }
     if (h?.kind === 'region') {
       // The registry totals cover all located eligible firms, including in the Firms view.
       const ly = layerYear(), i = regRow(h.region, ly);
@@ -2610,7 +2542,7 @@ void main() {
       // the Firms view's yearly counts, the shared pairs' and the state-related firms' national totals, the chapter's cash sample). A layer with no national figure
       // shows the region and the chart alone. Nothing is estimated here.
       const ly = layerYear(), i = REG ? regRow('Russia', ly) : null, of = (a, n) => `${fmt.int(a)} of ${fmt.int(n)} (${pct(a, n)})`;
-      row('Region', 'Russia', 'loc');
+      row('Region', place('Russia'), 'loc');
       if (state.mode === 'firms') {
         const by = FM && FM.by_year[y];
         if (by) { row('Firms', `${fmt.int(by.firms)} on no list at ${fmt.int(by.addresses)} locations`); row(`${y} statement`, `${fmt.int(by.statements)} (${pct(by.statements, by.firms)})`); }
@@ -2803,7 +2735,7 @@ void main() {
     const reading = state.mode === 'firms' ? FIRMS_PROV : Lx.read?.();
     if (reading) el.innerHTML = reading.map(([t, x]) => `<span class="rb"><span class="h">${esc(t)}</span> ${esc(x)}</span>`).join(''); else el.textContent = Lx.prov;
     for (const e of layersEl.querySelectorAll('.fmark')) e.style.display = state.mode === 'firms' ? '' : 'none'; };
-  LAYERS.forEach(L => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = L.label; b.dataset.id = L.id; b.setAttribute('aria-pressed', String(L.id === state.layer)); b.addEventListener('click', () => { if (runState.on) runEnd(); if (state.layer !== L.id) clearCursorDetail(); state.layer = L.id; scheduleMapDetail(state.cam, true, true); ui.group = null; syncGroupTabs(); endCellPulse(); queueMicrotask(writeHash); layersEl.querySelectorAll('button[data-id]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.id === L.id))); syncYearRow(); syncPulseButton(); syncProv(); drawMap(); restRefresh(); updateContext(true); }); layersEl.appendChild(b); });
+  LAYERS.forEach(L => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = L.label; b.dataset.id = L.id; b.setAttribute('aria-pressed', String(L.id === state.layer)); b.addEventListener('click', () => { if (runState.on) runEnd(); if (state.layer !== L.id) clearCursorDetail(); state.layer = L.id; scheduleMapDetail(state.cam, true, true); ui.group = null; syncGroupTabs(); endCellPulse(); queueMicrotask(writeHash); layersEl.querySelectorAll('button[data-id]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.id === L.id))); syncYearRow(); syncPulseButton(); syncProv(); drawMap(); restRefresh(); }); layersEl.appendChild(b); });
   // The LAYER card's groups (round 15, the author's choice of 27 October 2026: C, revised): each name at the left of its buttons, as VIEW is
   { const GROUPS = GROUP_ORDER.map(g => [g, LAYERS.filter(L => L.group === g).map(L => L.id)]), by = id => layersEl.querySelector('.btn[data-id="' + id + '"]'), loose = [...layersEl.querySelectorAll('.btn')];
     // Round 32 (the author's request of 1 November 2026, the card at GO TO's height): the three group names are a row of tabs under VIEW, and only the pressed
@@ -2824,11 +2756,11 @@ void main() {
   const modesEl = $('modes');
   if (FIRMS_OK) {
     const lab = document.createElement('span'); lab.className = 'modelabel'; lab.textContent = 'View'; modesEl.appendChild(lab);
-    [['cells', 'Cells'], ['firms', 'Firms']].forEach(([m, label]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = label; b.dataset.mode = m; b.setAttribute('aria-pressed', String(m === state.mode)); b.addEventListener('click', () => { if (state.mode === m) return; if (runState.on) runEnd(); state.mode = m; scheduleMapDetail(state.cam, true, true); endPulse(); endCellPulse(); if (!finding) endFound(); queueMicrotask(writeHash); syncProv(); modesEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === m))); hideHover(); syncYearRow(); syncPulseButton(); drawMap(); countFirmsInView(); drawCellPanel(null); updateContext(true); }); modesEl.appendChild(b); });
+    [['cells', 'Cells'], ['firms', 'Firms']].forEach(([m, label]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = label; b.dataset.mode = m; b.setAttribute('aria-pressed', String(m === state.mode)); b.addEventListener('click', () => { if (state.mode === m) return; if (runState.on) runEnd(); state.mode = m; scheduleMapDetail(state.cam, true, true); endPulse(); endCellPulse(); if (!finding) endFound(); queueMicrotask(writeHash); syncProv(); modesEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === m))); hideHover(); syncYearRow(); syncPulseButton(); drawMap(); countFirmsInView(); drawCellPanel(null); }); modesEl.appendChild(b); });
   } else modesEl.hidden = true;
   syncProv(); syncYearRow(); syncYearPos();
   function syncYearPos() { const e = $('year'), p = (+e.value - +e.min) / (+e.max - +e.min); $('yearslider').style.setProperty('--pct', p.toFixed(4)); }   // the slider's fill and the mark's place follow the value (round 10, the author's correction of 25 October)
-  $('year').addEventListener('input', () => { if (runState.on && !runState.advancing) runEnd(); syncYearPos(); queueMicrotask(writeHash); const prev = state.year; state.year = +$('year').value; if (state.year !== prev) clearCursorDetail(); $('yearlabel').textContent = state.year + (state.year === 2025 ? '*' : ''); if (state.mode === 'firms') { startPulse(prev, state.year); if (state.year !== prev) fieldAnim.dissolve = { t0: null }; } else endCellPulse(); syncPulseButton(); scheduleMapDetail(state.cam); drawMap(); countFirmsInView(); restRefresh(); updateContext(true); });
+  $('year').addEventListener('input', () => { if (runState.on && !runState.advancing) runEnd(); syncYearPos(); queueMicrotask(writeHash); const prev = state.year; state.year = +$('year').value; if (state.year !== prev) clearCursorDetail(); $('yearlabel').textContent = state.year + (state.year === 2025 ? '*' : ''); if (state.mode === 'firms') { startPulse(prev, state.year); if (state.year !== prev) fieldAnim.dissolve = { t0: null }; } else endCellPulse(); syncPulseButton(); scheduleMapDetail(state.cam); drawMap(); countFirmsInView(); restRefresh(); });
   // ---- the author's extras (round 15, item 7; each labelled optional in the review): the year run; the blink comparator (7A) was removed in round 30 --
   // 7B, the year run: a play button by YEAR runs the years from 2014 (or from the year shown, after a pause) to 2025, one a second, through the slider, so every year
   // change is the ordinary one (the Firms view's pulse for each forward year, the dissolve).
@@ -3344,7 +3276,7 @@ void main() {
   $('copymail').addEventListener('click', () => { const t = $('mail').textContent, done = ok => { $('copied').textContent = ok ? 'Copied' : ''; if (ok) setTimeout(() => { $('copied').textContent = ''; }, 1500); }; const sel = () => { const r = document.createRange(); r.selectNodeContents($('mail')); const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); done(false); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => done(true), sel); else sel(); });
   // A resize keeps the centre and the span across the width (a phone turned sideways keeps its view).
   // Load-time measurements guarded (round 11, the author's item 7): a frame the host holds hidden at load leaves zero-width layouts behind, so every measurement
-  // taken at load (the canvases' size and the landing camera, the minimap's label boxes, the strip's short-form test, the tile's obstacles) is
+  // taken at load (the canvases' size and the landing camera, the minimap's label boxes, the tile's obstacles) is
   // verified when the map's box changes (a ResizeObserver on the wrap, so a frame shown without a window resize event counts too) and after a late font load,
   // and rebuilt where it disagrees; a stage that measured 1 px at load lands on the fit (or the link's preset) instead of scaling a degenerate zoom.
   const layoutsVerified = [];
@@ -3352,10 +3284,10 @@ void main() {
     const fixed = []; if (verifyMinimap()) fixed.push('minimap');
     dropObstacles(); layoutsVerified.push({ reason, fixed, t: Math.round(performance.now()) }); if (layoutsVerified.length > 20) layoutsVerified.shift(); return fixed;
   }
-  function onResize() { dropObstacles(); hoverUnit.tw = 0; pullFrom = null; const w0 = stage.width, h0 = stage.height; sizeCanvases(); if (w0 <= 1 || h0 <= 1) { const hp = presetFromHash(); state.cam = hp ? hp.preset.target() : fitTarget(); } else if (w0 > 0 && stage.width !== w0) state.cam.k *= stage.width / w0; redrawAll(); scheduleMapDetail(state.cam); syncZoomButtons(); refreshHover(); applyStrip(); updateContext(true); verifyLayouts('resize'); }   // the strip's form follows the shown size here too: a frame shown without a resize event (round 12, part D)
+  function onResize() { dropObstacles(); hoverUnit.tw = 0; pullFrom = null; const w0 = stage.width, h0 = stage.height; sizeCanvases(); if (w0 <= 1 || h0 <= 1) { const hp = presetFromHash(); state.cam = hp ? hp.preset.target() : fitTarget(); } else if (w0 > 0 && stage.width !== w0) state.cam.k *= stage.width / w0; redrawAll(); scheduleMapDetail(state.cam); syncZoomButtons(); refreshHover(); verifyLayouts('resize'); }   // the narrow form follows the shown size here too: a frame shown without a resize event (round 12, part D)
   window.addEventListener('resize', onResize);
   // The overlays' boxes relative to the map, for the audit's DOM check.
-  // Interface labels in tracked capitals (round 10): no label may run past its card, panel or strip, and none may overflow its own box.
+  // Interface labels in tracked capitals (round 10): no label may run past its card or panel, and none may overflow its own box.
   function overflowing() {
     const out = [], sels = ['#refsbtn', '#modes .modelabel', '#modes .btn', '#layers .btn', '#presets .btn', '.yearrow .ui', '#yearlabel', '#legendtitle', '#legendbody .row', '#cellinfo > span', '#cellinfo b', '#notelabel', '.byline .who', '.byline .what', '.tagline', 'footer .byfoot', 'footer .lic', '#methodbtn', '#methodmore'];
     for (const sel of sels) for (const el of document.querySelectorAll(sel)) {
@@ -3370,7 +3302,7 @@ void main() {
     const m = wrap.getBoundingClientRect();
     const rel = id => { const el = $(id); const r = el.getBoundingClientRect(); const visible = !el.hidden && getComputedStyle(el).display !== 'none' && r.width > 0 && r.height > 0; return { x: r.left - m.left, y: r.top - m.top, x1: r.right - m.left, y1: r.bottom - m.top, visible }; };
     const pb = $('pulse'), pulse = Object.assign(rel('pulse'), { disabled: pb.disabled, title: pb.title });   // the side panel's year row, for the audit (map-relative boxes like the others)
-    return { overflow: overflowing(), header: { box: rel('hdr'), left: rel('hleft'), lockup: rel('lockup'), right: rel('hright') }, map: { x: 0, y: 0, x1: m.width, y1: m.height, visible: true }, legend: rel('legend'), note: rel('mapnote'), zoom: rel('zoombox'), tip: rel('tip'), pulse, yearrow: rel('yearrow'), year: rel('year'), yearlabel: rel('yearlabel'), yearui: rel('yearui'), cards: Object.fromEntries(CARDS.map(id => [id, { card: rel('card-' + id), head: rel('ch-' + id), title: rel('h2-' + id), toggle: rel('ct-' + id), info: rel(id === 'layer' ? 'methodbtn' : 'ci-' + id), body: rel('cb-' + id), open: cardOpen(id) }])), notetoggle: rel('notetoggle'), notelabel: rel('notelabel'), yline2: rel('yline2'), yearrun: rel('yearrun'), pulselabel: rel('pulselabel'), minimap: rel('minimap'), presets: (() => { const b = PRESETS.find(p => p.button.isConnected && !p.button.classList.contains('keep')).button, r = b.getBoundingClientRect(); return { x: r.left - m.left, y: r.top - m.top, x1: r.right - m.left, y1: r.bottom - m.top, visible: getComputedStyle(b).display !== 'none' && r.width > 0 }; })(), thumb: rel('yearthumb'), yearPct: +(getComputedStyle($('yearslider')).getPropertyValue('--pct') || 0), thumbHit: (() => { let v = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } for (const r of rules) if (r.selectorText && /::-webkit-slider-thumb/.test(r.selectorText) && r.style.width) v = Math.min(parseFloat(r.style.width), parseFloat(r.style.height)); } return v; })(), strip: rel('ctxstrip'), striptoggle: rel('ctxtoggle'), glyph: rel('ctxglyph'), stripOpen: stripOpen(), tipRelaxed: $('tip').style.display !== 'none' && tileState ? tileState.relaxed : null };
+    return { overflow: overflowing(), header: { box: rel('hdr'), left: rel('hleft'), lockup: rel('lockup'), right: rel('hright') }, map: { x: 0, y: 0, x1: m.width, y1: m.height, visible: true }, legend: rel('legend'), note: rel('mapnote'), zoom: rel('zoombox'), tip: rel('tip'), pulse, yearrow: rel('yearrow'), year: rel('year'), yearlabel: rel('yearlabel'), yearui: rel('yearui'), cards: Object.fromEntries(CARDS.map(id => [id, { card: rel('card-' + id), head: rel('ch-' + id), title: rel('h2-' + id), toggle: rel('ct-' + id), info: rel(id === 'layer' ? 'methodbtn' : 'ci-' + id), body: rel('cb-' + id), open: cardOpen(id) }])), notetoggle: rel('notetoggle'), notelabel: rel('notelabel'), yline2: rel('yline2'), yearrun: rel('yearrun'), pulselabel: rel('pulselabel'), minimap: rel('minimap'), presets: (() => { const b = PRESETS.find(p => p.button.isConnected && !p.button.classList.contains('keep')).button, r = b.getBoundingClientRect(); return { x: r.left - m.left, y: r.top - m.top, x1: r.right - m.left, y1: r.bottom - m.top, visible: getComputedStyle(b).display !== 'none' && r.width > 0 }; })(), thumb: rel('yearthumb'), yearPct: +(getComputedStyle($('yearslider')).getPropertyValue('--pct') || 0), thumbHit: (() => { let v = null; for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch (e) { continue; } for (const r of rules) if (r.selectorText && /::-webkit-slider-thumb/.test(r.selectorText) && r.style.width) v = Math.min(parseFloat(r.style.width), parseFloat(r.style.height)); } return v; })(), tipRelaxed: $('tip').style.display !== 'none' && tileState ? tileState.relaxed : null };
   }
   // Driven by tools/atlas-audit.py: switch the layer and the year, redraw, and hand back the text boxes, the overlays'
   // boxes and the camera; the camera moves here are instant.
@@ -3385,7 +3317,7 @@ void main() {
     preset(label) { const p = PRESETS.find(p => p.label === label); if (!p) return false; flyTo(p.target(), { instant: true }); return true; },
     minimap() { const m = $('minimap'), cs = getComputedStyle(m), r = m.getBoundingClientRect(); return { visible: cs.display !== 'none' && r.width > 0, rings: MMAP && MMAP.rings, labels: MMAP ? MMAP.cities.map(c => c.label) : [], violations: minimapCheck(), width: r.width, cities: MMAP ? MMAP.cities : [], builds: mmBuilds, widths: MMAP ? MMAP.widths : null, titles: PRESETS.filter(p => p.button.isConnected).map(p => { const t = p.node ? p.node.querySelector('title') : null; return { label: p.label, button: p.button.title || '', svg: p.node ? (t ? t.textContent : '') : null }; }) }; },   // the minimap's geometry and the layout rules (round 10)
     minimapVerify() { return verifyMinimap(); },   // the rendered labels checked against the built widths (25 October): true when it rebuilt
-    layouts() { const mm = $('minimap'); return { stage: [stage.width, stage.height], cam: { cx: state.cam.cx, cy: state.cam.cy, k: state.cam.k }, kfit: kFit(), minimap: { builds: mmBuilds, width: mm ? Math.round(mm.getBoundingClientRect().width) : 0, boxes: MMAP ? Math.round(MMAP.cities.reduce((t, c) => t + (c.box.x1 - c.box.x), 0)) : 0 }, strip: { clipped: this.context().clipped }, obstacles: tileObstacles().length, verified: layoutsVerified.slice(-6) }; },   // every load-time layout, for the hidden-frame check (round 11, item 7)
+    layouts() { const mm = $('minimap'); return { stage: [stage.width, stage.height], cam: { cx: state.cam.cx, cy: state.cam.cy, k: state.cam.k }, kfit: kFit(), minimap: { builds: mmBuilds, width: mm ? Math.round(mm.getBoundingClientRect().width) : 0, boxes: MMAP ? Math.round(MMAP.cities.reduce((t, c) => t + (c.box.x1 - c.box.x), 0)) : 0 }, obstacles: tileObstacles().length, verified: layoutsVerified.slice(-6) }; },   // every load-time layout, for the hidden-frame check (round 11, item 7)
     minimapClick(label) { const p = PRESETS.find(p => p.label === label); if (!p || !p.node) return null; return flyTo(p.target(), { instant: true }).then(() => cam()); },   // the group's own path, instant
     hoverKm(x, y, opts) { const c = cam(); const px = c.ox + (x - c.cx) * c.k, py = c.oy - (y - c.cy) * c.k; let h; if (opts && opts.show && px >= 0 && px < stage.width && py >= 0 && py < stage.height) { lastPointer = { x: px, y: py, inside: true }; h = showHoverAt(px, py, { touch: !!opts.touch }); } else { const km = { x, y, px, py }; h = hitAt(km); h.kmx = x; h.kmy = y; state.hover = h; cursorSelection = h; } return { kind: h.kind || 'cell', address: !!(h.kind === 'firm' || h.address), grid: h.grid, origin: h.origin || [0, 0], fine: !!h.fine, micro: !!h.micro, n: h.n == null ? null : h.n, listed: h.listed || null }; },
     click(x, y, opts) { const c = cam(); const p = { x, y, px: c.ox + (x - c.cx) * c.k, py: c.oy - (y - c.cy) * c.k }; const h = hitAt(p); h.kmx = x; h.kmy = y; const r = ladderTarget(h, p, !!(opts && opts.shift)); return (r ? flyTo(r.target, { instant: true }) : Promise.resolve()).then(() => Object.assign(this.camera(), { moved: !!r, rung: r ? r.rung : null })); },
@@ -3427,8 +3359,6 @@ void main() {
     tile() { return Object.assign({ firms: viewFirms }, tileState); },
     firmsInView() { return countFirmsInView(); },   // the footer's count recomputed now (round 11, item 3)
     floor() { return { kfit: kFit(), kfloor: kFloor(), fraction: FLOOR_FRACTION }; },   // the zoom floor (round 11, item 5)
-    strip(open) { ui.ctx = open == null ? null : (open ? 'open' : 'closed'); applyStrip(); if (stripOpen()) updateContext(true); return stripOpen(); },
-    context() { const el = stripState.cur === 'A' ? $('ctxA') : $('ctxB'); const [band, name] = bandUnderCamera(); return { band, name, locs: el.querySelectorAll('.loc').length, kind: stripState.fact ? stripState.fact.kind : 'none', text: el.textContent, glyph: stripState.glyphName, glyphD: $(stripState.glyphCur === 'A' ? 'ctxpathA' : 'ctxpathB').getAttribute('d') || '', open: stripOpen(), clipped: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1, motion: !reduceMotion() }; },
     refs(on) { if (on === true) refsOpen(); else if (on === false) refsClose(); const d = $('refs'), r = d.getBoundingClientRect(), m = wrap.getBoundingClientRect(), n = $('superusernote');   // the REFERENCES panel (round 16)
       return { open: d.open, rect: [r.left, r.top, r.width, r.height], map: [m.left, m.top, m.width, m.height], sections: [...d.querySelectorAll('section')].map(x => x.dataset.name), links: [...d.querySelectorAll('a')].map(a => a.href), note: n ? n.textContent : null, alpha: REFS_ALPHA, focus: document.activeElement && document.activeElement.id }; },
     mosaic() { const y = microYear(), b = mosaicCache.get(y + '|1'); return { year: y, ready: microReady(y), level: b ? { count: b.count, sumN: b.sumN } : null, builds: mosaicBuilds, drawn: Object.assign({}, cellsDrawn), state: mosaicState, sets: sqGL ? [...sqGL.sets.keys()] : [], log: drawLog.slice() }; },   // the Cells view's 1 km squares (round 14; round 13's binned Firms view before)
@@ -3451,7 +3381,6 @@ void main() {
     still() { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = true; wrap.classList.remove('cursor-live'); drawOverlay(state.hover); return true; },
     live(on) { if (stillTimer) { clearTimeout(stillTimer); stillTimer = 0; } cursorStill = !on; wrap.classList.toggle('cursor-live', !!on); drawOverlay(state.hover); return !cursorStill; },   // a test hook: hold the moving state for a frame
     overlayCost(n = 30) { const t0 = performance.now(); let mx = 0; for (let i = 0; i < n; i++) { const a = performance.now(); drawOverlay(state.hover); mx = Math.max(mx, performance.now() - a); } return { mean: +((performance.now() - t0) / n).toFixed(3), max: +mx.toFixed(3) }; },
-    contextCost(n = 30) { const t0 = performance.now(); let mx = 0; for (let i = 0; i < n; i++) { const a = performance.now(); updateContext(true); mx = Math.max(mx, performance.now() - a); } return { mean: +((performance.now() - t0) / n).toFixed(3), max: +mx.toFixed(3) }; },
     listedRule() { const c = cam(), L = MM.listedRule(markRule(c.k), c.k, kFit()), rMax = MM.listedRadius(L, 65535), rMin = MM.listedRadius(L, 1); return Object.assign({ k: c.k, rMin, rMax, cull: MARK_MARGIN, pulseMs: PULSE_MS, decayMs: DECAY_MS, flashMax: MM.flashPeak(rMax), glowMax: 2 * (rMax + MM.flashPeak(rMax)) }, L); },   // the rule at the current zoom, for the audit
     pulseAt(ms) { if (ms == null) { endPulse(); drawMarks(cam()); return 0; } const m = manualMask(state.year); if (!m.count) return 0; endPulse(); pulse = { t0: performance.now() - ms, mask: m.mask, count: m.count, static: false, at: ms }; setLive(true); drawMarks(cam()); return m.count; },   // a frozen pulse frame at ms, for the comparison pictures; pulseAt(null) clears it
     async ready() {
@@ -3476,7 +3405,7 @@ void main() {
     card(id, open, persist) { if (persist) writePref('atlas-card-' + id, open ? 'open' : 'closed'); setCard(id, open == null ? null : open ? 'open' : 'closed'); return cardOpen(id); },   // a card's collapse state (round 10)
     cards() { return Object.fromEntries(CARDS.map(id => [id, cardOpen(id)])); },
     cardFacts() { return CARD_LIST.map(c => ({ id: c.id, read: !!c.read, chart: c.chart || null })); },   // the card list (round 18), for the audit
-    noteState() { return { open: !$('notebody').hidden, pref: ui.note || null, band: bandUnderCameraOwn()[0], strip: stripOpen() }; },   // the note's state and what decides it (round 10)
+    noteState() { return { open: !$('notebody').hidden, pref: ui.note || null }; },   // the note's state and the viewer's stored choice (round 10)
     ghost() { const c = cam(), gl = groundLayout(kFit()); return { alpha: GHOST_ALPHA, drawn: ghostDrawn, laid: gl.placed.length, hidden: gl.hidden.map(g => g.city.label), sizes: gl.placed.map(g => [g.city.label, g.size]), colour: theme.tileInk, scale: c.k / kFit() }; },   // the ghost names (round 10; on the ground since round 16)
     hoverRegion() { return hoverRegionName; },
     regionVertex(name, i = 0) { const p = BM.lod0.parts.find(p => p.name === name); if (!p) return null; const r = p.rings[0], n = r.length / 2, j = Math.min(Math.max(0, i | 0), n - 1); let x = r[0] / 10, y = r[1] / 10; for (let k = 1; k <= j; k++) { x += r[2 * k] / 10; y += r[2 * k + 1] / 10; } const [px, py] = Motion.project(cam(), x, y); return { x, y, px, py, i: j }; },   // the i-th vertex of the region's first ring (deltas in 0.1 km), in km and on screen
@@ -3492,7 +3421,7 @@ void main() {
       return out;
     },
     methodState() { const m = $('method'), t = $('methodtext'), r = t.getBoundingClientRect(); return { open: !m.hidden && getComputedStyle(m).display !== 'none', more: methodMore(), height: r.height, lineHeight: parseFloat(getComputedStyle($('methodintro')).lineHeight), moreLabel: $('methodmore').textContent, pressed: $('methodbtn').getAttribute('aria-expanded'), intro: $('methodintro').textContent.slice(0, 60), prov: $('layerprov').textContent.slice(0, 40), read: $('methodread').textContent.slice(0, 40) }; },
-    markAt() { const cx = Math.round(stage.width / 2), cy = Math.round(stage.height - (stripOpen() ? (narrow() ? 44 : 26) : 0) - 44 - 48); const px = (x, y) => Array.from($('map').getContext('2d').getImageData(Math.round(x * (window.devicePixelRatio || 1)), Math.round(y * (window.devicePixelRatio || 1)), 1, 1).data); return { cx, cy, on: px(cx - 40, cy - 28), off: px(cx - 52, cy - 28), stage: theme.stage, land: theme.land, ink: theme.ink }; },   // the authorship mark's pixel (on the left bracket's arm) and the stage beside it (round 10)
+    markAt() { const cx = Math.round(stage.width / 2), cy = Math.round(stage.height - 44 - 48); const px = (x, y) => Array.from($('map').getContext('2d').getImageData(Math.round(x * (window.devicePixelRatio || 1)), Math.round(y * (window.devicePixelRatio || 1)), 1, 1).data); return { cx, cy, on: px(cx - 40, cy - 28), off: px(cx - 52, cy - 28), stage: theme.stage, land: theme.land, ink: theme.ink }; },   // the authorship mark's pixel (on the left bracket's arm) and the stage beside it (round 10)
   };
-  Promise.all([document.fonts.ready, document.fonts.load('400 13px "Geist Mono"'), document.fonts.load('500 13px "Geist Mono"'), document.fonts.load('700 13px "Geist Mono"')].map(p => p.catch(() => null))).then(() => { sizeCanvases(); applyStrip(); const hp = presetFromHash(), hv = hp ? null : viewFromHash(); state.cam = hp ? hp.preset.target() : fitTarget(); syncPulseButton(); if (hp && hp.firms && FIRMS_OK) window.__atlas.mode('firms'); if (hv) applyView(hv, true); detailEnabled = true; redrawAll(); hashOn = true; syncZoomButtons(); buildMinimap(); drawCardGraticule(); syncPresetPressed(); if (hp || hv) scheduleMapDetail(state.cam); else requestAnimationFrame(() => setTimeout(() => scheduleMapDetail(state.cam), 0)); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => verifyLayouts('fonts')); if (window.ResizeObserver) new ResizeObserver(() => { if (Math.round(wrap.clientWidth) !== stage.width || Math.round(wrap.clientHeight) !== stage.height) onResize(); }).observe(wrap); if (window.ResizeObserver) { let gk = ''; new ResizeObserver(() => { const c = $('card-goto'), m = $('minimap'), k = [c.clientWidth, c.clientHeight, m.clientWidth, m.clientHeight].join(','); if (k !== gk) { gk = k; drawCardGraticule(); } }).observe($('card-goto')); } });
+  Promise.all([document.fonts.ready, document.fonts.load('400 13px "Geist Mono"'), document.fonts.load('500 13px "Geist Mono"'), document.fonts.load('700 13px "Geist Mono"')].map(p => p.catch(() => null))).then(() => { sizeCanvases(); const hp = presetFromHash(), hv = hp ? null : viewFromHash(); state.cam = hp ? hp.preset.target() : fitTarget(); syncPulseButton(); if (hp && hp.firms && FIRMS_OK) window.__atlas.mode('firms'); if (hv) applyView(hv, true); detailEnabled = true; redrawAll(); hashOn = true; syncZoomButtons(); buildMinimap(); drawCardGraticule(); syncPresetPressed(); if (hp || hv) scheduleMapDetail(state.cam); else requestAnimationFrame(() => setTimeout(() => scheduleMapDetail(state.cam), 0)); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => verifyLayouts('fonts')); if (window.ResizeObserver) new ResizeObserver(() => { if (Math.round(wrap.clientWidth) !== stage.width || Math.round(wrap.clientHeight) !== stage.height) onResize(); }).observe(wrap); if (window.ResizeObserver) { let gk = ''; new ResizeObserver(() => { const c = $('card-goto'), m = $('minimap'), k = [c.clientWidth, c.clientHeight, m.clientWidth, m.clientHeight].join(','); if (k !== gk) { gk = k; drawCardGraticule(); } }).observe($('card-goto')); } });
 })();
