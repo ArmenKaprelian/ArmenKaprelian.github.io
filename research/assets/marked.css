@@ -5,11 +5,6 @@
    for the chapters at the bottom used to be fuchsia now boring white for a major concept/idea/box/term".
    Loaded after site.css and edition.css. Codex would fold it into edition.css. */
 
-/* Fuchsia keeps the major things a reader acts on: the link at the top right, the boxes that lead to the chapters, the controls and
-   the label of an exercise, and the button that moves the reader on. All of these but the first are as published. */
-.homelink { color: var(--cursor); }
-.homelink::before { background: var(--corners); }
-
 /* The contents list keeps its published mix, on the author's mark of 2 December 2026 ("I prefer the fuchsia and green font color mix
    rule on the chapters on the top left of the 'before' case more"): page links fuchsia, the open page ink, the reader's section green.
    The strip of three links (WATCH, READ, EXPLORE) keeps the published fuchsia on its links, with its labels in the quiet label tone, on
@@ -35,8 +30,6 @@
 .ed .chapter-start.ways { gap: .25rem 2.25rem; } .ed .chapter-start.ways > span { display: inline-flex; align-items: center; gap: .9rem; min-height: 44px; }
 .ed section.finding p.q { margin: 0 0 .55em; max-width: 60ch; font-size: 15px; color: var(--ink); }
 .ed section.finding p.q .label { display: block; margin-bottom: 3px; color: var(--context); }
-.ed section.finding p.means { margin-top: 16px; padding: 10px 12px 12px; border: 2px solid var(--context); color: var(--ink); }
-.ed section.finding p.means .label { display: block; margin-bottom: 3px; color: var(--context); }
 
 /* Uncertainty, on the author's mark of 2 December 2026: the statement of significance carries the emphasis in the sentence, and the
    interval follows it in the muted tone at a smaller size. Markup: <span class="ci">(95% CI, -0.64 to +0.18)</span>.

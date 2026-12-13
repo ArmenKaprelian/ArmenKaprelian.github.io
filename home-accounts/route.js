@@ -460,10 +460,8 @@ const ROUTES = {
 
   // ---- motion: one timer for everything that moves. It stops when nothing does. ----
   // The camera leaves the last displayed pose and slows to rest at the same endpoint.
-  const turn = root.dataset.turn || 'strong';
   function ease(t, interrupted) {
-    if (turn === 'current') return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    if (turn === 'strong' && interrupted) return 2 * t - t * t;
+    if (interrupted) return 2 * t - t * t;
     return t + t * t * (1 - t);
   }
   const DRAW = 120, LAY = 400;
@@ -502,7 +500,7 @@ const ROUTES = {
     if (fit) Object.assign(view, resting(target));
     draw();
   }
-  // A row of the index was selected or left, or the design was switched.
+  // A row of the index was selected or left.
   function labelPanel() {
     const r = ROUTES[target];
     frame.setAttribute('aria-label', r.name + ', ' + r.year + (r.milestone ? ', ' + r.milestone : '') + ', ' + r.what.toLowerCase() + ' pipeline.');

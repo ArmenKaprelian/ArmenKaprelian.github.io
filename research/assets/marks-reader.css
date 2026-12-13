@@ -15,7 +15,7 @@
 .ed .marked-link[data-source-on]{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--cursor-live)}
 .ed [data-k][data-source-on] .pt{outline:2px solid var(--cursor-live);outline-offset:3px}
 /* Revised synthesis only. Inherit the established site typeface, including its script-specific fallbacks. */
-.ed .interpretation>p:not(.means,.ref,.q),.ed.methods section.finding>p:not(.ref,.q),.ed.methods dd{font-family:var(--font);font-weight:400;font-size:1rem;line-height:1.62;letter-spacing:normal}
+.ed .interpretation>p:not(.ref,.q),.ed.methods section.finding>p:not(.ref,.q),.ed.methods dd{font-family:var(--font);font-weight:400;font-size:1rem;line-height:1.62;letter-spacing:normal}
 .ed .figure-layout .interpretation{min-width:0;max-width:65ch}
 @container edition (min-width:62rem) and (max-width:73.99rem){
  .ed .figure-layout{display:block}.ed .figure-layout>.interpretation{border:0;padding:0;margin:1.45rem 0 0}

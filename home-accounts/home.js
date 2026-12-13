@@ -10,7 +10,6 @@
   const images = links.filter(link => previews.get(link.dataset.k).matches('img'));
   const decoded = new WeakMap();
   const split = matchMedia('(min-width:1200px) and (min-height:600px)');
-  const strategy = root.dataset.prepare || 'b';
   let generation = 0;
   let routeRequested = false;
   root.dataset.item = '';
@@ -100,29 +99,26 @@
     // A direct jump gives the selected image a head start. A subsequent
     // movement can prepare its neighbor once the current picture is ready.
     const selected = previews.get(root.dataset.item);
-    if (strategy === 'b' && selected?.dataset.src && !selected.classList.contains('live')) return;
+    if (selected?.dataset.src && !selected.classList.contains('live')) return;
     const box = index.getBoundingClientRect();
     const distance = (x, y) => Math.hypot(Math.max(0, box.left - x, x - box.right),
                                          Math.max(0, box.top - y, y - box.bottom));
     const gap = distance(x, y);
     if (gap && (!before || gap > links[0].getBoundingClientRect().height ||
                 gap >= distance(before.x, before.y))) return;
-    let targets = images;
-    if (strategy === 'b') {
-      const direction = before && y > before.y ? 1 : -1;
-      const ranked = images.map(link => {
-        const row = link.getBoundingClientRect();
-        return {link, offset: row.top + row.height / 2 - y};
-      });
-      ranked.sort((a, b) => Math.abs(a.offset) - Math.abs(b.offset) || direction * (b.offset - a.offset));
-      targets = ranked.slice(0, 2).map(row => row.link);
-    }
-    targets.forEach(link => prepare(previews.get(link.dataset.k)));
+    // Prepare the nearest two images. Break ties in the direction of travel.
+    const direction = before && y > before.y ? 1 : -1;
+    const ranked = images.map(link => {
+      const row = link.getBoundingClientRect();
+      return {link, offset: row.top + row.height / 2 - y};
+    });
+    ranked.sort((a, b) => Math.abs(a.offset) - Math.abs(b.offset) || direction * (b.offset - a.offset));
+    for (const {link} of ranked.slice(0, 2)) prepare(previews.get(link.dataset.k));
     if (images.every(link => previews.get(link.dataset.k).hasAttribute('src'))) {
       window.removeEventListener('pointermove', anticipate);
     }
   }
-  if (strategy !== 'a') window.addEventListener('pointermove', anticipate, {passive: true});
+  window.addEventListener('pointermove', anticipate, {passive: true});
 
   function enableRoutes() {
     if (!split.matches || routeRequested) return;

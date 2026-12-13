@@ -15,7 +15,7 @@
 <meta property="og:url" content="https://armenkaprelian.com/film/"><meta property="og:image" content="https://armenkaprelian.com/film/poster.jpg">
 <meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta property="og:image:alt" content="Sight Unseen. 10 million Russian firms during sanctions.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/site.css?v=focus-1">
 <style id="film-layout">
 /* Player page only. The existing film.js handles selection and seeking. */
 .page.film { margin-inline: auto; }
@@ -83,7 +83,6 @@
   font-weight: 600;
 }
 .film .chapters:not(:has([aria-current="true"])) > li:first-child .t { color: inherit; }
-.film .chapters button:is(:hover, :focus-visible)::before { content: none; }
 .film .chapters button:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: -2px; }
 @media (hover: hover) {
   .film .chapters button:hover, .film .chapters button:hover .t { color: var(--context); }

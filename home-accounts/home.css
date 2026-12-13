@@ -1,22 +1,14 @@
 /* Home page additions to the site's shared stylesheet. */
-.visual { border: 0; }
-.visual::before, .visual::after, .index .label::before,
-.index a:hover:not(:focus-visible) .label::before { content: none; }
 .route-window { display: none; }
 .home .content .id { align-items: center; }
 .home .content .top h1 { font-size: clamp(28px,2.85vw,43px); letter-spacing: .01em; }
 .home .content .lede { margin: 0; max-width: 36ch; line-height: 1.38; color: var(--muted); }
 .home .lede .role { display: block; margin: 0 0 .38em; color: var(--ink); font-weight: 700; }
 :root { --index-time: 60ms; --preview-time: 80ms; }
-:root[data-timing="current"] { --index-time: 120ms; --preview-time: 150ms; }
-:root[data-timing="quick"] { --index-time: 0ms; --preview-time: 40ms; }
-:root[data-timing="instant"] { --index-time: 0ms; --preview-time: 0ms; }
 .index a { transition: border-color var(--index-time); }
 .index a > * { transition: opacity var(--index-time); }
-.index a .label { transition: opacity var(--index-time),color var(--index-time); }
 .index .chapter-title { display: grid; align-content: center; }
 .index .chapter { color: var(--muted); font-size: clamp(13px,.95vw,18px); line-height: 1.25; }
-.index a:is(:hover,:focus-visible,:active) .label { color: var(--ink); }
 .index a:is(:hover,:focus-visible,:active) .n, .index a[data-on] .n { color: var(--cursor-live); }
 /* Only the dividers between rows dim when a row is selected. */
 .index:has(a[data-on]) { --fade: 48%; }
@@ -61,7 +53,6 @@
   @keyframes reveal-preview { from { opacity: .12; } to { opacity: 1; } }
   @keyframes retire-preview { from { opacity: .88; } to { opacity: 0; } }
   .previews:has(.live) { opacity: 1; animation: reveal-preview var(--preview-time) linear; }
-  .photo .pv { transition: none; }
   .photo .pv.previous { z-index: 1; animation: retire-preview var(--preview-time) linear; }
   /* Apply the original lighten blend once to the composite, above both images. */
   .previews:has(img.live)::after {
@@ -79,7 +70,6 @@
   .home { --photo: min(35vw,calc(100dvh - 160px)); grid-template-columns: min(50%,calc((100dvh - 160px)/.7)) 1fr; }
 }
 @media (max-width: 1199px), (max-height: 599px) {
-  .home .visual { --above: 0px; padding: 0; }
   .home .photo { display: flex; flex-direction: column; width: 100%; height: auto; aspect-ratio: initial; overflow: visible; }
   .photo .caption-space { position: relative; order: -1; bottom: auto; padding: 8px max(16px,var(--safe-l)) 14px; }
   .photo > picture { display: block; width: 100%; aspect-ratio: 10/7; }
@@ -97,5 +87,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .photo .previews, .photo .pv.previous { animation: none; }
-  .index a, .index a > *, .index a .label, .caption-space > * { transition: none; }
+  .index a, .index a > *, .caption-space > * { transition: none; }
 }

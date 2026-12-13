@@ -1,21 +1,21 @@
 # armenkaprelian.com
 
 Armen G. Kaprelian's personal site: a home page, the Visibility Atlas, the film *Sight Unseen*, and short subpages.
-Plain HTML, one stylesheet, four small scripts and the font files. Nothing is built or installed: what is in this folder is what the site serves, and no page loads anything from another server.
+GitHub Pages serves the HTML, CSS, JavaScript, fonts, and images in this repository.
 Served by GitHub Pages from the public repository `ArmenKaprelian.github.io` since 29 October 2026.
 
 ## What is where
 
 | Path | What it is |
 |---|---|
-| `index.html` | The home page, layout A "Index" (29 October 2026): the image panel with the data stream and the photo at the left; the name, the headshot beside the bio, and the seven-row index at the right. The photo's top edge is the index's top rule, and the top block sits on the stream's 22 px rows. Below 1200 px wide or 600 px tall (phones, tablets, phones in landscape) the page stacks: the name, the bio and the index first, the stream and the photo below. The headshot fills the rows above the index, up to half the column's width (0.43 of it when stacked), and the statement's capitals start on its top edge; the degree and the dissertation are on two lines. On screens up to 1400 by 860 px the headshot stays at 132 px and the dissertation runs on after the degree, so the bio fits above the index without changing the photo's size. |
-| `css/site.css` | The only stylesheet. It starts with the font's `@font-face` rules. Colours and type are the atlas's tokens. `--split` sets the image panel's share of the width; `--band` (the photo's and the index's height) is 0.7 of the panel's width, so it changes with `--split`. |
-| `js/stream.js` | The data stream over the home image: rows of figures drifting left. The pointer has no effect on it: the green reading under the pointer of 29 October 2026 was removed on 30 October 2026, as were the scan line and the parallax before it. Its speeds and strengths are the constants at its top. The photo's scan lines run over the stream too, on the same 3 px pitch (`.visual::after` in `css/site.css`). |
+| `index.html` | Eight links, a portrait, a short biography, and the 1982 pipeline photograph. |
+| `css/site.css` | Shared typography, colors, navigation, and page layout. |
+| `js/stream.js` | Draws the stream of figures in `tools/card.html` for the link card. |
 | `js/stream-data.js` | The stream's lines. Generated: run `python3 -I tools/stream_data.py`. |
-| `js/home.js` | The home page's pointer effects: the slogan's translation card over the photo (on a phone, a tap) and the preview of each index row's page in the photo's frame. One listener on the index reads the row under the pointer, so anywhere off the rows (the margins, the space under the last row) brings the photo back. |
+| `home-accounts/` | The homepage styles, interactive previews, and pipeline routes. On large screens, pointing to a row or focusing it with the keyboard selects its preview. |
 | `fonts/` | Geist Mono (Vercel) at 400, 500 and 700 from one variable woff2 file, with its `@font-face` rule in `css/site.css` (round 36, the author's decision of 2 November 2026; IBM Plex Mono's fifteen subset files were served the same way from 29 October 2026). Every page preloads the one file. Licence: `fonts/GeistMono-OFL.txt` (SIL Open Font License 1.1). Served from the site, so no visitor's address goes to Google. |
 | `js/film.js` | The film page's chapter list: a chapter starts the film there, and the chapter playing shows in green. |
-| `img/` | The home photo (`home-pipeline-1982.webp`), the headshot (`headshot.jpg`, a square crop of the original at 860 px, recompressed losslessly: the same pixels in 214 KB instead of 225 KB), the link card (`card.jpg`, below), and the index's three preview pictures (`preview-atlas.webp`, `preview-film.webp`, `preview-resume.webp`, 1000 by 700). The pages without a picture show title cards written in `index.html`. |
+| `img/` | The pipeline photograph, headshot, link card, film preview, and a copy of the Atlas preview at its earlier address. |
 | `film/` | The film page: the 244 s cut, as large as leaves the title and the whole chapter list in one screen, with the chapter list beneath it, and its poster frame (the teaser was taken off the site on 29 October 2026). The 244 s file is encoded from the lab's 1080p render (x264 CRF 23, preset slow, `-movflags +faststart`) with a keyframe forced at every chapter start, so a chapter jump decodes nothing before its frame. The player loads only the file's index before play (`preload="metadata"`), so the bar works before playback starts (iOS Safari loads nothing until play is tapped). |
 | `atlas/` | The Visibility Atlas. Generated from a checked publish set with `python3 -B -I tools/import_atlas.py SOURCE --write`. Never edit files here. |
 | `resume/` | The résumé PDF. The home link adds `#view=Fit&zoom=page-fit`, so Chrome, Brave, Edge and Firefox open it with the whole page in view; Safari ignores the parameters, and on a phone the page fits the screen's width anyway. |
@@ -26,11 +26,11 @@ Served by GitHub Pages from the public repository `ArmenKaprelian.github.io` sin
 
 ## Common changes
 
-- **Bio text, index, image caption, slogan card:** edit `index.html`. An index row is an `<a>` with a `data-k` key; its preview is the `.pv` element and the caption `<span>` with the same key.
-- **The preview pictures and the link card:** after the atlas, the film, the résumé or the bio changes, use the checked working copy of `motion/tools/site-pictures.py` with an explicit `--site` path (about 10 s). It remakes `img/preview-atlas.webp`, `preview-film.webp`, `preview-resume.webp` and `card.jpg` by the recipes in its help (`-h`), and shows them beside the current ones in a sheet; `--write` puts them into `img/`, `--only` picks some. Apps keep a link card for days, so a new card shows only on new posts.
+- **Homepage index.** Each link uses a `data-k` value that matches its preview. The link’s `data-description` supplies its caption.
+- **Preview pictures.** Check the film preview in `img/` and the other previews in `home-accounts/` against their source pages.
 - **Film chapters:** the list in `film/index.html` follows the explainer's chapters for the full cut. A new cut needs new times there and its keyframes forced at them (`-force_key_frames` with the start times in seconds).
-- **A new index row and page:** add a row to the `<nav class="index">` in `index.html` (number, page, note) and its preview and caption name in the photo's frame, then copy `writing/` to a new folder and change its title, description and text. The index takes as many rows as it has links.
-- **A new résumé:** the public and private versions use one Charter source with a contact switch. Copy only the checked public PDF to `resume/kaprelian-resume.pdf`, then regenerate its preview with an explicit site path and `--only resume --write`. Keep private contact files and PDFs outside this repository.
+- **Keyboard navigation.** Tab through the index to check the underlined label and highlighted number for each destination.
+- **A new résumé.** Stage the verified public PDF and its matching `home-accounts/synthesis-resume.webp` through the résumé workflow. Keep private contact files and PDFs outside this repository.
 - **Importing the Atlas:** first check the explicitly named, validated publish set with `python3 -B -I tools/import_atlas.py SOURCE --check`. Then use `--write` to stage the files, validate their asset closure, and replace `atlas/`. The previous Atlas is retained in `../import-backups/`, outside the public site. A failed final rename restores it. The importer never stages, commits, or pushes.
 - **The stream's figures after a new data release:** run `python3 -I tools/stream_data.py`.
 - **Checking and publishing:** use the current `personal_website` working materials for previews, the four-width Atlas audit, and the assembled-site check in Brave and WebKit. Reuse completed checks when their affected inputs are unchanged. Review the exact changed files, then commit and push separately after publication approval. The archived lab's `publish.sh` is not part of the current workflow. GitHub Pages deploys the public repository's `main` branch. WebKitGTK checks do not substitute for a physical iPhone check when a future change alters a page's layout.

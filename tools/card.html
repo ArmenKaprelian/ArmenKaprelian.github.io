@@ -15,6 +15,9 @@
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   .home { --band: 420px; min-height: 0; height: 630px; }
   .visual { height: 630px; }
+  .visual::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to bottom, rgba(3, 6, 14, .19) 0 1px, transparent 1px) 0 calc(100% - var(--photo)) / 100% 3px repeat-y; }
+  .photo .above { position: absolute; left: 0; right: 0; bottom: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+  .photo .bar { align-self: stretch; display: flex; flex-wrap: wrap; column-gap: 3em; padding: 6px 14px 6px max(14px, var(--safe-l)); font-size: 11px; line-height: 1.5; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); background: rgba(3, 6, 14, .88); }
   .content { min-height: 0; height: 630px; grid-template-rows: 210px 420px; }
   .content .top { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 44px 0 40px; }
   .content h1 { margin: 0 0 22px; font-size: 35px; line-height: 44px; }
