@@ -1,5 +1,5 @@
 {
- "film_seconds": 539.0,
+ "film_seconds": 542.0,
  "chapters": [
   {
    "title": "The forecasts",
@@ -7,68 +7,68 @@
    "scene": "1"
   },
   {
-   "title": "The data",
+   "title": "Financial statements and the firm register",
    "start": 42.5,
    "scene": "D"
   },
   {
-   "title": "The evidence",
-   "start": 100.5,
+   "title": "Russian firms on the map",
+   "start": 97.5,
    "scene": "3"
   },
   {
    "title": "Two firms",
-   "start": 115.0,
+   "start": 112.0,
    "scene": "4"
   },
   {
    "title": "Did statements stay available?",
-   "start": 173.0,
+   "start": 170.0,
    "scene": "7"
   },
   {
    "title": "What follows a missing statement?",
-   "start": 195.5,
+   "start": 193.5,
    "scene": "8"
   },
   {
    "title": "Which firms stay visible?",
-   "start": 211.5,
+   "start": 209.5,
    "scene": "9"
   },
   {
    "title": "Visibility Atlas",
-   "start": 239.0,
+   "start": 237.0,
    "scene": "10"
   },
   {
    "title": "Accounted For",
-   "start": 265.5,
+   "start": 263.5,
    "scene": "N1"
   },
   {
    "title": "Nothing to Declare",
-   "start": 293.5,
+   "start": 291.5,
    "scene": "12"
   },
   {
    "title": "A ruble for a ruble.",
-   "start": 353.0,
+   "start": 351.0,
    "scene": "N2"
   },
   {
    "title": "Inventories and cash",
-   "start": 419.0,
+   "start": 416.0,
    "scene": "15"
   },
   {
-   "title": "What can the next statement recover?",
-   "start": 451.0,
+   "title": "Can a later statement reveal missing sales?",
+   "start": 448.0,
    "scene": "16"
   },
   {
-   "title": "The three readings, answered",
-   "start": 483.0,
+   "title": "How Russian firms adapted",
+   "start": 481.5,
    "scene": "17"
   }
  ]
