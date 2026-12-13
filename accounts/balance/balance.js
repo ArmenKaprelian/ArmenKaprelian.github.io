@@ -471,8 +471,8 @@
         ctx.globalAlpha = a; ctx.strokeStyle = L.tone; ctx.lineWidth = 1.5; ctx.setLineDash(L.hollow ? [4, 3] : []); seg(ctx, x - (left ? 9 : -9), mid, x - (left ? 2 : -2), mid); ctx.setLineDash([]);
         lines.forEach((s, i) => K.text(ctx, s, x, y + G.capLh * i, { size: G.cap, caps: true, color: T.muted, align: left ? 'left' : 'right', alpha: a }));
         const amount = L.hollow && liftU > 0.004
-          ? K.n1.format(p.L.total * (1-liftU)) + ' of ' + K.n1.format(p.L.total) + ' trillion'
-          : K.n1.format(p.L.total) + ' trillion';
+          ? '₽' + K.n1.format(p.L.total * (1-liftU)) + ' of ' + K.n1.format(p.L.total) + ' trillion'
+          : '₽' + K.n1.format(p.L.total) + ' trillion';
         const amountWidth = K.width(ctx, amount, G.amt, 700, false);
         const amountSize = Math.max(9.5, Math.min(G.amt, G.amt * half / amountWidth));
         K.text(ctx, amount, x, y + G.capLh * lines.length + 3, { size: amountSize, weight: 700, color: L.tone, align: left ? 'left' : 'right', alpha: a });
@@ -570,7 +570,7 @@
       const cap = ['industries where all other firms gained less than firms with foreign or joint ownership lost', 'industries where all other firms gained more than firms with foreign or joint ownership lost'];
       const hr = [heights('w2021', false, li), heights('w2015', false, li)], hu = [heights('w2021', true, li), heights('w2015', true, li)];
       [0, 1].forEach(i => {
-        const num = byUnit ? K.n0.format(tot[i]) : K.n1.format(tot[i]), pile = lerp(lerp(hr[0][i], hr[1][i], e), lerp(hu[0][i], hu[1][i], e), mo);
+        const num = byUnit ? K.n0.format(tot[i]) : '₽' + K.n1.format(tot[i]), pile = lerp(lerp(hr[0][i], hr[1][i], e), lerp(hu[0][i], hu[1][i], e), mo);
         // Weighed by industries, each caption holds both words and is three lines long already, so it stays as it was.
         const rows = byUnit ? wrap(ctx, cap[i], G.Pw, G.cap, 500, true).slice(0, 3).map(t => [[[t, T.muted, 500, tokWidth(ctx, t, G.cap, 500)]], G.cap, G.capLh])
           : capRows(ctx, muted('trillion rubles of sales').concat([[i ? 'gained' : 'lost', keyTone(i), 700]]), i ? '' : hollowWords, true);
@@ -582,14 +582,14 @@
       const u1 = oneUnit(one) * ease(grow), tot = [one.loss, one.gain], full = tot.map(v => v * u1);
       [0, 1].forEach(i => {
         const [num, word] = bigNum(tot[i]);
-        total(ctx, num, G.narrow ? 22 : 38, keyTone(i), capRows(ctx, muted(word + ' rubles').concat([[i ? 'gained' : 'lost', keyTone(i), 700]]), 'in this industry', false), P[i].x, P[i].y - full[i], G.narrow ? Math.max(150, cbot + 26) : 42, grow);
+        total(ctx, '₽' + num, G.narrow ? 22 : 38, keyTone(i), capRows(ctx, muted(word + ' rubles').concat([[i ? 'gained' : 'lost', keyTone(i), 700]]), 'in this industry', false), P[i].x, P[i].y - full[i], G.narrow ? Math.max(150, cbot + 26) : 42, grow);
       });
     }
     // which pan is heavier, and by how much. It stands by the foot of the scale, clear of everything that moves.
     const wt = one && fo > 0.5 ? [one.loss, one.gain] : byUnit ? [uu.loss.length, uu.gain.length] : [S.lost + S.hollow * (1 - li), S.gained], diff = wt[1] - wt[0];
     if (!tilt.moving || state.dragging) {
       const near = Math.abs(diff) < 0.004 * (wt[0] + wt[1]), unitWord = one && fo > 0.5;
-      const amount = unitWord ? K.rub(Math.abs(diff)) + ' rubles' : K.n1.format(Math.abs(diff)) + ' trillion rubles';
+      const amount = '₽' + (unitWord ? K.rub(Math.abs(diff)) + ' rubles' : K.n1.format(Math.abs(diff)) + ' trillion rubles');
       const line = byUnit && !unitWord ? (diff === 0 ? 'As many industries on each side' : K.n0.format(Math.abs(diff)) + (Math.abs(diff) === 1 ? ' more industry' : ' more industries') + ' on the ' + (diff > 0 ? 'gained' : 'lost') + ' side')
         : near ? 'Level, to within ' + amount : (diff < 0 ? 'Losses' : 'Gains') + ' heavier by ' + amount;
       // "Losses" or "Gains" at the head of the line stands in the colour of its pan, as LOST and GAINED do under the figures.
