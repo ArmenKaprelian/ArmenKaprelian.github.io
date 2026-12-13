@@ -375,8 +375,7 @@
         const kept = i === NS ? '?' : i === GONE ? '0%' : n1.format(100 * g.close[i] / g.total) + '%';
         const aL = seen(xT - 60) , room = G.narrow ? xF2 - xF1 : xT - 9 - pw - 16 - xF1, name = width(nm[lane.key][0], G.name, 500, true) <= room ? nm[lane.key][0] : nm[lane.key][1];
         text(share, xT - 9, base, { size: G.num, weight: 700, color: quiet ? T.muted : T.ink, align: 'right', alpha: aL * eL });
-        if (G.narrow) text(name, clamp(xT, xF1 + width(name, G.name, 500, true) / 2, xF2 - width(name, G.name, 500, true) / 2), base - G.num - 5, { size: G.name, caps: true, color: quiet ? T.dim : T.muted, align: 'center', alpha: aL * eL });
-        else text(name, xT - 9 - pw - 16, base, { size: G.name, caps: true, color: quiet ? T.dim : T.muted, align: 'right', alpha: aL * eL });
+        text(name, G.xN, G.narrow ? base - G.num - 5 : base, { size: G.name, caps: true, color: quiet ? T.dim : T.muted, alpha: aL * eL });
         text(kept, xT + 10, base, { size: G.num, weight: 700, color: i === NS ? mark4 : quiet || i === GONE ? T.muted : T.ink, alpha: late * eR });
         if (i === 2 && late > 0) {
           const amount = n1.format(g.close[i] * 1000) + (G.narrow ? ' bn' : ' billion');
@@ -458,9 +457,9 @@
     }
 
     // ---- sizes
-    function size() {
+    function size(stackNames = false) {
       const w = Math.round(box.clientWidth); if (!w) return;
-      const narrow = w < 620, mid = !narrow && w < 880, u = clamp(w / 220, 1.9, 4.8);
+      const narrow = stackNames || w < 620, mid = !narrow && w < 880, u = clamp(w / 220, 1.9, 4.8);
       const name = narrow ? 11.5 : mid ? 12.5 : 14, num = narrow ? 14 : mid ? 16 : 18, bigS = narrow ? 30 : clamp(Math.round(0.05 * w), 38, 54), small = narrow ? 11.5 : 13;
       // 8 December 2026, on a window that is not narrow: each total stands on its trunk, so a trunk is as long as its total (four characters), and the bends give up half of what the trunks take
       const trunk = !narrow, tw = Math.ceil(width('00.0', bigS, 700));
@@ -469,17 +468,29 @@
       const rows = narrow ? name + 5 + num : num, gap = Math.ceil(rows + 9 + Math.max(12, OVER * u + 8)), years = 12, bigY = years + 9 + Math.round(0.715 * bigS), unitY = bigY + 9 + small + 2;
       const hd = Math.round((narrow ? 1.1 : 0.8) * small);        // round 8: the line of the two heads over the columns at the seam. On a narrow window a pipe's name stands under them, so they keep more room
       const yL = Math.ceil(rows + 14) + hd + (trunk ? 14 : 0), yT = Math.max(yL + 2 * gap, unitY + 14);      // the first pipe's top, with its lettering above it, and the two blocks' top: the blocks stand at the middle of the five pipes, under their totals
-      const xF1 = bw + fan, xB2 = w - bw, xF2 = xB2 - fan; let xT = Math.round((xF1 + xF2) / 2);
+      const xF1 = bw + fan, xB2 = w - bw, xF2 = xB2 - fan; let xT = Math.round((xF1 + xF2) / 2), xN = 0;
       if (trunk) {                                               // the seam stands at the middle unless a name left of it would touch a pipe: then it moves right, only as far as that needs
-        let need = xT; const cap = 0.72 * name;
+        // 9 December 2026 (the film's copy, the author's note on the five names): the names share one left edge, xN, the first x at
+        // which every name's line is clear of the bends, so they read as a column. The shares keep their right edge at the seam.
+        let need = xT, row = 0; const cap = 0.72 * name; xN = bw + 1;
         for (const k of ['w2021', 'w2015']) { let co = 0; const A = ACC[k], nmk = NAMES(YEARS[k]);
           for (let i = 0; i < 5; i++) { const o = A.lanes[i].open, yA = yT + co * u, yB = yL + co * u + i * gap, lo = yB - 9 - cap - 6, hi = yB - 3, pB = i ? A.lanes[i - 1].open * u : 0, yAp = yA - pB, yBp = yB - gap - pB;
             let x = xF1; for (; x > bw; x--) { const t = (x - bw) / fan, top = yA + (yB - yA) * soft(t), above = i ? yAp + (yBp - yAp) * soft(t) + pB : -1e9; if (top < hi || above > lo) break; }
-            need = Math.max(need, Math.ceil(x + 1 + width(nmk[A.lanes[i].key][1], name, 500, true) + 16 + width(n1.format(A.lanes[i].share) + '%', num, 700) + 9)); co += o; } }
-        xT = Math.min(need, xF2 - 150);
+            xN = Math.max(xN, x + 1); row = Math.max(row, width(nmk[A.lanes[i].key][1], name, 500, true) + 16 + width(n1.format(A.lanes[i].share) + '%', num, 700) + 9); co += o; } }
+        need = Math.max(need, Math.ceil(xN + row));
+        // Stack the names above their shares if the column would overlap the pipe bends.
+        if (need > xF2 - 150) return size(true);
+        xT = need;
+      } else {
+        // The phone layout puts each name above its shares. Center the five names as a single column.
+        const widths = Object.values(NAMES(YEARS.w2021)).map(([full, short]) => {
+          const long = width(full, name, 500, true);
+          return long <= xF2 - xF1 ? long : width(short, name, 500, true);
+        });
+        xN = Math.max(tw + 8, Math.round(xT - Math.max(...widths) / 2));
       }
       const h = Math.ceil(Math.max(yL + OMAX * u + 4 * gap, yT + CMAX * u) + 12), sc = scale();
-      G = { u, narrow, bw, fan, name, num, big: bigS, small, gap, years, bigY, unitY, yL, yT, xF1, xT, xF2, xB2, valve: narrow ? 20 : 26, trunk, headY: trunk ? 17 : years };      // valve: its least side. It is drawn as tall as the collars on the other pipes where the pipe is thick enough
+      G = { u, narrow, bw, fan, name, num, big: bigS, small, gap, years, bigY, unitY, yL, yT, xF1, xN, xT, xF2, xB2, valve: narrow ? 20 : 26, trunk, headY: trunk ? 17 : years };      // valve: its least side. It is drawn as tall as the collars on the other pipes where the pipe is thick enough
       if (w !== W || h !== H || sc !== S) { W = w; H = h; S = sc; box.style.height = h + 'px'; canvas.width = Math.ceil(w * sc); canvas.height = Math.ceil(h * sc); dirty = true; }      // round 8: never narrower than the drawing
     }
     // The part of the drawing under a point: 1 the opening block, 2 the pipes before the seam, 3 the closing side, 4 the dashed pipe.
@@ -540,7 +551,7 @@
     if (!REDUCED && !FROZEN) { line.from = line.to = 0; new IntersectionObserver((es, ob) => { if (es.some(en => en.isIntersecting)) { ob.disconnect(); play(); } }, { threshold: 0.45 }).observe(box); }
     size(); words(); list(); mark();
     return { play, hold, point, period: setPeriod, region, lane, valveBox,
-      state: () => ({ period: state.period, colour: state.colour, held: state.pin, pointed: state.hover, level: +val(level).toFixed(3), out: +val(OUT).toFixed(3), lane: state.lane, valve: VM || false, pipe: OPT.flat ? 'flat' : 'through', drawn: LAST, type: OPT.alt ? 'alt' : 'std', craft: OPT.alt ? OPT.craft.slice() : [], note: fig.querySelector('.labnote').textContent, playing: playing(), at: +val(line).toFixed(3), size: [W, H] }),
+      state: () => ({ period: state.period, colour: state.colour, held: state.pin, pointed: state.hover, level: +val(level).toFixed(3), out: +val(OUT).toFixed(3), lane: state.lane, valve: VM || false, pipe: OPT.flat ? 'flat' : 'through', drawn: LAST, type: OPT.alt ? 'alt' : 'std', craft: OPT.alt ? OPT.craft.slice() : [], note: fig.querySelector('.labnote').textContent, playing: playing(), at: +val(line).toFixed(3), size: [W, H], names: G.xN }),
       set(o) {                                                    // for captures: a state set at once, without a move
         if (o.period) { state.period = o.period; era.from = era.to = o.period === 'w2015' ? 1 : 0; era.d = 0; words(); }
         if (o.colour) state.colour = o.colour === 'year' ? 'year' : 'group';

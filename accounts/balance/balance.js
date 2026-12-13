@@ -193,13 +193,21 @@
   }
   const muted = str => String(str).split(' ').map(wd => [wd, T.muted, 500]);
   // What stands under a headline figure: a line that says what the figure is, with its key word in the figure's colour, then a
-  // quieter line where there is one. On a narrow window the two run on as one sentence (with a comma between them where the
-  // sentence needs one), at the largest size that keeps it to three lines. Each row: [the line, its size, the step down to it
+  // quieter line where there is one. On a narrow window they share three lines if they fit. Otherwise the total and the
+  // assumption each get two lines. Each row: [the line, its size, the step down to it
   // from the row above].
   function capRows(ctx, head, tail, comma) {
     if (G.narrow) {
       const key = head[head.length - 1], all = tail ? head.slice(0, -1).concat([[key[0] + (comma ? ',' : ''), key[1], key[2]]], muted(tail)) : head;
-      for (const sz of [11, 10.5, 10, 9.5]) { const l = tokenLines(ctx, all, G.Pw, sz); if (l.length <= 3 || sz === 9.5) return l.slice(0, 3).map(t => [t, sz, Math.round(sz * 1.3)]); }
+      const sizes = [11, 10.5, 10, 9.5];
+      for (const sz of sizes) {
+        const lines = tokenLines(ctx, all, G.Pw, sz);
+        if (lines.length <= 3) return lines.map(t => [t, sz, Math.round(sz * 1.3)]);
+      }
+      for (const sz of sizes) {
+        const lines = tokenLines(ctx, head, G.Pw, sz).concat(tokenLines(ctx, muted(tail), G.Pw, sz));
+        if (lines.length <= 4 || sz === 9.5) return lines.map(t => [t, sz, Math.round(sz * 1.3)]);
+      }
     }
     const rows = tokenLines(ctx, head, G.Pw, G.cap2).map(t => [t, G.cap2, G.cap2Lh]);
     if (tail) for (const t of tokenLines(ctx, muted(tail), G.Pw, G.cap)) rows.push([t, G.cap, G.capLh + 2]);
@@ -556,7 +564,7 @@
     if (one && grow > 0) industry(ctx, one, code, w, P, grow);
     // what each pile comes to, standing on it
     const big = G.narrow ? 26 : 42, uu = unitAt(S, li), keyTone = i => (i ? T.rise : T.fall);      // with ?colour=who the hue says whose sales, so the key word is bold and stays in the ink
-    const hollowWords = li <= 0.004 ? 'with the hollow blocks in full' : li >= 0.996 ? 'without the hollow blocks' : 'with the hollow blocks at ' + Math.round(100 * (1 - li)) + '%';
+    const hollowWords = 'no ' + y1 + ' statement: ' + Math.round(100 * (1 - li)) + '% assumed lost';
     if (over > 0.01) {
       const tot = byUnit ? [uu.loss.length, uu.gain.length] : [S.lost + S.hollow * (1 - li), S.gained];
       const cap = ['industries where all other firms gained less than firms with foreign or joint ownership lost', 'industries where all other firms gained more than firms with foreign or joint ownership lost'];

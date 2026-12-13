@@ -13,7 +13,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="Armen Kaprelian">
 <meta property="og:title" content="Sight Unseen"><meta property="og:description" content="Sight Unseen. A film on the financial statements of Russian firms under sanctions, 2012 to 2025.">
 <meta property="og:url" content="https://armenkaprelian.com/film/"><meta property="og:image" content="https://armenkaprelian.com/film/poster.jpg">
-<meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta property="og:image:alt" content="The film's title frame: WHO STAYS VISIBLE? over the map of Russia's firms.">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="720"><meta property="og:image:alt" content="Sight Unseen. 10 million Russian firms during sanctions.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../css/site.css">
 <style id="film-layout">
@@ -89,7 +89,7 @@
   .film .chapters button:hover, .film .chapters button:hover .t { color: var(--context); }
 }
 @media (pointer: coarse) { .film .chapters button { min-height: 44px; } }
-/* Keep the longest title on one line down to 320px without reducing row height. */
+/* Long titles wrap inside the second column, leaving the timestamps aligned. */
 @media (max-width: 349px) {
   .film .chapters { --inset: 8px; font-size: 13px; }
 }
@@ -111,8 +111,7 @@
     flex-direction: column;
     columns: auto;
     margin: 0;
-    /* Fit twenty 24px rows and the heading beside the player at 1280px. */
-    padding-bottom: clamp(0px, calc(1.2vw - 15.4px), 8px);
+    --inset: 10px;
     font-size: clamp(13px, .97vw, 17px);
   }
   .film .chapters::before {
@@ -120,10 +119,10 @@
     padding: clamp(4px, calc(.75vw - 5.5px), 10px) 0 clamp(4px, calc(.6vw - 4px), 8px);
   }
   .film .chapters li { flex: 1 0 auto; }
-  .film .chapters button { padding-block: 1px; min-height: 24px; }
-  /* Keep all twenty chapter targets visible on wide touchscreens. */
+  .film .chapters button { padding-block: 1px; column-gap: 1ch; min-height: 24px; }
+  /* The builder supplies the number of buttons on wide touchscreens. */
   @media (pointer: coarse) {
-    .film .chapters button { min-height: clamp(24px, calc((100dvh - 212px) / 20), 44px); }
+    .film .chapters button { min-height: clamp(24px, calc((100dvh - 212px) / 14), 44px); }
   }
 }
 /* Keep the controls attached to the 16:9 frame at short landscape sizes. */
@@ -158,31 +157,25 @@
   </header>
   <hr>
   <div class="body">
-    <video controls preload="metadata" playsinline poster="poster.jpg" width="1280" height="720">
-      <source src="sight-unseen-244s.mp4?v=a36224793743" type="video/mp4">
-      <track kind="captions" src="captions.vtt?v=b645c3e06bcf" srclang="en" label="English">
+    <video controls preload="metadata" playsinline poster="poster.jpg?v=d95a5baff6b7" width="1280" height="720">
+      <source src="sight-unseen-539s.mp4?v=7943722ed29e" type="video/mp4">
+      <track kind="captions" src="captions.vtt?v=85355215623f" srclang="en" label="English">
     </video>
     <ol class="chapters" aria-label="Chapters">
-      <li><button type="button" data-t="0"><span class="t">0:00</span>Sight Unseen</button></li>
-      <li><button type="button" data-t="9.5"><span class="t">0:09</span>The archive</button></li>
-      <li><button type="button" data-t="22.5"><span class="t">0:22</span>Availability over time</button></li>
-      <li><button type="button" data-t="36"><span class="t">0:36</span>The map through time</button></li>
-      <li><button type="button" data-t="54"><span class="t">0:54</span>The change map</button></li>
-      <li><button type="button" data-t="63.5"><span class="t">1:03</span>To Moscow</button></li>
-      <li><button type="button" data-t="73.5"><span class="t">1:13</span>Two firms</button></li>
-      <li><button type="button" data-t="96.5"><span class="t">1:36</span>Designation</button></li>
-      <li><button type="button" data-t="104.5"><span class="t">1:44</span>Firm revenue vs. group median</button></li>
-      <li><button type="button" data-t="117.5"><span class="t">1:57</span>Central Moscow, 2014 to 2025</button></li>
-      <li><button type="button" data-t="137.5"><span class="t">2:17</span>Moscow</button></li>
-      <li><button type="button" data-t="144.5"><span class="t">2:24</span>Moscow and surroundings</button></li>
-      <li><button type="button" data-t="150"><span class="t">2:30</span>Russia, 2014 to 2025</button></li>
-      <li><button type="button" data-t="163.5"><span class="t">2:43</span>Close</button></li>
-      <li><button type="button" data-t="173.5"><span class="t">2:53</span>Availability by group</button></li>
-      <li><button type="button" data-t="187"><span class="t">3:07</span>Absence and removal</button></li>
-      <li><button type="button" data-t="197.5"><span class="t">3:17</span>Firm size</button></li>
-      <li><button type="button" data-t="211.5"><span class="t">3:31</span>The lists</button></li>
-      <li><button type="button" data-t="225.5"><span class="t">3:45</span>What comes next</button></li>
-      <li><button type="button" data-t="236.5"><span class="t">3:56</span>Sources</button></li>
+      <li><button type="button" data-t="0"><span class="t">0:00</span>The forecasts</button></li>
+      <li><button type="button" data-t="42.5"><span class="t">0:42</span>The data</button></li>
+      <li><button type="button" data-t="100.5"><span class="t">1:40</span>The evidence</button></li>
+      <li><button type="button" data-t="115"><span class="t">1:55</span>Two firms</button></li>
+      <li><button type="button" data-t="173"><span class="t">2:53</span>Did statements stay available?</button></li>
+      <li><button type="button" data-t="195.5"><span class="t">3:15</span>What follows a missing statement?</button></li>
+      <li><button type="button" data-t="211.5"><span class="t">3:31</span>Which firms stay visible?</button></li>
+      <li><button type="button" data-t="239"><span class="t">3:59</span>Visibility Atlas</button></li>
+      <li><button type="button" data-t="265.5"><span class="t">4:25</span>Accounted For</button></li>
+      <li><button type="button" data-t="293.5"><span class="t">4:53</span>Nothing to Declare</button></li>
+      <li><button type="button" data-t="353"><span class="t">5:53</span>A ruble for a ruble.</button></li>
+      <li><button type="button" data-t="419"><span class="t">6:59</span>Inventories and cash</button></li>
+      <li><button type="button" data-t="451"><span class="t">7:31</span>What can the next statement recover?</button></li>
+      <li><button type="button" data-t="483"><span class="t">8:03</span>The three readings, answered</button></li>
     </ol>
     <nav class="film-links" aria-label="Film resources">
       <a class="cornered" href="transcript.html">Transcript</a>

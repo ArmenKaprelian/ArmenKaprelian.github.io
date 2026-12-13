@@ -1,115 +1,269 @@
 WEBVTT
 
 1.1
-00:00:00.900 --> 00:00:08.370
-Before assessing how firms respond to sanctions, the first question is
-which firms remain visible in the data.
+00:00:01.000 --> 00:00:13.650
+In the weeks after the February 2022 sanctions, the Bank of Russia and
+other forecasters expected Russia’s real GDP to fall that year.
+Estimates of the decline ranged from seven percent to more than sixteen.
+
+1.2
+00:00:13.850 --> 00:00:18.590
+In June 2025, the World Bank put the contraction at one point four
+percent.
 
 2.1
-00:00:09.550 --> 00:00:21.540
-The Russian Financial Statements Database, or RFSD, records annual
-financial statements. A firm can remain on the business register in a
-year when no statement for that firm appears in the database.
+00:00:21.500 --> 00:00:33.680
+Did Russian firms begin producing what the country previously imported?
+Could the damage outlast the sanctions, and how much of the apparent
+resilience reflected a change in which firms stayed visible?
 
 3.1
-00:00:25.000 --> 00:00:33.070
-Fewer statements can still mean a higher share when fewer firms are
-counted. Statement counts are therefore shown alongside the shares.
+00:00:43.500 --> 00:00:48.060
+A firm is visible in a year when its financial statement for that year
+is available.
+
+3.2
+00:00:48.260 --> 00:00:54.270
+When a statement is missing, the Federal Tax Service’s register shows
+whether the firm was still registered that year.
+
+3.3
+00:00:55.070 --> 00:00:59.940
+The archive joins the two: an outline from the register, filled by a
+statement.
+
+3.4
+00:01:01.140 --> 00:01:06.230
+The first firm has a statement every year. The other two have none after
+2019.
+
+3.5
+00:01:06.430 --> 00:01:13.090
+From the statements alone, the second and third firms look the same. The
+second stayed on the register, but the third was removed.
+
+3.6
+00:01:14.490 --> 00:01:16.780
+The three firms make up a fixed sample.
+
+3.7
+00:01:16.980 --> 00:01:25.320
+Because we follow the same firms across years, a drop in reporting
+points to shifting visibility, not who happens to be in the data.
+
+3.8
+00:01:26.020 --> 00:01:38.180
+The annual count covers all eligible firms, and that group can change
+each year. In 2021, three point four million qualified and two point one
+million had a statement, or sixty-three percent.
 
 4.1
-00:00:36.600 --> 00:00:41.390
-These maps show statement availability at registered addresses.
+00:01:42.700 --> 00:01:53.340
+The map shows the firms on the register in 2021, at their registered
+addresses. The archive holds sixty-three million annual records for the
+years 2011 to 2025.
 
 5.1
-00:00:41.800 --> 00:00:50.590
-Sanctions expanded after Russia’s annexation of Crimea in 2014 and again
-as the war in Ukraine escalated in 2022.
+00:01:56.000 --> 00:02:00.160
+In central Moscow, two of those firms stand fifty-seven metres apart.
 
 5.2
-00:00:54.200 --> 00:01:03.310
-These hundred-kilometre cells compare 2021 with 2024, showing local
-increases and decreases in the share of firms with statements.
-
-5.3
-00:01:03.400 --> 00:01:07.790
-Among firms with mapped addresses, the share rose overall.
+00:02:00.360 --> 00:02:07.220
+One is a private dental practice, chosen for its complete statement
+history. The other is Aeroflot, the national carrier.
 
 6.1
-00:01:19.000 --> 00:01:28.790
-Aeroflot, Russia’s national carrier with partial government ownership,
-contrasts with a nearby private dental practice selected for its
-complete statement history.
+00:02:10.000 --> 00:02:21.500
+Each firm gets a mark for every year from 2013 to 2025. Rosstat, the
+statistics agency, supplied the statements through 2018, and the tax
+service from 2019.
 
 6.2
-00:01:29.000 --> 00:01:35.790
-The wider analysis examines how statement availability differs by
-ownership and firm size.
+00:02:21.700 --> 00:02:29.480
+In the spring of 2022 the United States denied Aeroflot’s export
+privileges, and the United Kingdom froze its assets.
+
+6.3
+00:02:30.280 --> 00:02:36.530
+Aeroflot has no statement in the archive for 2022. It stayed on the
+register, so the mark is hollow.
 
 7.1
-00:01:36.800 --> 00:01:43.390
-Aeroflot has no statement here for 2022, but does have one for 2023.
+00:02:39.500 --> 00:02:46.370
+Aeroflot’s 2023 statement has a column for the year before. Its 2022
+sales appear only there.
+
+7.2
+00:02:46.570 --> 00:02:50.850
+How often does a later statement fill a missing year, and what does it
+show?
 
 8.1
-00:01:45.000 --> 00:01:55.310
-Each firm’s average real revenue from 2019 to 2021 is set to one
-hundred. A value of eighty means the firm’s real revenue was twenty
-percent below that average.
+00:02:54.000 --> 00:03:06.410
+Sanctions can raise the value of withholding financial information. Yet
+the share of eligible firms with an available statement held:
+sixty-three percent for 2021, and sixty-four percent for 2025.
+
+8.2
+00:03:06.610 --> 00:03:12.830
+Statements fell by nearly six percent. The share held because eligible
+firms fell by seven.
 
 9.1
-00:02:00.000 --> 00:02:12.150
-Business centres can house firms in separate offices at one street
-address. Matching only the street can also put different addresses at
-the same point. Larger marks can therefore represent several businesses.
+00:03:16.500 --> 00:03:22.490
+After a year without an available statement, fewer than one in ten firms
+have one the next year.
+
+9.2
+00:03:22.690 --> 00:03:28.840
+Three in ten have been removed from the register, and six in ten are
+still on it without a statement.
 
 10.1
-00:02:17.800 --> 00:02:24.150
-Hollow red marks show firms matched to at least one of the five lists
-when their statements are missing.
+00:03:32.500 --> 00:03:42.650
+Larger firms stay visible. Of the firms with a 2021 statement that were
+still eligible and registered, ninety-five percent in the largest fifth
+by assets had one for 2022.
+
+10.2
+00:03:42.850 --> 00:03:46.920
+The share falls with each fifth, to eighty-four percent in the smallest.
+
+10.3
+00:03:47.920 --> 00:03:56.990
+Customers, suppliers, and lenders may turn away if they can’t check a
+firm’s accounts. Under stronger sanctions pressure, withholding those
+accounts may still be worth the risk.
 
 11.1
-00:02:27.200 --> 00:02:35.910
-Revenue colours compare changes with the median for mapped firms with
-usable revenue records and no match on any of the five lists.
+00:04:00.000 --> 00:04:05.620
+On the Atlas, both filled and hollow circles are red for firms on the
+sanctions list alone.
 
 11.2
-00:02:36.110 --> 00:02:40.340
-A firm can be above that median even while its revenue falls.
+00:04:06.220 --> 00:04:18.060
+In 2021, their predicted chance of having a statement was just over one
+percentage point below that of comparable firms on no list. By 2025, the
+gap had widened to fourteen points.
+
+11.3
+00:04:19.460 --> 00:04:22.640
+What happens to the sales total when a statement goes missing?
 
 12.1
-00:02:43.800 --> 00:02:52.710
-Missing statements limit which firms can be included in financial
-analysis. The next comparisons show which firms are more likely to be
-left out.
+00:04:29.500 --> 00:04:38.360
+The sales figures now cover firms with foreign or joint ownership in
+2021. Each cell represents about a billion rubles of that year’s sales.
+
+12.2
+00:04:39.960 --> 00:04:50.480
+The hollow cells show sales at firms still registered in 2024 but
+without a statement for that year. Those firms accounted for seventeen
+percent of the group’s 2021 sales.
 
 13.1
-00:02:54.000 --> 00:03:05.830
-From 2021 to 2024, statement availability rose among private firms and
-fell among state-related firms, with the decline concentrated among
-state and municipal enterprises.
+00:04:54.500 --> 00:05:02.170
+Together the cells are forty-six trillion rubles, nearly a fifth of
+eligible firms’ recorded sales in 2021.
+
+13.2
+00:05:03.970 --> 00:05:15.610
+At 2021 prices, the group’s recorded sales fell to thirty trillion
+rubles in 2024, down thirty-five percent. Sales at all other firms rose
+five and a half percent.
+
+13.3
+00:05:17.310 --> 00:05:28.310
+Firms recorded as privately owned by 2024 accounted for a quarter of the
+group’s 2021 sales. Among those reporting sales in both years, combined
+sales barely changed.
 
 14.1
-00:03:07.400 --> 00:03:15.030
-Firms without a statement were more likely to be removed the next year.
-Tracking removal separately shows which firms remain registered.
+00:05:32.000 --> 00:05:40.430
+Firms still registered without a 2024 statement add nothing to that
+year’s total. Their 2021 sales account for about half the fall.
+
+14.2
+00:05:41.030 --> 00:05:49.280
+If those firms’ sales had stayed at their 2021 level, the decline would
+be eighteen percent. Their actual 2024 sales are unknown.
 
 15.1
-00:03:19.200 --> 00:03:30.870
-Among firms with 2021 accounts that stayed registered, 95 percent of the
-largest firms had a statement again in 2022, compared with 84 percent of
-the smallest.
+00:05:57.000 --> 00:06:05.750
+If import substitution were widespread, other firms should have gained
+more in industries where firms with foreign or joint ownership lost
+more.
+
+15.2
+00:06:05.950 --> 00:06:19.100
+In both groups, the hollow blocks mark firms still registered without a
+2024 statement. Counting their 2024 sales as zero gives a net loss,
+while omitting those firms from both years gives a net gain.
+
+15.3
+00:06:22.900 --> 00:06:25.240
+The test is industry by industry.
+
+15.4
+00:06:25.940 --> 00:06:34.350
+In the sale of cars, what foreign or joint firms lost sets the mark’s
+place across, and what other firms gained sets its height.
+
+15.5
+00:06:36.750 --> 00:06:42.620
+Across 572 industries, a larger loss predicted no larger gain.
+
+15.6
+00:06:46.020 --> 00:06:55.160
+The ninety-five percent confidence interval includes zero, meaning no
+extra gain. It rules out a full ruble gained for each extra ruble lost.
 
 16.1
-00:03:31.500 --> 00:03:37.130
-The study matches firms separately to five lists. A firm can match more
-than one.
+00:07:00.000 --> 00:07:10.250
+Inventories can sustain sales in the first year while firms find new
+suppliers. If cash helps pay for reorganization, the gains should appear
+in years two and three.
 
 16.2
-00:03:37.130 --> 00:03:45.480
-The chart compares firms matched only to the sanctions list or only to
-the Russian government’s strategic list with firms matched to none of
-the five.
+00:07:10.450 --> 00:07:20.680
+A higher share of assets in inventories in 2021 predicted stronger sales
+in 2022. That advantage faded in 2023 and reversed in 2024.
+
+16.3
+00:07:20.880 --> 00:07:28.070
+A higher share held in cash predicted no advantage in sales or operating
+margins in 2023 or 2024.
 
 17.1
-00:03:47.100 --> 00:03:56.450
-Chapter Three asks whether cash and inventories held in 2021 predicted
-revenue and operating margins during 2022 to 2024.
+00:07:32.500 --> 00:07:43.260
+Aeroflot’s next statement gave its sales for the missing year. Among
+firms tracked for their 2021 cash holdings but missing a 2024 statement,
+that happened for just two and a half percent.
+
+17.2
+00:07:43.460 --> 00:07:59.240
+Their median decline in real sales since 2021 was thirty-one percent,
+against ten percent for firms reporting sales in their 2024 statements.
+Those statements alone may understate the decline, though the remaining
+firms’ sales are unknown.
+
+18.1
+00:08:04.800 --> 00:08:16.330
+Through 2024, the accounts point to the survival of existing businesses.
+Inventories may have helped sustain sales in the first year, and sales
+held up at firms reclassified as privately owned.
+
+18.2
+00:08:16.530 --> 00:08:28.100
+The accounts offer little support for widespread import substitution.
+Rebuilding lost supplier relationships can be costly, and whether sales
+recover once restrictions end remains an open question.
+
+18.3
+00:08:28.300 --> 00:08:37.440
+Larger firms were more likely to stay visible. Firms on the sanctions
+list alone became less visible relative to comparable firms on no list.
+
+18.4
+00:08:37.640 --> 00:08:41.190
+The statements for 2026 are not yet in the archive.
