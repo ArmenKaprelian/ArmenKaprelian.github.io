@@ -1,6 +1,6 @@
 # Visibility Atlas: a guide for AI agents
 
-Rebuilt from the atlas’s data when the atlas was published on 9 December 2026.
+Rebuilt from the atlas’s data when the atlas was published on 13 December 2026.
 
 The Visibility Atlas shows which Russian firms have financial statements in the public archive. Open the map at https://armenkaprelian.com/atlas/ and use this guide to help a reader find a place, interpret a number, or check a finding against the dissertation. Cite a numbered paragraph when you answer, for example, “guide 5.3.”
 
@@ -20,7 +20,7 @@ The Visibility Atlas shows which Russian firms have financial statements in the 
 
 ## 2. Which firms and statements the Atlas counts
 
-2.1. The subtitle reads “Which Russian firms stay visible under sanctions, and which do not.” Armen Kaprelian, PhD, created the Atlas to accompany his dissertation, *Opacity and Adaptation under Sanctions: Geoeconomics in the Universe of Russian Firms*. The map draws on Chapter 2. The panels refer to the chapter’s tables and figures by number (13.2).
+2.1. The subtitle reads “Which Russian firms stay visible under sanctions?” Armen Kaprelian, PhD, created the Atlas to accompany his dissertation, *Opacity and Adaptation under Sanctions: Geoeconomics in the Universe of Russian Firms*. The map draws on Chapter 2. The panels refer to the chapter’s tables and figures by number (13.2).
 
 2.2. **Sources.** The Russian Financial Statements Database (RFSD), release v3.1.0 of 2 September 2026, contains 63,308,662 annual records for financial years 2011 to 2025 (Bondarkov, Ledenev, and Skougarevskiy 2025, *Scientific Data*, CC BY 4.0). Regional boundaries come from geoBoundaries (gbOpen, CC BY 4.0) and OpenStreetMap through Wambacher 2017 (ODbL 1.0).
 
@@ -243,7 +243,7 @@ On a narrow map, use the triangle at the right to open a shorter summary in two 
 
 8.1. **LAYER.** Choose the view (4.1), then a tab and layer (5). In FIRMS you can also turn on LOCATIONS SHARED BY 100+ FIRMS under MARKS (4.7). Select **i** for the first two lines of the explanation. In CELLS, these describe the selected measure. In FIRMS, they describe which firms and addresses appear. Select MORE for the full explanation, a summary of the data and counts, and “Reading the atlas,” which explains the limits in 12.1.
 
-8.2. **YEAR.** The slider runs from 2014 to 2025*. It appears in FIRMS and on three layers in CELLS, Statement share by year, Leading industry by year, and Locations shared by 100+ firms. Select play to advance one year per second from the selected year through 2025. If you start at 2025, playback begins in 2014. Press again to pause. The tooltip reads “Run the years from 2014 to 2025, one a second.”
+8.2. **YEAR.** The slider runs from 2014 to 2025*. It appears in FIRMS and on three layers in CELLS, Statement share by year, Leading industry by year, and Locations shared by 100+ firms. Select play to advance one year per second from the selected year through 2025. If you start at 2025, playback begins in 2014. Press again to pause. The tooltip reads “Play 2014 to 2025, one year per second.”
 
 8.3. **LISTS.** The Atlas calls the brief highlight a “blink.” It shows firms present in the selected year that first appear in red that year, excluding firms without a date (2.8). The row below the slider gives the count. The map highlighted 55 firms in 2014, 31 in 2021, 1,480 in 2024, and none in 2025.
 
@@ -292,7 +292,7 @@ To show the whole country, replace the coordinates and distance with `_fit`, as 
 
 11.1. **National coverage.** Across Russia, the share of eligible firms with a statement rose from 63.4% in 2021 to 66.3% in 2024 (Table B.1). For any year on the slider, choose Statement share by year and read NOTE (7.2). In 2014, for example, the share was 36.9%. Use this national series as a reference when comparing firms by ownership, legal form, size, or list membership.
 
-11.2. **Ownership and legal form.** While the national share rose from 2021 to 2024, the share among state-related firms fell from 69.8% to 61.3%. The decline was concentrated entirely among state and municipal enterprises, whose share fell from 70.1% to 48.8%. Among other state-related firms, the share rose from 69.5% to 73.7%. Open the explanation for Change: state-related to see the comparison (5.4). The Atlas highlights the decline as one of Chapter 2’s clearest findings for the sanctions period.
+11.2. **Ownership and legal form.** While the national share rose from 2021 to 2024, the share among state-related firms fell from 69.8% to 61.3%. The decline was concentrated entirely among state and municipal enterprises, whose share fell from 70.1% to 48.8%. Among other state-related firms, the share rose from 69.5% to 73.7%. Open the explanation for Change: state-related to see the comparison (5.4).
 
 The share also rose among private firms and among joint-stock companies. Chapter 2 reports the figures for these groups in Figures 2.2 and 2.3. The Atlas gives no numerical breakdown for them.
 
@@ -308,7 +308,7 @@ The share also rose among private firms and among joint-stock companies. Chapter
 
 12.1. The map describes differences between groups. The models in Chapter 2 also compare firms after adjusting for other characteristics. Neither comparison identifies a causal effect of sanctions. Membership in the five lists stays fixed across years, even when marks change colour. The study calls firms on any of the five lists “treated” (2.7).
 
-12.2. A missing statement is absent from this RFSD release. The release cannot reconstruct what the public could see in the archive in each earlier year. Absence alone cannot establish that a firm withdrew or concealed a statement.
+12.2. A statement missing from this release may have been publicly available in an earlier year. Absence alone cannot establish that a firm withdrew or concealed a statement.
 
 12.3. Check which firms a number covers before comparing places or years. Locations refer to legal addresses (2.10), annual shares can cover different firms (2.4), and ownership codes alone do not establish control (2.13). The revenue comparison is descriptive (5.6). Keep firms on no list anonymous (1.4).
 

@@ -42,7 +42,7 @@ input[type=range]:disabled { cursor: default; }
 </style></head>
 <body>
 <div class="ex">
-  <p class="tryit"><span class="kick">Estimate first</span> Before the result. Across industries, when firms with foreign or joint ownership lost one more ruble of sales, how much more did other firms in the same industry gain?</p>
+  <p class="tryit"><span class="kick">Estimate first</span> Across industries, when firms with foreign or joint ownership lost one more ruble of sales, how much more did other firms in the same industry gain?</p>
   <div class="row"><span class="label">Estimate the gain</span> <output id="out">move the slider</output> <span class="label" id="unit" hidden>rubles gained per ruble lost</span></div>
   <div class="scale">
     <svg id="svg" viewBox="0 0 960 118" role="img" aria-label="A scale from minus one ruble to plus one and a half rubles gained by other firms per ruble lost."></svg>
@@ -100,7 +100,7 @@ input[type=range]:disabled { cursor: default; }
   function reveal() {
     shown = true; g.disabled = true; show.hidden = true; skip.hidden = true; again.hidden = false; reads.hidden = false;
     if (moved) { const v = +g.value;
-      const verdict = v > CI[1] ? 'You expected more replacement than the accounts show.' : v < CI[0] ? 'You expected other firms to lose more than the accounts show.' : 'Estimate the gain lies inside the interval.';
+      const verdict = v > CI[1] ? 'You expected more replacement than the accounts show.' : v < CI[0] ? 'You expected other firms to lose more than the accounts show.' : 'Your estimate falls within the 95% confidence interval.';
       you.textContent = 'You set ' + fmt(v) + '. ' + verdict; you.hidden = false; } else { you.hidden = true; }
     draw();
   }

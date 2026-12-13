@@ -680,20 +680,20 @@
       $('finding').textContent = `Recorded sales ${down ? 'fell' : 'rose'} ${change} at firms with foreign or joint ownership.`;
     }
     // The author's wording of 3 December 2026 (marks file, part 16). The zero belongs to the total, not to the record.
-    $('q0').textContent = 'Some firms are still registered but have no ' + y1 + ' statement. They began with the hollow blocks, their ' + y0 + ' sales. They add nothing to the ' + y1 + ' total. What they sold that year is unknown.';
+    $('q0').textContent = 'Some firms are still registered but have no ' + y1 + ' statement. Hollow blocks show their ' + y0 + ' sales. They add nothing to the ' + y1 + ' total. What they sold that year is unknown.';
     const ratio = Math.round(S.gained / S.lost), times = TIMES[ratio] || K.n0.format(ratio) + ' times';
-    $('q1').innerHTML = (lv > 0 ? 'With those sales counted as lost, losses outweigh gains. ' : 'Even with those sales counted as lost, gains outweigh losses in this window. ') + 'With those firms left out, gains are about ' + times + ' the losses. <b>Drag the anvil on the beam, or the slider here, to see how much rests on that choice.</b>';
+    $('q1').innerHTML = (lv > 0 ? 'With those sales counted as lost, losses outweigh gains. ' : 'Even with those sales counted as lost, gains outweigh losses in this window. ') + 'With those firms left out, gains are about ' + times + ' the losses. <b>Drag the anvil or the slider to set the share of those sales you assume the firms maintained.</b>';
     $('keep').value = Math.round(100 * k); $('kv').textContent = Math.round(100 * k) + '%';
     $('result').hidden = !state.revealed;
     $('result').innerHTML = lv > 0 && lv < 1 ? 'The scale is level at ' + Math.round(100 * lv) + '%. That is the share of their ' + y0 + ' sales those firms would need to have kept for recorded gains to equal recorded losses.'
-      : 'In this window gains outweigh losses wherever the anvil hangs.';
+      : 'In this period, gains exceed losses at every slider setting.';
     $('rz').setAttribute('aria-pressed', k <= 0.004); $('ro').setAttribute('aria-pressed', k >= 0.996);
     $('mr').setAttribute('aria-pressed', state.mode === 'r'); $('mi').setAttribute('aria-pressed', state.mode === 'i');
     $('w1').setAttribute('aria-pressed', state.period === 'w2021'); $('w0').setAttribute('aria-pressed', state.period === 'w2015');
-    $('weigh-note').innerHTML = state.mode === 'r' ? 'Each “weight” on the scale is composed of industry blocks, with areas proportional to rubles.'
+    $('weigh-note').innerHTML = state.mode === 'r' ? 'Each block represents an industry. Its area shows the amount gained or lost in rubles.'
       : 'Each industry counts once. These firms lost sales in ' + (u.gain.length + u.loss.length) + ' industries. In ' + u.gain.length + ' of them, other firms gained more than was lost.';
     const sl = D.slopes[state.period][rule === 'z' ? 'full' : 'unfiled'];
-    const intro = (sl.hi < 1 ? '<b>A ruble gained for each ruble lost? No.</b> ' : '') + 'Across ' + S.rows.length + ' industries, larger losses at firms with foreign or joint ownership were not matched by larger gains at other firms. ';
+    const intro = 'Across ' + S.rows.length + ' industries, larger losses at firms with foreign or joint ownership were not matched by larger gains at other firms. ';
     const interval = ' <span class="ci">95% CI ' + sl.ci_s + '</span>';
     let inference;
     if (document.documentElement.hasAttribute('data-chart-inference')) {

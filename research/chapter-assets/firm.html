@@ -106,8 +106,8 @@ input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline
     shown = true; g.disabled = true; $('show').hidden = true; $('skip').hidden = true; $('again').hidden = false; $('reads').hidden = false;
     document.querySelectorAll('[data-q]').forEach(b => b.disabled = true);
     $('found').textContent = SH[q].toFixed(1) + ' of 100 firms in ' + NAME[q] + ' by assets had a public statement again.';
-    if (moved) { const d = +g.value - SH[q]; $('you').textContent = 'You said ' + g.value + '. ' + (Math.abs(d) <= 2 ? 'Estimated share was within two of the share.' : d < 0 ? 'More statements stayed public than you expected.' : 'Fewer statements stayed public than you expected.'); $('you').hidden = false; } else $('you').hidden = true;
-    $('fact').innerHTML = 'Among firms with a 2024 statement that remained eligible and registered, the share with a statement for 2025 rises with size, from <b>84.9%</b> in the smallest fifth to <b>95.2%</b> in the largest. The chart below shows every year.';
+    if (moved) { const d = +g.value - SH[q]; $('you').textContent = 'You said ' + g.value + '. ' + (Math.abs(d) <= 2 ? 'Your estimate was within two percentage points of the observed share.' : d < 0 ? 'More statements stayed public than you expected.' : 'Fewer statements stayed public than you expected.'); $('you').hidden = false; } else $('you').hidden = true;
+    $('fact').innerHTML = 'Among firms with a 2024 statement that remained eligible and registered, the share with a statement for 2025 rises with size, from <b>84.9%</b> in the smallest fifth to <b>95.2%</b> in the largest.';
     $('own').innerHTML = 'Among firms with foreign or joint ownership in this fifth it was <b>' + FJ[q].toFixed(1) + '</b> of 100. Their share is lower in every fifth, and the gap closes with size. These are observed shares, with nothing held constant.';
     draw();
   }

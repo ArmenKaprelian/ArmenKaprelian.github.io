@@ -109,7 +109,7 @@
     if (!document.getElementById('nothing-to-declare-css')) { const st = document.createElement('style'); st.id = 'nothing-to-declare-css'; st.textContent = CSS; document.head.appendChild(st); }
     layout.classList.toggle('nothing-to-declare-alt', OPT.alt);
     const HEAD = CR('head') ? '<div class="nothing-to-declare-line"><div class="nothing-to-declare-head"><span class="th-title">Nothing to Declare</span></div></div>' : '';
-    layout.innerHTML = (OPT.alt ? '<div class="nothing-to-declare-claim"><b>What it means</b><p class="c1">Appraising a drop strictly through <em>reported</em> sales may be generous.</p><p class="c2"><span>Firms with no statement three years later began with ' + NUM('17.0%') + ' of 2021 sales, up from ' + NUM('7.5%') + ' of 2015 sales.</span> <span>They add nothing to the 2024 total, and account for about half of the total ' + NUM('34.7%') + ' decline.</span></p></div>' : '') + HEAD + `
+    layout.innerHTML = (OPT.alt ? '<div class="nothing-to-declare-claim"><b>What it means</b><p class="c1">Appraising the drop by <em>reported</em> sales alone may overstate it.</p><p class="c2"><span>Still-registered firms without a statement three years later accounted for ' + NUM('17.0%') + ' of 2021 sales, up from ' + NUM('7.5%') + ' in 2015.</span> <span>Counting their unknown 2024 sales as zero explains about half the ' + NUM('34.7%') + ' decline.</span></p></div>' : '') + HEAD + `
       <figure class="fig nothing-to-declare" data-fig="nothing-to-declare">
         <div class="yearline"><span class="label"></span></div>
         <div class="nothing-to-declare-canvas"><canvas role="img"></canvas></div>
@@ -120,7 +120,7 @@
         </div>
       </figure>
       <div class="interpretation nothing-to-declare-read">
-        <p class="t-lead">Appraising a drop strictly through reported sales may be generous.</p>
+        <p class="t-lead">Appraising the drop by reported sales alone may overstate it.</p>
         <ol class="tstages">${[1, 2, 3, 4].map(k => '<li><button type="button" class="tstage" data-stage="' + k + '" aria-pressed="false">' + MARK + '<b></b><span></span></button></li>').join('')}</ol>
         <p class="ref">In the dissertation: <a class="cornered" href="/research/dissertation.pdf#page=149">Section 3.5.2</a>, Section 3.5.6, Table 3.5, Figure 3.7</p>
       </div>`;
@@ -416,9 +416,9 @@
       const half = A.nsOfFall >= 0.45 && A.nsOfFall <= 0.55;
       const stages = [
         [y0, 'Firms in Russia with foreign or joint ownership sold ' + n1.format(A.open) + ' trillion rubles, ' + part + ' all recorded sales.'],
-        ['Three years later', 'The same firms, grouped by what the record shows them as in ' + y1 + '. Each pipe is as wide as its group’s ' + y0 + ' sales.'],
+        ['Three years later', 'Pipes group firms by their status in ' + y1 + '. Each pipe’s width represents the group’s ' + y0 + ' sales.'],
         [y1, 'The ' + y1 + ' record shows ' + n1.format(A.close) + ' trillion, ' + n1.format(Math.abs(A.fall)) + '% ' + (lower ? 'lower' : 'higher') + '. The fill of each pipe shows its group’s recorded sales.' + (A.remainder > 0 ? ' The closing total includes a further ' + Math.round(A.remainder * 1000) + ' billion rubles.' : '')],
-        ['What the record cannot see', 'Firms that are still registered and have no ' + y1 + ' statement held ' + n1.format(A.nsShare) + '% of the ' + y0 + ' sales. The total counts them as zero' + (half ? ', which is about half of the decline.' : '.')
+        ['Sales at firms without a statement', 'Firms that are still registered and have no ' + y1 + ' statement held ' + n1.format(A.nsShare) + '% of the ' + y0 + ' sales. ' + (half ? 'Counting their ' + y1 + ' sales as zero accounts for about half the recorded decline.' : 'The total counts their ' + y1 + ' sales as zero.')
           + (CARRY ? ' Open the valve to count them at their ' + y0 + ' sales. The total is then ' + n1.format(Math.abs(A.carry)) + '% ' + (A.carry < 0 ? 'lower.' : 'higher.')
             : (V ? ' Leave them out of both years, and recorded sales are ' : ' Without them, recorded sales are ') + n1.format(Math.abs(rest)) + '% ' + (rest < 0 ? 'lower.' : 'higher.'))]];
       items.forEach((b, i) => { b.querySelector('b').textContent = stages[i][0]; b.querySelector('span').textContent = stages[i][1]; });

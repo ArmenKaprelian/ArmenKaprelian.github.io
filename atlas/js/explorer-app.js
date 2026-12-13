@@ -1800,7 +1800,7 @@ void main() {
       const micro = microA(c.k, 2021) >= 0.5, f250 = fineA(c.k) >= 0.5;
       title = '<b>Firms per cell</b> <span class="u">(' + (f250 ? '250 m' : micro ? '1 km' : '5 km') + ')</span>';
       html = MM.countClassLabels.map((lab, i) => `<div class="row">${bar(hexAlpha(theme.density, MM.countAlpha[i]))}${lab}</div>`).join(''); if (micro && !f250) read += popRow();
-      note = `In 2021, ${fmt.int(F.located_2021)} of ${fmt.int(F.eligible_firms_2021)} eligible firms had coordinates for their registered addresses. They mapped to ${fmt.int(F.distinct_locations)} distinct locations. The largest number of firms at a single location was ${fmt.int(F.largest_location_firms)}.`;
+      note = `In 2021, ${fmt.int(F.located_2021)} of ${fmt.int(F.eligible_firms_2021)} eligible firms had coordinates for their registered addresses. Their registered addresses mapped to ${fmt.int(F.distinct_locations)} locations. At one location, ${fmt.int(F.largest_location_firms)} firms shared the same coordinates.`;
     } else if (L === 'share') {
       const y = state.year, micro = microA(c.k, y) >= 0.5, f250 = y === 2021 && fineA(c.k) >= 0.5, grid25 = alpha25(c.k) >= 0.5 && !!c25[y];
       const fine = micro || f250, breaks = fine ? FINE_BREAKS : YEAR_BREAKS, ramp = fine ? theme.ramp5 : theme.ramp6;
@@ -1838,7 +1838,7 @@ void main() {
       const y = state.year, micro = microA(c.k, y) >= 0.5, grid25 = alpha25(c.k) >= 0.5 && !!ind25[y];
       title = `<b>Leading industry by revenue, ${y}${y === 2025 ? '*' : ''}</b> <span class="u">(${micro ? '1 km' : grid25 ? '25 km' : '100 km'})</span>`;
       html = IND_T.classes.label.map((lab, i) => `<div class="row">${sw(theme.ind9[i])}${lab}</div>`).join('') + `<div class="row">${sw(theme.below)}no firm with a revenue value</div>`; if (micro) read += popRow('. Each square takes the colour of the industry class with the most revenue at those locations, including revenue from firms on the five lists');
-      note = `In ${y}${y === 2025 ? '*' : ''}, which industry earned the most revenue in each cell? The map compares nominal revenue across divisions for located firms whose statements report positive revenue. Names follow NACE Rev. 2, which shares its two-digit codes with OKVED 2.`;
+      note = `Each cell shows which industry accounted for the most revenue in ${y}${y === 2025 ? '*' : ''}. The comparison uses nominal revenue from located firms whose statements report positive revenue. Names follow NACE Rev. 2, which shares its two-digit codes with OKVED 2.`;
     } else if (L === 'lists') {
       // The three displayed sanctions-list classes, each with its cell count; 1 to 4 members show no count.
       const grid25 = c25[2021] && alpha25(c.k) >= 0.5, counts = grid25 ? list25Counts : listClassCounts;
@@ -2795,7 +2795,7 @@ void main() {
   const FIRMS_PROV = [
     ['Addresses', 'Several firms can share a dot. Each year the atlas groups eligible firms on no list by the coordinates of their registered addresses. Firms on no list form the comparison group. Most mapped addresses match a building or street. The atlas counts firms whose coordinates cannot be verified to the house or street level but leaves them off this map.'],
     ['Shared addresses', SHARED_REG],
-    ['Five lists', 'The atlas shows each mapped firm on one or more of the five lists separately. Its mark turns red in the year the map assigns to it. The firm belongs to the same group throughout the study, including the years before its mark turns red.'],
+    ['Five lists', 'Each mapped firm on any of the five lists has its own mark. The mark turns red in the year assigned by the map. The study counts the firm as a list member even in earlier years.'],
     ['Names', 'UNDER THE CURSOR gives the full name on file. The atlas uses names from the decree and government strategic lists first, then the sanctions list. Firms on no list remain anonymous.'],
     ['Map labels', 'Labels use up to 60 characters, with the abbreviated legal form after a comma. The atlas uses a Latin spelling from the sanctions file if it transliterates the filed name. For other names in Cyrillic, the atlas marks its own BGN/PCGN transliterations. It keeps names filed in Latin script as written.']
   ];
@@ -2892,7 +2892,7 @@ void main() {
     'Chelyabinsk': 'On 15 February 2013 an asteroid of about 17 to 20 m across exploded high above Chelyabinsk with the energy of some 500 kilotons, the largest such event recorded since Tunguska in 1908.',
     'Omsk': 'Fyodor Dostoevsky served four years of hard labour in the Omsk fortress, from January 1850 to early 1854. Notes from a Dead House grew out of them.',
     'Ufa': 'The Orenburg Muslim Spiritual Assembly opened in Ufa in 1789 under a decree of Catherine II. It examined and approved Muslim clerics across much of the Russian Empire.',
-    'Perm': 'The Permian period of the geological timescale takes its name from here: Roderick Murchison named it in 1841 after the strata he studied in the Perm region.',
+    'Perm': 'In 1841, Roderick Murchison named the Permian period after the rock layers he studied in the Perm region.',
     'Voronezh': 'Peter I\'s shipyards at Voronezh began building ships in winter 1695–96. Galleys and warships sailed down to the Don in spring 1696 for the campaign against Azov.',
     'Volgograd': 'The Motherland Calls on Mamayev Kurgan, completed in 1967, rises 85 m to the tip of its sword and was then the tallest statue in the world.',
     'Krasnoyarsk': 'Lavr Proskuryakov\'s railway bridge over the Yenisei at Krasnoyarsk, opened in 1899, won a gold medal at the 1900 Paris Exposition for its truss design.',
@@ -3182,7 +3182,7 @@ void main() {
   $('footer').innerHTML = `<div class="lic">Data: ${F.release}, CC BY 4.0 · geoBoundaries gbOpen, CC BY 4.0 · OpenStreetMap, ODbL 1.0 · © 2026 Armen Kaprelian</div>`;   // one line (round 10): the author line is inserted before it below, the data licences at the right
   // The footer line (round 10, the author's item 16): the name with the mark, the email as selectable text with a copy button (no mail link), the link to the author's site (28 October 2026),
   // two square buttons to the author's X profile and an X share intent with a prepared text; then the licence line (item 17).
-  const SHARE_HREF = 'https://x.com/intent/post?text=' + encodeURIComponent('Visibility Atlas: which Russian firms stay visible under sanctions, and which do not.') + '&url=' + encodeURIComponent(ATLAS_URL) + '&via=ArmenKaprelian';   // the share intent: text, link and handle as separate fields (the round-10 string quoted the call into the address; the author's report of 25 October 2026)
+  const SHARE_HREF = 'https://x.com/intent/post?text=' + encodeURIComponent('Visibility Atlas: which Russian firms stay visible under sanctions?') + '&url=' + encodeURIComponent(ATLAS_URL) + '&via=ArmenKaprelian';   // the share intent: text, link and handle as separate fields (the round-10 string quoted the call into the address; the author's report of 25 October 2026)
   $('footer').insertAdjacentHTML('afterbegin', `<div class="byfoot"><span><svg class="mk" aria-hidden="true" focusable="false"><use href="#mark"/></svg>Armen Kaprelian, PhD</span><span>·</span><span><code id="mail">armenkaprelian@gmail.com</code> <button class="btn sq" id="copymail" type="button" aria-label="Copy the email address" title="COPY THE EMAIL ADDRESS"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 5V3h8v8h-2M3 5h8v8H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button> <button class="btn" id="teachagent" type="button" aria-label="Copy a guide to this atlas for your AI agent" title="COPY A GUIDE TO THIS ATLAS FOR YOUR AI AGENT">Teach your agent</button> <span class="copied" id="copied" aria-live="polite"></span></span><span>·</span><span><a class="site" id="sitelink" href="${SITE_URL}" target="_blank" rel="noopener">armenkaprelian.com</a></span><span>·</span><a class="btn sq" href="https://x.com/ArmenKaprelian" target="_blank" rel="noopener" aria-label="Profile on X" title="PROFILE ON X"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a class="btn sq" href="${SHARE_HREF}" target="_blank" rel="noopener" aria-label="Share on X" title="SHARE ON X"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5l7 7M10 5L3 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 3h4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>`);
   // The way home (28 October 2026): the footer's site link opens the author's site in a new tab, and in this one where the atlas is served from the site's
   // atlas/ folder, whose home is one level up. The header's lock-up was a second way home until 6 December 2026: HOME in the header took its place.
@@ -3234,7 +3234,7 @@ void main() {
       `<b>The data passes</b>: R 4.5.2 and DuckDB 1.5.6, with Python 3 for the shared locations, the insights and the definitions. The page draws with the browser's canvas and WebGL and loads no outside library.`]]);
     S.push(['links', 'Links', [
       `<b>EMAIL</b> armenkaprelian@gmail.com <button class="btn sq" type="button" id="refscopy" aria-label="Copy the email address" title="COPY THE EMAIL ADDRESS"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 5V3h8v8h-2M3 5h8v8H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><span class="copied" id="refscopied" hidden>&gt;text copied</span>`,
-      `<b>FILM</b> ${lnk('https://armenkaprelian.com/film/', 'Sight Unseen')} (4 min 4 s)`,
+      `<b>FILM</b> ${lnk('https://armenkaprelian.com/film/', 'Sight Unseen')} (8 min 59 s)`,
       `<b>RESEARCH</b> ${lnk('https://armenkaprelian.com/research/', 'Dissertation chapters')}`,
       `<b>WEBSITE</b> ${lnk(SITE_URL, 'armenkaprelian.com')}`,
       `<b>X</b> ${lnk('https://x.com/ArmenKaprelian', 'x.com/ArmenKaprelian')}`,

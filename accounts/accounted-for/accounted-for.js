@@ -524,7 +524,7 @@
       // The statuses: a name and its share on one line over each column, on two rows where neighbours would meet. The sizes are
       // the largest pair at which every name finds a place on one of the two rows and inside the stage.
       const a = alpha * (2 * u - 1), word = SHORT(y1), SIZES = L.stacked ? [[12, 13.5]] : big ? [[13, 14.5], [12, 13.5], [11, 12], [10.5, 11.5]] : [[11, 12], [10.5, 11.5]];
-      title('The same ' + (unit === 'firms' ? 'marks' : 'cells') + ', by what the record shows for the firm in ' + y1, a);
+      title((unit === 'firms' ? 'Firms by their status in ' : 'Opening sales by firms’ status in ') + y1, a);
       const planS = (ns, ps, force) => {
         const rights = [-1e9, -1e9], out = [];
         for (const h of L.heads) {
@@ -698,13 +698,13 @@
     $('n-sales').innerHTML = pct(printed.nostatement, 1); $('l-sales').textContent = 'of national ' + y0 + ' sales for the opening ownership group';
     const fewer = D.mine.w2021.accounts.no_statement_firms < D.mine.w2015.accounts.no_statement_firms, ratio = P21.nostatement / P15.nostatement;
     $('then').innerHTML = 'In ' + YEARS[other][0] + ' to ' + YEARS[other][1] + ' it was ' + pct(om.no_statement_firm_share) + ' of the firms and ' + pct(op.nostatement, 1) + ' of the sales.'
-      + (fewer && ratio > 1 ? ' After 2021 fewer firms lack a statement, and they hold ' + (ratio > 2 ? 'more than twice' : 'a larger part of') + ' the share of the sales.' : '');
+      + (fewer && ratio > 1 ? ' Fewer firms lacked a statement in 2024 than in 2018, but their share of opening sales ' + (ratio > 2 ? 'more than doubled, ' : 'rose ') + 'from ' + pct(P15.nostatement, 1) + ' to ' + pct(P21.nostatement, 1) + '.' : '');
     $('industry').hidden = !state.focus; $('back').hidden = !state.focus; $('count').hidden = !!state.focus;
     if (state.focus) {
       const c = state.focus; $('i-name').textContent = K.title(c); $('i-code').textContent = under(c);
       $('i-cmp').innerHTML = ['w2021', 'w2015'].map(ww => ['sales', 'firms'].map(un => cmpRow(YEARS[ww].join(' to ') + ', ' + un, parts(ww, c), un, YEARS[ww][1])).join('')).join('');
       const nat = ww => { const pp = {}; D.status[ww].rows.forEach(r => { pp[r.key] = r.share; }); return pct(D.mine[ww].accounts.no_statement_firm_share) + ' of the firms, with ' + pct(pp.nostatement, 1) + ' of the sales'; };
-      $('i-nat').innerHTML = 'A bar shows what the record holds for the firms three years on. In all industries together, still-registered firms with no closing statement were ' + nat('w2021') + ', in 2021 to 2024, and ' + nat('w2015') + ', in 2015 to 2018.';
+      $('i-nat').innerHTML = 'Each bar groups firms or their opening sales by the firms’ status three years later. In all industries together, still-registered firms with no closing statement were ' + nat('w2021') + ', in 2021 to 2024, and ' + nat('w2015') + ', in 2015 to 2018.';
     }
     canvas.classList.add('can');
   }

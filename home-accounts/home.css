@@ -38,7 +38,8 @@
   .index .n, .index .label { font-size: max(clamp(20px,1.65vw,28px),1.38vw); }
   .home .index a { grid-template-columns: auto minmax(0,1fr); }
   .index .chapter-title { display: flex; align-items: baseline; column-gap: clamp(12px,1vw,20px); }
-  .photo .caption-space { display: grid; align-items: end; }
+  /* Reserve three lines plus the taller row number. Keep the bottom edge fixed. */
+  .photo .caption-space { display: grid; align-items: end; min-height: calc(16px + 5.1 * clamp(18px,1.1vw,22px)); }
   .caption-space > * { grid-area: 1 / 1; opacity: 1; transition: opacity .14s linear; }
   .caption-space > .quotation[hidden] { display: block !important; opacity: 0; pointer-events: none; }
   .caption-space > .item-note[hidden] { display: grid !important; opacity: 0; pointer-events: none; }
