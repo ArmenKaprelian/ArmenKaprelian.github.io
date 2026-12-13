@@ -1,0 +1,89 @@
+/* Research quotations. Load after legibility.css.
+   The upper-left corner opens each large quotation. The lower-right corner
+   stays with the last word. The two epigraphs use paired marks. */
+
+.ed {
+  --q-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.2 9V1.2H9' fill='none' stroke='%239CC466' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --q-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M8.8 1v7.8H1' fill='none' stroke='%239CC466' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --q-mark: .44em;          /* the corner's side */
+  --q-gap: .28em;           /* between a corner and the letters */
+}
+
+/* ---- The corners ----------------------------------------------------------------------------------------------- */
+.ed .pq blockquote { position: relative; margin: 0; }
+.ed .pq blockquote::before { content: ""; display: block; width: var(--q-mark); height: var(--q-mark); background: var(--q-open) center / contain no-repeat; }
+.ed .qc { display: inline-block; width: var(--q-mark); height: var(--q-mark); margin-inline-start: var(--q-gap); background: var(--q-close) center / contain no-repeat; vertical-align: baseline; }
+.ed .qe { white-space: nowrap; }      /* the last word and the closing corner stay on one line */
+
+/* ---- Who said it ----------------------------------------------------------------------------------------------- */
+.ed .q-by { display: block; margin: 0; font-size: 13px; line-height: 1.5; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.ed .q-by a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--dim); text-underline-offset: .18em; }
+.ed .q-by a:focus-visible { outline: 1px solid var(--cursor-live); outline-offset: 3px; }
+.ed .q-by a:focus-visible, .ed .q-by a:active { color: var(--cursor-live); text-decoration-color: currentColor; }
+@media (hover: hover) { .ed .q-by a:hover { color: var(--cursor-live); text-decoration-color: currentColor; } }
+.ed .q-by span { display: block; }
+.ed .q-by b { font-weight: 500; color: var(--context); }      /* the year only reads */
+.ed .pq figcaption p.ref { margin: 0; }
+.ed .pq figcaption p.ref a { white-space: nowrap; color: inherit; text-decoration-color: var(--dim); text-underline-offset: .18em; }
+@media (hover: hover) { .ed .pq figcaption p.ref a:hover { color: var(--cursor-live); text-decoration-color: currentColor; } }
+
+/* ---- A quotation set large ------------------------------------------------------------------------------------- */
+.ed > .pq { container-type: inline-size; margin: var(--section-gap) 0 0; }
+/* A quotation beside the forecast chart, under the text of that block: it takes the text column's width. */
+.ed .forecast-copy > .pq { container-type: inline-size; margin: var(--spread-gap) 0 0; }
+.ed .forecast-copy > .pq blockquote { font-size: clamp(1.25rem, calc(100cqi / (var(--ch, 30) * .6) - .6px), 1.75rem); line-height: 1.16; }      /* two short set lines at every width: the column is narrow, the quotation is not */
+.ed .forecast-copy > .pq blockquote .ln { display: block; white-space: nowrap; }
+/* The size: the largest at which the longest set line fits, up to the quotation's own cap, and never above the page title's size
+   (the title's own rule, repeated here: at a 1,280 px window the title is 41 px, and a quotation at 48 px stood larger than it). */
+.ed .pq blockquote { font-size: clamp(1.375rem, calc(100cqi / (var(--ch, 30) * .6) - .6px), min(var(--q-max, 3rem), clamp(1.75rem, 3.2vw, 3.25rem))); line-height: 1.16; font-weight: 500; color: var(--ink); }
+.ed .pq blockquote::before { margin: 0 0 .2em; }      /* on a narrow page the opening corner stands above the first line, on the text's edge */
+.ed .pq blockquote .ln { display: block; white-space: nowrap; }
+.ed .pq blockquote.long { max-width: 56ch; font-size: clamp(1.25rem, 2.1cqi, 1.75rem); line-height: 1.3; text-wrap: pretty; }
+.ed .pq .pq-t { margin: 1rem 0 0; max-width: 62ch; font-size: clamp(1.0625rem, 1.5cqi, 1.3125rem); line-height: 1.45; color: var(--muted); text-wrap: balance; }
+.ed .pq figcaption { margin: 1.1rem 0 0; }
+/* Where the page has its contents column, the margin beside the text is wide enough for the opening corner to hang in it,
+   and every line of the block begins on the page's text edge. */
+@container edition (min-width: 70rem) {
+  .ed .pq blockquote::before { position: absolute; left: calc(-1 * (var(--q-mark) + var(--q-gap))); top: .2em; margin: 0; }
+  .ed .pq blockquote.long::before { top: .28em; }
+}
+/* On a phone the set lines give way to the browser's own breaks. */
+@container (max-width: 34rem) {
+  .ed .pq blockquote { font-size: 1.375rem; line-height: 1.22; text-wrap: balance; }
+  .ed .pq blockquote.long { font-size: 1.1875rem; line-height: 1.32; text-wrap: pretty; }      /* a whole sentence of forty words: at 22 px it took a phone's whole screen */
+  .ed .pq blockquote .ln { display: inline; white-space: normal; }
+}
+
+/* Paired epigraphs under the Research title */
+.ed .qpiece { --stamp: 2.45rem; margin:0; display:grid; grid-template-columns:var(--stamp) minmax(0,1fr); grid-template-rows:1fr auto; column-gap:clamp(1rem,1.7cqi,2rem); align-items:start; min-width:0; }
+.ed .qpiece blockquote { margin:0; text-wrap:pretty; min-width:0; }
+.ed .qstamp { grid-row:1/3; color:var(--context); padding-top:.29em; }
+.ed .qsign { display:block; width:100%; height:auto; }
+.ed .qpiece figcaption { display:flex; flex-wrap:wrap; align-items:baseline; column-gap:1.55em; row-gap:.38em; margin:.92rem 0 0; font:400 .875rem/1.45 var(--font); color:var(--muted); }
+.ed .qpiece figcaption span { white-space:nowrap; }
+.ed .qpiece figcaption a { font-size:.85rem; text-underline-offset:4px; text-decoration:underline; text-decoration-color:var(--dim); white-space:nowrap; }
+.ed .qpiece figcaption a:hover,.ed .qpiece figcaption a:focus-visible { text-decoration:none; color:var(--cursor-live); }
+.ed .qpiece figcaption svg { margin-left:.43em; color:var(--cursor); vertical-align:baseline; }
+.ed .qpiece:has(a:is(:hover,:focus-visible)) .qsign { mask-image:none; -webkit-mask-image:none; }
+.ed .qpair { display:grid; grid-template-columns:minmax(0,0.425fr) minmax(0,0.575fr); gap:clamp(2rem,4.2cqi,4.75rem); padding-block:clamp(1.35rem,1.9cqi,2.3rem); border-bottom:1px solid var(--line); }
+.ed .qpair time { display:block; margin-top:.66rem; font-size:.88rem; font-weight:400; letter-spacing:.09em; text-align:center; }
+.ed .qpair blockquote { font-weight:400; color:var(--muted); font-size:clamp(1rem,1.41cqi,1.25rem); letter-spacing:-.022em; line-height:1.425; }
+.ed .qpair figcaption a {padding-block:3px;margin-block:-3px}
+.ed .qpair figcaption span { color:var(--ink); }
+@container edition (max-width:60rem) {
+  .ed .qpair { grid-template-columns:minmax(0,1fr); gap:1.65rem; }
+  .ed .qpair .qpiece { max-width:49rem; }
+  .ed .qpair .qpiece blockquote { font-size:clamp(1rem,2cqi,1.12rem); }
+  .ed .qpiece figcaption { margin-top:.8rem; }
+}
+@container edition (max-width:44rem) {
+  .ed .qpair { padding-block:1.32rem; }
+  .ed .qpair .qpiece { --stamp:2rem; gap:0 .9rem; }
+  .ed .qpair time { font-size:.785rem; letter-spacing:.04em; margin-top:.45rem; }
+  .ed .qpiece figcaption { font-size:.855rem; column-gap:1rem; margin-top:.65rem; }
+}
+@container edition (max-width:23rem) {
+  .ed .qpair .qpiece blockquote { font-size:.95rem; line-height:1.42; }
+  .ed .qpair .qpiece { column-gap:.7rem; }
+  .ed .qpiece figcaption { column-gap:.8rem; row-gap:.2rem; }
+}
