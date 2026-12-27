@@ -359,8 +359,8 @@
     drawLog = [];
     const flight = !!(opts && opts.flight), motion = !!(opts && opts.motion);   // a flight frame skips the two DOM touches: the audit box and the legend
     Motion.audit.scene = 'map'; if (!flight) window.__atlasCanvases.map = { w: stage.width, h: stage.height };   // the canvases' own size (the content box), for the audit
-    const c = cam(); stage.base();
-    mctx.fillStyle = theme.stage; mctx.fillRect(0, 0, stage.width, stage.height);
+    const c = cam(); mctx.resetTransform();
+    mctx.fillStyle = theme.stage; mctx.fillRect(0, 0, mapC.width, mapC.height);
     const borderAlpha = ghostAlpha(c.k);
     motionBorder = (flight || motion) && stage.scale >= 2 && borderAlpha > 0;
     MM.drawBasemap(mctx, stage, c, bmp, mapTheme, {
