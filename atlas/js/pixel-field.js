@@ -31,11 +31,17 @@
   PF.covers = (size, dx, dy) => (size === 3 ? Math.abs(dx) <= 1 && Math.abs(dy) <= 1 : size === 2 ? (dx === 0 || dx === 1) && (dy === 0 || dy === 1) : size === 1 ? dx === 0 && dy === 0 : false);   // dx, dy: p minus q
 
   // ---- the CPU engine ---------------------------------------------------------------------------------------------------------------
+  // Reuse only the last view's buffers. A fresh view, including the small hover probe, starts at zero.
+  function cleared(previous, Type, length) {
+    return previous?.length === length ? previous.fill(0) : new Type(length);
+  }
   // view: { cx, cy, k, ox, oy, W, H } in km and CSS px; d: the year's address arrays (x, y in metres, nn, a, f, rv, cls, indCls); i0, i1: the x-band.
   // Returns the cells' sums for the view with a one-cell margin (so blocks just outside reach in), as typed arrays of (W + 2) by (H + 2).
-  PF.cpuSums = function (d, view, code, i0, i1, POW) {
-    const W = view.W + 2, H = view.H + 2, N = W * H, n = new Float32Array(N), a = new Float32Array(N), f = new Float32Array(N), rev = new Float32Array(N);
-    const nc = code === 1 ? 6 : code === 2 ? 9 : 0, cw = nc ? new Float32Array(N * nc) : null;
+  PF.cpuSums = function (d, view, code, i0, i1, POW, previous) {
+    const W = view.W + 2, H = view.H + 2, N = W * H;
+    const n = cleared(previous?.n, Float32Array, N), a = cleared(previous?.a, Float32Array, N);
+    const f = cleared(previous?.f, Float32Array, N), rev = cleared(previous?.rev, Float32Array, N);
+    const nc = code === 1 ? 6 : code === 2 ? 9 : 0, cw = nc ? cleared(previous?.cw, Float32Array, N * nc) : null;
     const k = view.k / 1000, ax = view.ox - view.cx * view.k, ay = view.oy + view.cy * view.k;
     for (let i = i0; i < i1; i++) {
       const cx = Math.floor(ax + d.x[i] * k) + 1, cy = Math.floor(ay - d.y[i] * k) + 1; if (cx < 0 || cy < 0 || cx >= W || cy >= H) continue;
@@ -48,10 +54,12 @@
   // One cell's sums as an object, for classify.
   PF.cellSums = function (S, j) { const o = { n: S.n[j], a: S.a[j], f: S.f[j], rev: S.rev[j], cw: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }; for (let c = 0; c < S.nc; c++) o.cw[c + 1] = S.cw[j * S.nc + c]; return o; };
   // The classified cells (cls, size, bsize, prio) for the whole view with its margin.
-  PF.cpuClassify = function (S, code, breaks) {
-    const N = S.W * S.H, cls = new Uint8Array(N), size = new Uint8Array(N), bsize = new Uint8Array(N), w = new Float32Array(N);
+  PF.cpuClassify = function (S, code, breaks, previous) {
+    const N = S.W * S.H, cls = cleared(previous?.cls, Uint8Array, N);
+    const size = cleared(previous?.size, Uint8Array, N), bsize = cleared(previous?.bsize, Uint8Array, N);
+    const w = cleared(previous?.w, Float32Array, N);
     for (let j = 0; j < N; j++) { if (!(S.n[j] > 0)) continue; const r = PF.classify(PF.cellSums(S, j), code, breaks); cls[j] = r.cls; size[j] = r.size; bsize[j] = r.bsize; w[j] = r.w; }
-    return { W: S.W, H: S.H, cls, size, bsize, w };
+    return { W: S.W, H: S.H, cls, size, bsize, w, n: S.n };
   };
   // The winner covering a cell (view coordinates, 0 based, without the margin): { j (the owner cell's index with the margin), cls, size } or null; and
   // whether a backdrop block covers it. The order: the larger block, then the larger count, then the nearer cell (the centre first), the same in both engines.
@@ -107,9 +115,15 @@
     return 'rgba(' + channels.join(',') + ',' + alpha + ')';
   };
   // The composed image at cell resolution (premultiplied RGBA bytes): palette(cls) -> [r, g, b, alpha] in 0..255 and 0..1.
-  PF.cpuCompose = function (C, W, H, colourOf, backRGB, lit = 0, code = 3) {
-    const img = new Uint8ClampedArray(W * H * 4), la = PF.LAYER_ALPHA, ba = PF.BACKDROP_ALPHA;
+  PF.cpuCompose = function (C, W, H, colourOf, backRGB, lit = 0, code = 3, previous) {
+    const img = cleared(previous, Uint8ClampedArray, W * H * 4), la = PF.LAYER_ALPHA, ba = PF.BACKDROP_ALPHA;
+    const n = C.n, stride = C.W;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      // A mark or its backdrop can extend one pixel in any direction, including from the margin.
+      const j = (y + 1) * stride + x + 1;
+      if (!n[j] && !n[j-1] && !n[j+1] &&
+          !n[j-stride] && !n[j-stride-1] && !n[j-stride+1] &&
+          !n[j+stride] && !n[j+stride-1] && !n[j+stride+1]) continue;
       if (lit > 0) {
         const r = PF.lightAt(C, x, y, lit);
         if (r.j < 0 && !r.back) continue;

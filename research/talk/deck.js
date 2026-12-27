@@ -31,6 +31,23 @@
     try { localStorage.setItem('deck-character-shortcuts', shortcuts.checked ? 'on' : 'off'); } catch {}
   });
 
+  // Use the same reveal, slide and presenter logic for taps and keyboard commands.
+  const controls = document.createElement('nav');
+  controls.className = 'deck-controls';
+  controls.setAttribute('aria-label', 'Slide navigation');
+  controls.innerHTML = '<button type="button">← Previous</button><button type="button" class="view-toggle">Read</button><button type="button">Next →</button>';
+  body.append(controls);
+  const [back, reading, forward] = controls.children;
+  back.addEventListener('click', prev);
+  forward.addEventListener('click', next);
+  reading.addEventListener('click', () => {
+    if (mode === 'present') return setView('read');
+    // If the reader scrolled away, present the slide now in view.
+    const k = cells.findIndex(cell => cell.getBoundingClientRect().bottom > innerHeight / 3);
+    mode = 'present';
+    show(k < 0 ? requested.i : k, k === requested.i ? requested.s : 1);
+  });
+
   const steps = k => +(slides[k].dataset.steps || 1);
   const path = k => cells[k].dataset.path;                       // c core, e extra, x backup
   const allowed = k => !core || path(k) !== 'e';
@@ -121,8 +138,11 @@
 
   function fit() {
     if (view() !== 'present') { stage.style.transform = ''; return; }
-    const k = Math.min(innerWidth / 1600, innerHeight / 900);
-    stage.style.transform = 'translate(' + Math.round((innerWidth - 1600 * k) / 2) + 'px,' + Math.round((innerHeight - 900 * k) / 2) + 'px) scale(' + k + ')';
+    const height = innerHeight - controls.offsetHeight;
+    const k = Math.min(innerWidth / 1600, height / 900);
+    // Keep the original centering where there is room below the slide for controls.
+    const y = Math.min(Math.round((innerHeight - 900 * k) / 2), Math.floor(height - 900 * k));
+    stage.style.transform = 'translate(' + Math.round((innerWidth - 1600 * k) / 2) + 'px,' + y + 'px) scale(' + k + ')';
   }
 
   // WebKit can refuse history writes during a long run of repeated keys.
@@ -180,9 +200,13 @@
       }
       tick();
     }
+    back.disabled = s === 1 && adjacent(i, -1) < 0;
+    forward.disabled = s === steps(i) && adjacent(i) >= cells.length;
+    reading.textContent = mode === 'read' ? 'Present' : 'Read';
     const id = slides[i].id + (s > 1 ? '-' + s : '');
     updateAddress(id, requested, location.hash);
-    if (view() === 'overview' || view() === 'read') cells[i].scrollIntoView({block: 'nearest'});
+    if (mode === 'read') cells[i].scrollIntoView({block: 'start'});
+    if (mode === 'overview') cells[i].scrollIntoView({block: 'nearest'});
     if (mode === 'overview' && (changed || document.activeElement.matches('.overview-pick'))) {
       cells[i].querySelector('.overview-pick').focus({preventScroll: true});
     }

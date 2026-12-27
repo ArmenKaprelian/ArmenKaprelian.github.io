@@ -7,8 +7,7 @@
 .wim p.c2 span.s { display: inline-block; }      /* each sentence is a unit: a break falls between the sentences before it falls inside one */
 .wim p.c2 strong { font-weight: 700; color: var(--context, #9CC466); }
 .wim p.c2 .ci { font-size: .86em; color: var(--dim); }
-.wim p.c1.stacked { text-wrap: nowrap; }
-.wim p.c1.stacked .ln { display: block; white-space: nowrap; }
+.wim p.c1.stacked .ln { display: block; white-space: normal; overflow-wrap: anywhere; }
 /* A section with no chart beside its text keeps the block at the reading width's edge. */
 .ed section.finding > .wim { max-width: none; }
 /* The entry to a full-screen exhibit from the section it deepens: one full-width link. Fuchsia, because it leads somewhere. */

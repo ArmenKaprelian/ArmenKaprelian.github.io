@@ -56,7 +56,8 @@ input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline
     <button type="button" class="btn quiet" id="skip">Skip, show the share</button>
     <button type="button" class="btn quiet" id="again" hidden>Try another size</button>
   </div>
-  <div class="reads" id="reads" hidden aria-live="polite">
+  <span role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
+  <div class="reads" id="reads" hidden>
     <h3 id="found"></h3>
     <p id="you" hidden></p>
     <p id="fact"></p>
@@ -111,7 +112,27 @@ input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline
     $('own').innerHTML = 'Among firms with foreign or joint ownership in this fifth it was <b>' + FJ[q].toFixed(1) + '</b> of 100. Their share is lower in every fifth, and the gap closes with size. These are observed shares, with nothing held constant.';
     draw();
   }
-  document.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { if (shown) return; q = +b.dataset.q; document.querySelectorAll('[data-q]').forEach(o => o.setAttribute('aria-checked', o === b)); story(); }));
+  const sizes = [...document.querySelectorAll('[data-q]')];
+  sizes.forEach((button, i) => {
+    button.tabIndex = q === i ? 0 : -1;
+    button.addEventListener('click', () => {
+      if (shown) return;
+      q = i;
+      sizes.forEach(b => {
+        b.setAttribute('aria-checked', b === button);
+        b.tabIndex = b === button ? 0 : -1;
+      });
+      story();
+    });
+    button.addEventListener('keydown', e => {
+      const step = {ArrowLeft:-1, ArrowUp:-1, ArrowRight:1, ArrowDown:1}[e.key];
+      if (!step || shown) return;
+      e.preventDefault();
+      const next = sizes[(i + step + sizes.length) % sizes.length];
+      next.focus();
+      next.click();
+    });
+  });
   g.addEventListener('input', () => { if (!moved) { moved = true; draw(); } out.textContent = g.value; unit.hidden = false; $('show').disabled = false; });
   $('show').addEventListener('click', reveal); $('skip').addEventListener('click', reveal);
   $('again').addEventListener('click', () => { shown = false; moved = false; g.disabled = false; g.value = 75; out.textContent = 'move the slider'; unit.hidden = true; $('show').hidden = false; $('show').disabled = true; $('skip').hidden = false; $('again').hidden = true; $('reads').hidden = true;

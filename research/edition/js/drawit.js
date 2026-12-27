@@ -17,6 +17,12 @@
     var bShow = fig.querySelector('[data-act=show]'), bSkip = fig.querySelector('[data-act=skip]'), bAgain = fig.querySelector('[data-act=again]');
     var again = fig.querySelector('.again'), tryit = fig.querySelector('.tryit'), oDone = fig.querySelector('.done');
     var you = sec.querySelector('.you');
+    // Keep the announcement available while the full result is hidden.
+    var status = document.createElement('span');
+    status.className = 'exercise-status';
+    status.setAttribute('role', 'status');
+    reads[0].removeAttribute('aria-live');
+    sec.appendChild(status);
     var L = fig.dataset;
     var GY = [2022, 2023, 2024], Y0 = 2021;
     var guessStarts = [45, 72, 60];               // illustrative positions only; a guess is recorded on interaction
@@ -24,7 +30,7 @@
     var W = 0, H = 0, m = { l: 40, r: 58, t: 24, b: 28 }, sx, sy, raf = 0, dragging = false;
     var clipId = 'h1clip' + Math.round(Math.random() * 1e6);
 
-    var svg = E.svg('svg', { role: 'img', 'aria-label': fig.getAttribute('aria-label') || '' }, plot);
+    var svg = E.svg('svg', { role: 'group', 'aria-label': fig.getAttribute('aria-label') || '' }, plot);
     var gStatic = E.svg('g', {}, svg), gDyn = E.svg('g', { 'pointer-events': 'none' }, svg);
     var ghost = E.svg('g', { 'pointer-events': 'none' }, svg), ghostLine = E.svg('path', { fill: 'none', stroke: FUCHSIA, 'stroke-width': 2, 'stroke-dasharray': '5 4', opacity: 0.55 }, ghost);
     var ghostMark = E.svg('rect', { width: 13, height: 13, fill: STAGE, stroke: FUCHSIA, 'stroke-width': 2 }, ghost);
@@ -240,6 +246,8 @@
       st.phase = 'shown';
       st.prog = E.reduced() ? 1 : 0;
       sync(); draw(); syncMotion();
+      bAgain.focus();
+      status.textContent = reads[0].querySelector('.found').innerText + (you && !you.hidden ? ' ' + you.innerText : '');
     }
 
     // Drawing: a press or a stroke across the three years sets each year the pointer crosses.
@@ -271,6 +279,8 @@
       st = { phase: 'draw', pop: 'eligible', show: 'share', range: 'short', guess: {}, prog: 1, seenReg: false };
       radios.set('pop', 'eligible', true); radios.set('show', 'share', true); radios.set('range', 'short', true);
       sync(); layout();
+      status.textContent = '';
+      handles[0].focus();
     });
     var radios = E.radios(after, function (nm, v) {
       st[nm] = v;

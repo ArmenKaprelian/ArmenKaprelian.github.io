@@ -158,6 +158,20 @@
     figs.forEach(function (f) { io.observe(f); });
   } else figs.forEach(function (f) { mount(f).catch(report); });
 
+  // Stop on a table only when the reader needs to scroll it horizontally.
+  // Opening a Numbers disclosure also changes its table's observed size.
+  var tableSizes = new ResizeObserver(function (entries) {
+    entries.forEach(function (entry) {
+      var box = entry.target.closest('.tablewrap');
+      if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;
+      else box.removeAttribute('tabindex');
+    });
+  });
+  E.watchTables = function (root) {
+    root.querySelectorAll('.tablewrap, .tablewrap > table').forEach(function (el) { tableSizes.observe(el); });
+  };
+  E.watchTables(document);
+
   // The source of a number: one small note, placed under the number and kept inside the window.
   var note = null, noteFor = null, noteTimer;
   function hideNote() {

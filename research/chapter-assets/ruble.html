@@ -53,7 +53,8 @@ input[type=range]:disabled { cursor: default; }
     <button type="button" class="btn" id="skip">Skip, show the estimate</button>
     <button type="button" class="btn" id="again" hidden>Guess again</button>
   </div>
-  <div class="reads" id="reads" hidden aria-live="polite">
+  <span role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
+  <div class="reads" id="reads" hidden>
     <h3>Larger losses came with no larger gains.</h3>
     <p id="you" hidden></p>
     <p>Across 572 four-digit industries in 2021 to 2024, the estimate is <b>−0.23 rubles</b> per additional ruble lost, which is <b>not statistically significant at the 5% level</b>. Full replacement, one ruble, is rejected at the 5% level <span class="ci">(95% CI, −0.64 to +0.18)</span>.</p>

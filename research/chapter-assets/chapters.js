@@ -26,6 +26,7 @@
     ]).then(() => {
       window.__nothingToDeclare = NothingToDeclare.mount(host, window.CH3);
       host.insertAdjacentHTML('afterend', NothingToDeclare.numbers(window.CH3));
+      Edition.watchTables(host.nextElementSibling);
       host.querySelector('figure[data-fig]').dataset.ready = '1';
       host.dataset.ready = '1';
     }).catch(() => {

@@ -63,10 +63,10 @@ const ROUTES = {
 };
 
   const HOME = 'upu';
-  // Keep the December 7 destinations attached to entries when the index moves.
+  // Match the eight index rows in chronological order.
   const destination = {
-    resume: 'druzhba', film: 'baku', research: 'yamal', atlas: 'baltic',
-    sales: 'blue', writing: 'nord', github: 'espo', contact: 'power'
+    film: 'druzhba', research: 'baku', atlas: 'yamal', sales: 'baltic',
+    resume: 'blue', writing: 'nord', github: 'espo', contact: 'power'
   };
   const root = document.documentElement;
   const selectedRoute = () => destination[root.dataset.item] || HOME;

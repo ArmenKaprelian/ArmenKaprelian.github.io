@@ -182,6 +182,50 @@ body.read .notes .id { font-size: 12px; font-weight: 500; letter-spacing: .08em;
 body.read .notes .switch { color: var(--context); }
 body.read.core .cell[data-path="e"] { display: none; }
 
+/* Keep pointer controls outside the presentation and out of the printed deck. */
+.deck-controls { display: none; }
+@media screen {
+  body.present .deck-controls, body.read .deck-controls {
+    position: fixed; inset: auto 0 0; z-index: 6; display: flex; justify-content: center;
+    gap: clamp(6px, 2vw, 24px); padding-bottom: var(--safe-b); background: var(--stage);
+    border-top: 1px solid var(--line);
+  }
+  .deck-controls button {
+    min-height: 44px; padding: 0 10px; background: transparent; color: var(--cursor);
+    border: 0; font: 500 13px var(--font); letter-spacing: .04em; cursor: pointer;
+  }
+  .deck-controls button:disabled { color: var(--dim); cursor: default; }
+  .deck-controls button:enabled:hover { color: var(--cursor-live); }
+  .deck-controls button:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: -4px; }
+  body.read .deck-controls button:not(.view-toggle) { display: none; }
+  .hud { bottom: calc(45px + var(--safe-b)); }
+  body.read .cell { scroll-margin-top: 16px; }
+  body.read :focus-visible { scroll-margin-bottom: calc(52px + var(--safe-b)); }
+}
+
+/* Read the same slide and notes in one column on narrow screens. Keep native zoom. */
+@media screen and (max-width: 980px) {
+  body.read .cell { width: auto; margin: 0 max(16px, var(--safe-r)) 44px max(16px, var(--safe-l)); overflow-wrap: anywhere; }
+  body.read .frame { width: auto; height: auto; overflow: visible; }
+  body.read .slide { position: static; display: block; width: auto; height: auto; padding: 16px; transform: none; }
+  body.read .slide .kicker, body.read .slide .rail, body.read .slide .foot { flex-wrap: wrap; gap: 8px 16px; }
+  body.read .kicker { font-size: 13px; }
+  body.read .kicker .thread { text-align: left; }
+  body.read .slide :is(h1, h2, .head, .head.long, blockquote p) { font-size: clamp(21px, 4.2vw, 32px); line-height: 1.22; margin-bottom: 16px; }
+  body.read .slide :is(.read, .who, .sub, .terms dt, .terms dd, .by, .n) { font-size: 16px; line-height: 1.5; margin: 12px 0 0; }
+  body.read .slide .nb { white-space: normal; }
+  body.read .slide .fig, body.read .slide .terms { margin: 16px 0; }
+  body.read .slide .titlebox, body.read .slide .terms { padding: 0; border: 0; }
+  body.read .terms dl, body.read .closegrid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  body.read .slide .terms dd { margin-top: 4px; }
+  body.read .slide .fig > svg { height: auto; }
+  body.read .slide .fig img { height: auto; }
+  body.read .slide .credit { font-size: 13px; }
+  body.read .closegrid a { margin-bottom: 20px; }
+  body.read .slide .foot .go { flex: 0 1 auto; margin: 8px; }
+  body.read .slide .rail { margin: 12px 0 0; padding: 12px 0 0; font-size: 11px; }
+}
+
 /* The presenter window: the slide on show, the next one, the notes and the clock. */
 body.presenter { overflow: hidden; }
 body.presenter .stagewrap { position: static; }

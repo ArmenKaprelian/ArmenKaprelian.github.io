@@ -1095,13 +1095,22 @@ void main() {
   // The 2D path's pixel field: the CPU engine's image at the cells' resolution, drawn scaled by the device ratio without smoothing.
   function pixel2d(f, c, d, L, i0, i1, keepPrev) {
     const P = pixelParams(c, L), view = { cx: c.cx, cy: c.cy, k: c.k, ox: c.ox, oy: c.oy, W: P.W, H: P.H };
-    const S = PixelField.cpuSums(d, view, P.code, i0, i1, POW), C = PixelField.cpuClassify(S, P.code, P.breaks);
+    f.sums = PixelField.cpuSums(d, view, P.code, i0, i1, POW, f.sums);
+    f.classes = PixelField.cpuClassify(f.sums, P.code, P.breaks, f.classes);
     const colourOf = cls => [P.pal[3 * cls] * 255, P.pal[3 * cls + 1] * 255, P.pal[3 * cls + 2] * 255, P.alpha[cls] * PixelField.LAYER_ALPHA];
-    const pm = PixelField.cpuCompose(C, P.W, P.H, colourOf, P.back.map(v => v * 255), P.lit, P.code), img = new ImageData(P.W, P.H), px = img.data;
-    for (let o = 0; o < pm.length; o += 4) { const a = pm[o + 3]; if (!a) continue; px[o] = pm[o] * 255 / a; px[o + 1] = pm[o + 1] * 255 / a; px[o + 2] = pm[o + 2] * 255 / a; px[o + 3] = a; }   // straight colour for putImageData
+    // Convert premultiplied bytes in place. putImageData copies the completed image into the canvas.
+    const pm = PixelField.cpuCompose(f.classes, P.W, P.H, colourOf, P.back.map(v => v * 255), P.lit, P.code, f.image?.data);
+    if (pm !== f.image?.data || f.image.width !== P.W) f.image = new ImageData(pm, P.W, P.H);
+    let cells = 0;
+    for (let o = 0; o < pm.length; o += 4) {
+      const a = pm[o + 3]; if (!a) continue;
+      pm[o] = pm[o] * 255 / a; pm[o + 1] = pm[o + 1] * 255 / a; pm[o + 2] = pm[o + 2] * 255 / a; cells++;
+    }
     if (keepPrev) { const t = f.prev; f.prev = f.cells; f.cells = t; }
-    f.cells.width = P.W; f.cells.height = P.H; f.cells.getContext('2d').putImageData(img, 0, 0);
-    let cells = 0; for (let o = 3; o < pm.length; o += 4) if (pm[o]) cells++; return cells;
+    if (f.cells.width !== P.W) f.cells.width = P.W;
+    if (f.cells.height !== P.H) f.cells.height = P.H;
+    f.cells.getContext('2d').putImageData(f.image, 0, 0);
+    return cells;
   }
   function blit2dCells(f, w) {
     const ctx2 = f.ctx, t = dissolveT();
@@ -1431,7 +1440,9 @@ void main() {
     const ox = c.ox - c.cx * k, oy = c.oy + c.cy * k;
     for (let i = 0; i < TRN.n; i++) {
       const ch = TRN.filed[i][yi]; if (ch === '-') continue;
-      const px = ox + TRN.x[i] * k, py = oy - TRN.y[i] * k, r = MM.listedRadius(LR, TRN.pile[i]), hit = Math.max(r + 2, LISTED_HIT), dist = Math.hypot(px - km.px, py - km.py);
+      const px = ox + TRN.x[i] * k, py = oy - TRN.y[i] * k, r = MM.listedRadius(LR, TRN.pile[i]), hit = Math.max(r + 2, LISTED_HIT);
+      if (Math.abs(px - km.px) > hit || Math.abs(py - km.py) > hit) continue;
+      const dist = Math.hypot(px - km.px, py - km.py);
       if (dist > hit) continue;
       const red = TRN.red_from[i] <= state.year;
       ln++; if (red) { lred++; if (ch === '0') lring++; } else { lrim++; const yf = TRN.red_from[i]; if (yf < rimA) rimA = yf; if (yf > rimB) rimB = yf; }
@@ -1458,7 +1469,10 @@ void main() {
     if (w.j < 0 && !w.back) return null;
     const j = w.j >= 0 ? w.j : w.backOwner >= 0 ? w.backOwner : 3 * S.W + 3, gx = gx0 - 3 + (j % S.W), gy = gy0 - 3 + Math.floor(j / S.W);   // the owner's cell, or the cursor's own cell where only the backdrop covers it
     const ax = c.ox - c.cx * k, ay = c.oy + c.cy * k, kk = k / 1000, acc = new Map(); let n = 0, a = 0, f = 0, p = 0, tot = 0;
-    for (let i = i0; i < i1; i++) { if (Math.floor(ax + d.x[i] * kk) !== gx || Math.floor(ay - d.y[i] * kk) !== gy) continue; n += d.nn[i]; a += d.a[i]; f += d.f[i]; p++;
+    // Only the winning column contributes. Include a metre on each side for rounding, then test the original pixel coordinates.
+    const left = Math.max(i0, lowerBound(d.x, (gx - ax) / kk - 1));
+    const right = Math.min(i1, lowerBound(d.x, (gx + 1 - ax) / kk + 1));
+    for (let i = left; i < right; i++) { if (Math.floor(ax + d.x[i] * kk) !== gx || Math.floor(ay - d.y[i] * kk) !== gy) continue; n += d.nn[i]; a += d.a[i]; f += d.f[i]; p++;
       if (d.rv[i]) { const r = POW[d.rv[i]]; tot += r; for (let m = 0; m < d.mixInd.length; m++) { const ind = d.mixInd[m][i]; if (ind === 255) break; acc.set(ind, (acc.get(ind) || 0) + r * d.mixSh[m][i] / 100); } } }
     if (!p) return null;
     const rows = tot ? [...acc].sort((u, v) => v[1] - u[1]).slice(0, 8).map(([code2, v]) => ({ code: code2, share: Math.round(100 * v / tot) })) : [];
@@ -2191,7 +2205,19 @@ void main() {
   const overControl = (ev, sel) => !!(ev.target && ev.target.closest && ev.target.closest(sel));
   const MAP_UI = '.zoombox, .toggle, button, input, .maplegend, .mapnote';   // the map's overlays and controls (round 15, the author's item 1): a press on any of them is theirs, never a click on the map under them (a press on the legend's "i" had flown the map to the cell beneath)
   function localXY(ev) { const r = wrap.getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; }
-  function hideHover(opts = {}) { /* keepRegion: a wheel tick keeps the hovered region until the settled hover re-reads it */ $('tip').style.display = 'none'; undockTile(); state.hover = null; if (!opts.keepRegion) hoverRegionName = null; stillOff(); drawOverlay(null); wrap.classList.remove('clickable', 'zoomable'); if (opts.keepRegion) return; hoverUnit.key = null; restOff(); }   // a wheel step (keepRegion) keeps the hovered unit's cache; a hover that ends (the pointer left the map, a drag began) also ends the card's wait for rest, so the card keeps its last unit (6 December 2026)
+  // Read only the latest Firms hover in a frame. Presses, taps and camera changes supersede a pending move.
+  let hoverFrame = 0;
+  function cancelHoverMove() {
+    if (hoverFrame) cancelAnimationFrame(hoverFrame);
+    hoverFrame = 0;
+  }
+  function showLatestMove() {
+    hoverFrame = 0;
+    if (!flight && !press && !pinch && lastPointer?.inside) showHoverAt(lastPointer.x, lastPointer.y);
+  }
+  function hideHover(opts = {}) {
+    cancelHoverMove();
+    /* keepRegion: a wheel tick keeps the hovered region until the settled hover re-reads it */ $('tip').style.display = 'none'; undockTile(); state.hover = null; if (!opts.keepRegion) hoverRegionName = null; stillOff(); drawOverlay(null); wrap.classList.remove('clickable', 'zoomable'); if (opts.keepRegion) return; hoverUnit.key = null; restOff(); }   // a wheel step (keepRegion) keeps the hovered unit's cache; a hover that ends (the pointer left the map, a drag began) also ends the card's wait for rest, so the card keeps its last unit (6 December 2026)
   function syncCursor(h) {
     const r = h && !press ? ladderTarget(h, kmFromPx(h.px0, h.py0), false) : null;
     wrap.classList.toggle('clickable', !!r && r.rung !== 'zoom'); wrap.classList.toggle('zoomable', !!r && r.rung === 'zoom');
@@ -2383,6 +2409,7 @@ void main() {
   function movePinch() { const [p, q] = [...pointers.values()]; const d = Math.max(1, Math.hypot(p.x - q.x, p.y - q.y)), mid = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, c = cam(); const km = { x: c.cx + (pinch.mid.x - c.ox) / c.k, y: c.cy - (pinch.mid.y - c.oy) / c.k, px: mid.x, py: mid.y }; const t = zoomStep(d / pinch.d, km); state.cam = { cx: t.cx, cy: t.cy, k: t.k }; pinch.d = d; pinch.mid = mid; requestDraw(null, true); }   // the point under the previous midpoint stays under the new one (zoom and pan), through zoomStep for the pull
   wrap.addEventListener('pointerdown', ev => {
     if (overControl(ev, MAP_UI) || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    cancelHoverMove();
     cancelFlight(); try { wrap.setPointerCapture(ev.pointerId); } catch (e) { /* capture is optional */ }
     const p = localXY(ev); pointers.set(ev.pointerId, p);
     if (pointers.size === 1) press = { id: ev.pointerId, x: p.x, y: p.y, t: performance.now(), moved: false, shift: ev.shiftKey, type: ev.pointerType, last: p };
@@ -2400,7 +2427,9 @@ void main() {
     if (ev.pointerType === 'touch') return;
     if (overControl(ev, MAP_UI)) { leaveHoverSurface(); return; }
     lastPointer = { x: p.x, y: p.y, inside: true };
-    if (!flight) showHoverAt(p.x, p.y);
+    if (flight) return;
+    if (state.mode !== 'firms') showHoverAt(p.x, p.y);
+    else if (!hoverFrame) hoverFrame = requestAnimationFrame(showLatestMove);
   });
   function endPointer(ev) {
     const p = localXY(ev); pointers.delete(ev.pointerId);

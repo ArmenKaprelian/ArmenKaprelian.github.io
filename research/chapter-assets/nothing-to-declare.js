@@ -60,8 +60,7 @@
   .nothing-to-declare-alt .nothing-to-declare-read .t-lead { display: none; }
   /* ---- the typecraft trials of 3 December (craft=...) */
   .nothing-to-declare-claim p.c2 strong { font-weight: 700; color: var(--context, #9CC466); }
-  .nothing-to-declare-claim p.c1.stacked { text-wrap: nowrap; }
-  .nothing-to-declare-claim p.c1.stacked .ln { display: block; white-space: nowrap; }
+  .nothing-to-declare-claim p.c1.stacked .ln { display: block; white-space: normal; overflow-wrap: anywhere; }
   /* The 18 characters occupy 16.2 em in Geist Mono, including .3 em of tracking per character.
      Keep the chapter's display size where possible and fit the heading to the reading column elsewhere. */
   .nothing-to-declare-head { container-type: inline-size; font-size: clamp(26px, 2.5cqi, 34px); margin: 0 0 16px; }
@@ -443,7 +442,7 @@
       items.forEach((b, i) => { b.querySelector('b').textContent = stages[i][0]; b.querySelector('span').textContent = stages[i][1]; });
       fig.querySelector('.yearline .label').textContent = 'Sales of firms with foreign or joint ownership in ' + y0 + ', by the firm’s status in ' + y1 + ', trillion 2021 rubles';
       note();
-      fig.querySelectorAll('[data-w]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.w === state.period)));
+      periods.set('window', state.period, true);
     }
     // The note under the drawing. Pointing at a pipe replaces it with that pipe's two amounts in rubles.
     const amount = v => (v >= 0.95 ? n1.format(v) + ' trillion' : n1.format(v * 1000) + ' billion');
@@ -576,7 +575,8 @@
     layout.addEventListener('keydown', ev => { if (ev.key === 'Escape' && state.pin) { state.pin = 0; apply(); } });
     fig.querySelector('.tplay').addEventListener('click', play);
     const setPeriod = pd => { if (state.period === pd) return; state.period = pd; go(era, pd === 'w2015' ? 1 : 0, 0.8); words(); note(); };
-    fig.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => setPeriod(b.dataset.w)));
+    fig.querySelectorAll('[data-w]').forEach(b => { b.dataset.set = 'window'; b.dataset.v = b.dataset.w; });
+    const periods = Edition.radios(fig, (_, value) => setPeriod(value));
     // the four stages play once, when the drawing has come into view
     if (!REDUCED && !FROZEN) { line.from = line.to = 0; new IntersectionObserver((es, ob) => { if (es.some(en => en.isIntersecting)) { ob.disconnect(); play(); } }, { threshold: 0.45 }).observe(box); }
     size(); words(); list(); mark();

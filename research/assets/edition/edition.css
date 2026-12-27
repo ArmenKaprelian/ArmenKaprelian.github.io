@@ -11,6 +11,7 @@
   --line: #2E333D;           /* grid lines */
 }
 
+.exercise-status { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 /* The outer gutter belongs to the whole spread. The reading measure and chart width are independent. */
 .shell {
   --gutter: clamp(1rem, 2.4vw, 3rem);
@@ -301,6 +302,7 @@
 .ed details.nums summary:focus-visible { outline: none; color: var(--cursor-live); }
 .ed details.nums summary:focus-visible::before { content: ""; position: absolute; inset: -4px -8px; background: var(--corners); pointer-events: none; }
 .ed .tablewrap { overflow-x: auto; margin: 10px 0 0; }
+.ed .tablewrap:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
 .ed section.finding p.tcap { margin: 14px 0 0; max-width: 80ch; font-size: 12px; color: var(--dim); }
 .ed table { border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
 .ed th { padding: 4px 18px 5px 0; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; text-align: right; color: var(--dim); border-bottom: 1px solid var(--line); white-space: nowrap; }

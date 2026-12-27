@@ -39,9 +39,24 @@
   motion.addEventListener('change', sync);
   chapter?.document.addEventListener('edition:motionchange', sync);
   document.getElementById('guess').addEventListener('input', stop);
-  document.getElementById('show').addEventListener('click', stop);
-  document.getElementById('skip').addEventListener('click', stop);
-  document.getElementById('again').addEventListener('click', () => { held = false; sync(); });
+  const again = document.getElementById('again');
+  const status = document.querySelector('[role=status]');
+  function shown(event) {
+    stop();
+    // Programmatic state restoration must not pull focus into an offscreen frame.
+    if (!event.isTrusted) return;
+    again.focus();
+    const you = document.getElementById('you');
+    status.textContent = document.querySelector('#reads h3').textContent + (you.hidden ? '' : ' ' + you.textContent);
+  }
+  document.getElementById('show').addEventListener('click', shown);
+  document.getElementById('skip').addEventListener('click', shown);
+  again.addEventListener('click', event => {
+    held = false;
+    sync();
+    status.textContent = '';
+    if (event.isTrusted) document.querySelector('[data-q][aria-checked=true], #guess').focus();
+  });
   window.__hold = value => { held = true; stop(); move(value); };
   sync();
 })();
