@@ -97,3 +97,41 @@
 .ed .talkfig a.ev:focus-visible .hit { stroke: var(--cursor-live); stroke-width: 2; }
 @media (hover: hover) { .ed .talkfig a.ev:hover { --ev-ink: var(--cursor-live); --ev-dim: var(--cursor-live); } }
 .ed .note a.cornered { white-space: nowrap; }      /* the corner marks frame one box, so the link stays on one line */
+
+/* ---- A block that adds a term or a case to a section (29 December 2026) -------------------------------------------
+   The additions from the briefs of the Global Capital Allocation Project. A block stands under its section's drawing
+   and text, parted from them by a line as the exercise's case is, and it is always shown. Its text keeps the measure
+   of a column of the section's text (33rem), and a pair of columns stands on the section's two columns. */
+.ed .gc { margin-block-start: var(--spread-gap); padding-block-start: var(--spread-gap); border-block-start: 1px solid var(--line); }
+.ed .gc > .label { display: block; color: var(--context); }
+.ed .gc h3.found { margin-block: 6px var(--reading-gap); }
+.ed section.finding .gc > p { margin: var(--reading-gap) 0 0; max-width: 33rem; }
+.ed section.finding .gc > h3.found + p { margin-block-start: 0; }
+.ed .gc .pair { display: grid; gap: var(--reading-gap) clamp(2rem, 4cqi, 4.5rem); margin-block-start: var(--reading-gap); }
+.ed .gc h3.found + .pair { margin-block-start: 0; }
+.ed .gc .pair > div { max-width: 33rem; }
+.ed .gc .pair .label { display: block; }
+.ed section.finding .gc .pair p { margin: 4px 0 0; }
+.ed .gc .pair figure.talkfig { margin-block: 12px 16px; }
+.ed .gc a.src { white-space: nowrap; }      /* a short link keeps its dotted line in one piece */
+.ed section.finding .gc .pair figure.talkfig + p { margin-block-start: 0; }
+@container edition (min-width: 62rem) { .ed .gc .pair { grid-template-columns: repeat(2, minmax(0, 33rem)); } }
+
+/* Leave the two years and the bars visible when the financial-power source is open. */
+body:has(#share svg a.power-estimate[aria-describedby]) #ed-number-source {
+  margin-inline-start: 64px;
+  max-width: 296px;
+}
+/* On phones, place this note outside the figures it explains. */
+@supports (position-try-fallbacks: flip-block) and (position-area: bottom span-all) {
+  #share > figure.narrow .tf { anchor-name: --financial-power; }
+  body:has(#share .tf a.power-estimate[aria-describedby]) #ed-number-source {
+    position: fixed;
+    position-anchor: --financial-power;
+    inset: auto !important;
+    position-area: bottom span-all;
+    justify-self: center;
+    margin-block: 8px;
+    position-try-fallbacks: flip-block;
+  }
+}
