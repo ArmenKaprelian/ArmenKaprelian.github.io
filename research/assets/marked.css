@@ -36,3 +36,13 @@
    Bind the numbers of each interval with no-break spaces in the markup ("95%&nbsp;CI", "-0.64&nbsp;to&nbsp;+0.18"). Do not set
    nowrap on the whole span: a sentence with three intervals then drops to a line of its own (seen on 2 December 2026). */
 .ed .ci { font-size: .86em; color: var(--dim); }
+
+/* Use Chapter 1's source cue while retaining the colour of intervals and emphasized numbers. */
+[data-edition="synthesis"]:not([data-chapter="geoeconomics"]) .ed a.src { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--dim); font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-edition="synthesis"]:not([data-chapter="geoeconomics"]) .ed a.src:focus-visible { outline: 2px solid var(--cursor); outline-offset: 2px; }
+[data-edition="synthesis"]:not([data-chapter="geoeconomics"]) .ed a.src[data-source-on] { color: var(--cursor-live); border-bottom-color: currentColor; }
+@media (hover: hover) {
+  [data-edition="synthesis"]:not([data-chapter="geoeconomics"]) .ed a.src:hover { color: var(--cursor-live); border-bottom-color: currentColor; }
+}
+/* Keep the printed page number with its section on small screens. */
+[data-edition="synthesis"]:not([data-chapter="geoeconomics"]) .ed-note { text-wrap: balance; }

@@ -1,0 +1,52 @@
+/* Section 5. Keep the legend usable independently of the drawing on narrow screens. */
+.target-choice { position: relative; }
+.target-panel { color: var(--ink); line-height: 1.32; font-size: 15px; }
+.target-title {
+  display: flex; justify-content: space-between; gap: .75em;
+  font-size: .88em; letter-spacing: .08em; color: var(--dim); text-transform: uppercase;
+}
+.target-title span { font-size: .94em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.target-math { overflow: visible; }
+.target-condition, .target-mixture { display: block; margin: .8em 0 .45em; width: min(90%, 20rem); }
+.target-answer { margin-top: 1.2em; }
+.target-answer .target-title { color: #C7F8E7; }
+#threat:not(.revealed) .target-answer { display: none; }
+.target-choice button {
+  display: grid; grid-template-columns: 4.2em 1fr; place-items: center start;
+  width: 100%; min-height: 44px; padding: 0; border: none; background: none;
+  font: inherit; color: var(--muted); text-align: left;
+}
+.target-choice [data-pick] { cursor: pointer; touch-action: manipulation; }
+.target-choice button:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 1px; }
+.target-key { color: var(--ink); border-bottom: 1px dotted var(--dim); padding-block-end: 2px; }
+.target-key svg { display: block; height: auto; }
+.target-choice button.lit .target-key {
+  color: var(--cursor-live); border-bottom: 2px solid currentColor; padding-block-end: 1px;
+}
+.target-full { display: none; }
+.target-definitions { margin-block-end: 1em; }
+.target-gap { display: flex; align-items: center; gap: 1.65em; margin-top: .7em; color: var(--muted); }
+.target-power { width: min(43%, 10rem); flex: none; color: var(--ink); }
+.target-effect { min-height: 5.5em; padding-top: .8em; box-sizing: border-box; }
+.target-choice .tf [data-pick] { white-space: nowrap; }
+.target-choice .tf .lit { color: var(--cursor-live); border-bottom: 2px solid currentColor; }
+.target-choice .target-math .lit { color: var(--cursor-live); }
+.target-mark { fill: none; stroke: var(--cursor-live); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+@container edition (min-width: 64rem) {
+  .target-panel {
+    position: absolute; left: calc(790 / 1472 * 100%); right: 0; top: .1em;
+    font-size: calc(17 / 1472 * 100cqi);
+  }
+  .target-condition { margin: 1em 0 .2em; width: calc(317.5 / 17 * 1em); }
+  .target-mixture { margin: .8em 0 .55em; width: calc(416.6 / 17 * 1em); }
+  .target-choice button { grid-template-columns: calc(112 / 17 * 1em) 1fr; min-height: calc(40 / 17 * 1em); }
+  .target-full { display: inline; }
+  .target-brief { display: none; }
+  .target-power { width: calc(164.9 / 17 * 1em); }
+  .target-effect { min-height: 0; }
+}
+@container edition (max-width: 63.99rem) {
+  .target-title { font-size: .8em; letter-spacing: .055em; }
+  .target-panel .target-math { margin-inline-start: 1em; }
+  .target-choice .tf [data-term="offer"], .target-choice .tf [data-term="threat"] { white-space: nowrap; }
+}

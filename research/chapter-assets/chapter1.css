@@ -1,0 +1,99 @@
+/* Chapter 1, Geoeconomics. Load after quotes.css.
+   The drawings come from the defense presentation as inline SVG, each one wide drawing with its text under it in two
+   columns. Where the page is narrower than 64rem a drawing's lettering would fall under 9.5 px, so the drawing gives
+   way to a text form that holds the same words. */
+
+/* ---- A drawing from the presentation --------------------------------------------------------------------------- */
+.ed figure.talkfig { margin: 0; }
+.ed .talkfig > svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ed .talkfig.narrow { max-width: 56rem; }      /* a drawing 1,050 units wide, at the lettering size of the 1,472-unit drawings */
+.ed .talkfig .tf { display: none; }
+.ed section.finding > .figcap { margin: var(--spread-gap) 0 var(--reading-gap); }      /* the line over a section's second drawing */
+.ed section.finding > .second { margin-block-start: var(--spread-gap); }      /* a second drawing that carries its own title */
+@container edition (max-width: 63.99rem) {
+  .ed .talkfig > svg { display: none; }
+  .ed .talkfig .tf { display: block; }
+}
+
+/* The text form of a drawing: its words as a list, in the drawing's order. An entry carries no line at its left:
+   spacing parts the entries, and a list inside an entry is set in. */
+.ed .tf ol, .ed .tf ul { margin: 0; padding: 0; list-style: none; }
+.ed .tf li { margin: 0; padding: 0; color: var(--muted); }
+.ed .tf li + li { margin-block-start: 14px; }
+.ed .tf li > .label { display: block; }
+.ed .tf li b { font-weight: 500; color: var(--ink); }
+.ed .tf li .n { display: block; font-size: 28px; line-height: 1.15; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ed .tf ul ul { margin-block-start: 10px; padding-inline-start: 18px; }
+/* A timeline's text form keeps the timeline: one line down the left and a dot at each event, teal where the drawing's
+   mark is teal. Its labels follow the dots as the drawing's do, and the date carries the dotted line of a link. */
+.ed .tf ol.tl { position: relative; padding-inline-start: 24px; }
+.ed .tf ol.tl::before { content: ""; position: absolute; inset-block: 9px 0; inset-inline-start: 5px; width: 2px; background: var(--dim); }
+.ed .tf ol.tl > li { position: relative; }
+.ed .tf ol.tl > li::before { content: ""; position: absolute; inset-inline-start: -24px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #B4C0D0; box-shadow: 0 0 0 3px var(--stage); }
+.ed .tf ol.tl > li.loud::before { background: #79CDBF; }
+.ed .tf a.evt { display: block; border-bottom: 0; color: inherit; text-decoration: none; }
+.ed .tf a.evt .label { display: inline-block; border-bottom: 1px dotted var(--dim); }
+.ed .tf a.evt b { display: block; margin-block-start: 2px; color: #B4C0D0; }
+.ed .tf li.loud a.evt b { color: var(--ink); }
+.ed .tf a.evt:focus-visible { outline: 2px solid var(--cursor); outline-offset: 3px; }
+@media (hover: hover) { .ed .tf a.evt:hover, .ed .tf a.evt:hover .label, .ed .tf li a.evt:hover b { color: var(--cursor-live); } }
+.ed section.finding .tf p { margin: 12px 0 0; }
+
+/* ---- The text under a drawing ----------------------------------------------------------------------------------- */
+.ed .under { margin-block-start: var(--spread-gap); }
+.ed section.finding .under p { margin: 0; }
+.ed section.finding .under p + p { margin-block-start: var(--reading-gap); }
+@container edition (min-width: 62rem) {
+  .ed .under { display: grid; grid-template-columns: repeat(2, minmax(0, 33rem)); column-gap: clamp(2rem, 4cqi, 4.5rem); }
+  .ed section.finding .under p + p { margin-block-start: 0; }
+}
+.ed section.finding > p.lede { margin: var(--spread-gap) 0 0; max-width: 62ch; color: var(--ink); }
+.ed .pq blockquote + blockquote { margin-block-start: .7em; }      /* two passages from different places of one source */
+
+/* ---- The exercise: one question, a menu of answers, and what the right answer shows ------------------------------- */
+.ed .lk { margin: 0 0 var(--spread-gap); }
+.ed .lk-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; }
+.ed .lk-menu { position: relative; flex: 1 1 24rem; min-width: 0; max-width: 44rem; }
+.ed .lk-btn { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; text-align: start; }
+#threat .lk-btn[aria-expanded="true"] { color: var(--stage); background: var(--cursor); }
+.ed .lk-btn .chev { flex: none; width: 8px; height: 8px; margin-inline-end: 4px; border-inline-end: 2px solid currentColor; border-block-end: 2px solid currentColor; transform: translateY(-3px) rotate(45deg); }
+.ed .lk-btn[aria-expanded="true"] .chev { transform: translateY(2px) rotate(-135deg); }
+.ed .lk-list { position: absolute; z-index: 4; inset-inline: 0; top: calc(100% - 3px); margin: 0; padding: 0; list-style: none; background: var(--panel); border: 3px solid var(--cursor); }
+.ed .lk-list li { min-height: 44px; padding: 9px 12px 10px; border-block-start: 1px solid var(--line); font-size: 14px; line-height: 1.4; color: var(--muted); cursor: pointer; }
+.ed .lk-list li:first-child { border-block-start: 0; }
+.ed .lk-list li b { display: block; font-size: 15px; font-weight: 500; color: var(--ink); }
+.ed .lk-list li:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: -4px; }
+@media (hover: hover) { .ed .lk-list li:not(.wrong):hover { background: rgba(219, 120, 177, .14); } }
+.ed .lk-list li.wrong { cursor: default; }
+.ed .lk-list li.wrong, .ed .lk-list li.wrong b { color: var(--dim); }
+.ed .lk-list li.wrong b::after { content: "strengthens the threat"; display: inline-block; margin-inline-start: 12px; padding: 0 6px 1px; border: 1px solid var(--below, #3C4852); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+#threat .lk.done .lk-btn { color: var(--context); border-color: var(--context); cursor: default; }
+.ed .lk.done .lk-skip { display: none; }
+.ed .lk.done .lk-btn .chev { display: none; }      /* an answered menu does not open again, so it shows no arrow */
+.ed section.finding p.lk-say { min-height: 3.1em; margin: 14px 0 0; max-width: 78ch; color: var(--ink); }
+.ed .lk-say b { font-weight: 700; color: var(--pale, #C7F8E7); }
+
+/* What the right answer shows: the second branch of the tree, Equation 1.3, the rest of the line under the drawing, and the case. */
+#threat svg [data-at="2"], #threat p [data-at="2"] { visibility: hidden; opacity: 0; }
+#threat.revealed svg [data-at="2"], #threat.revealed p [data-at="2"] { visibility: visible; opacity: 1; }
+#threat .tf [data-at="2"] { display: none; }
+#threat.revealed .tf li[data-at="2"] { display: list-item; }
+#threat.revealed .tf p[data-at="2"] { display: block; }
+@media (prefers-reduced-motion: no-preference) { body:has(.motion-choice input:checked) #threat :is(svg, p) [data-at="2"] { transition: opacity .3s linear; } }
+.ed .lk-case { display: none; margin-block-start: var(--spread-gap); padding-block-start: var(--spread-gap); border-block-start: 1px solid var(--line); }
+#threat.revealed .lk-case { display: block; }
+.ed .lk-case > .label { display: block; color: var(--context); }
+.ed .lk-case h3.found { margin-block: 6px var(--reading-gap); }
+.ed section.finding .lk-case > p { margin: var(--reading-gap) 0 0; }
+
+/* ---- Cross-references ----------------------------------------------------------------------------------------------
+   A figure in the text opens the page of the dissertation that prints it, and an event of a timeline opens its source.
+   Both carry the dotted line the Research pages put under a number that has a note, and core.js shows the note. */
+.ed a.src, .ed section.finding p a.src { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--dim); font-variant-numeric: tabular-nums; }
+.ed a.src:focus-visible { outline: 2px solid var(--cursor); outline-offset: 2px; }
+@media (hover: hover) { .ed a.src:hover, .ed section.finding p a.src:hover { color: var(--cursor-live); border-bottom-color: currentColor; } }
+.ed .talkfig a.ev { cursor: pointer; outline: none; }
+.ed .talkfig a.ev:focus-visible { --ev-ink: var(--cursor-live); --ev-dim: var(--cursor-live); }
+.ed .talkfig a.ev:focus-visible .hit { stroke: var(--cursor-live); stroke-width: 2; }
+@media (hover: hover) { .ed .talkfig a.ev:hover { --ev-ink: var(--cursor-live); --ev-dim: var(--cursor-live); } }
+.ed .note a.cornered { white-space: nowrap; }      /* the corner marks frame one box, so the link stays on one line */

@@ -1,0 +1,145 @@
+/* The drawing is 1,472 units wide. The legend replaces its static labels at the same scale. */
+.symbol-trace { position: relative; }
+.trace-controls { width: 100%; color: var(--ink); }
+.trace-controls .constraint { display: block; width: min(85%, 20rem); margin: 0 auto 16px; }
+.symbol-trace .trace-legend button {
+  display: grid; grid-template-columns: 3.6rem auto; place-items: center start;
+  width: 100%; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted);
+  font: inherit; text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.symbol-trace .trace-legend button:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 1px; }
+.trace-key { color: var(--ink); border-bottom: 1px dotted var(--dim); padding: 0 0 2px; }
+.trace-key svg { display: block; height: auto; }
+.symbol-trace .trace-legend .lit .trace-key { color: var(--cursor-live); border-bottom: 2px solid currentColor; padding-bottom: 1px; }
+.symbol-trace .trace-legend .full-label { display: none; }
+.trace-effect { min-height: 6.3em; padding-top: .65em; box-sizing: border-box; color: var(--ink); line-height: 1.35; }
+.trace-math, .symbol-trace [data-token], .symbol-trace [data-pick] { touch-action: manipulation; }
+.symbol-trace [data-pick], .symbol-trace [data-token] { cursor: pointer; }
+.symbol-trace [data-token].lit, .symbol-trace [data-value].lit { color: var(--cursor-live); }
+.symbol-trace .indicator { fill: none; stroke: var(--cursor-live); stroke-width: 2px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.trace-corners { position: absolute; background: var(--corners); pointer-events: none; }
+@container edition (min-width: 64rem) {
+  .trace-controls {
+    position: absolute; width: auto; left: calc(790 / 1472 * 100%); right: 0; top: calc(45.6 / 548 * 100%);
+    font-size: calc(17 / 1472 * 100cqi); line-height: 1.32;
+  }
+  .trace-controls .constraint { width: calc(315.5 / 17 * 1em); margin: 0 0 calc(23.5 / 17 * 1em); }
+  .symbol-trace .trace-legend button {
+    grid-template-columns: calc(112 / 17 * 1em) auto; min-height: calc(40 / 17 * 1em);
+    line-height: 1.32;
+  }
+  .illustrated .trace-legend button:last-child { align-items: start; padding-top: .52em; }
+  .symbol-trace .trace-legend .full-label { display: inline; }
+  .symbol-trace .trace-legend .brief-label { display: none; }
+  .trace-effect { min-height: 0; padding-top: .85em; }
+}
+
+@container edition (max-width: 63.99rem) {
+  .symbol-trace .trace-controls { font-size: 15px; }
+  .illustrated .tf [data-word="S"], .illustrated .tf ul ul [data-word="E"] { white-space: nowrap; }
+}
+
+/* Replace the existing explanation only while tracing a parameter. Keep both intervals on one scale. */
+.illustrated .trace-stage { position: relative; }
+.illustrated .trace-effect { padding-top: 1em; line-height: 1.32; }
+.illustrated .trace-summary { display: none; color: var(--muted); }
+.illustrated.show-example [data-at="2"], .illustrated.show-example .trace-summary { display: none; }
+.illustrated .trace-context { max-width: 100%; text-wrap: pretty; }
+.illustrated .trace-context [data-word] { white-space: nowrap; }
+.ranges {
+  display: grid; grid-template-columns: 6.5em minmax(0, 1fr) 4em;
+  align-items: center; justify-items: start; row-gap: .75em; margin: 1em 0 .75em;
+  color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.23;
+}
+.ranges .ex-head { font-size: .84em; font-weight: 500; letter-spacing: .06em; color: var(--accent-strong); text-transform: uppercase; }
+.ranges .endpoint-key {
+  display: flex; align-items: center; justify-content: center; justify-self: stretch; gap: 2.2em;
+}
+.endpoint-key span { display: inline-flex; align-items: center; gap: .48em; }
+.endpoint-key span::before {
+  content: ""; width: .61em; height: .61em; border: 1.6px solid currentColor; border-radius: 50%;
+}
+.endpoint-key .inside::before { background-color: currentColor; }
+.ranges .ex-head:nth-child(3), .ranges .gap { justify-self: end; }
+.ranges .range-plot { position: relative; margin: 0 3.25em 0 2.4em; justify-self: stretch; }
+.ranges .range-segment { display: block; position: absolute; height: 2px; top: -1px; background: currentColor; }
+.range-segment::before, .range-segment::after {
+  content: ""; position: absolute; top: 50%; width: .52em; height: .52em; border-radius: 50%;
+  background: var(--stage); border: 2px solid currentColor; box-sizing: border-box; transform: translate(-50%, -50%);
+}
+.range-segment::after { left: 100%; background: currentColor; }
+.ranges .range-after { color: var(--accent); }
+.range-segment span { position: absolute; top: 50%; transform: translateY(-50%); }
+.range-segment .outside { right: calc(100% + .65em); }
+.range-segment .inside { left: calc(100% + .65em); }
+.ranges .gap { font-weight: 600; }
+.range-note { display: block; font-size: .91em; color: var(--muted); }
+
+@container edition (max-width: 63.99rem) {
+  .illustrated .trace-stage { min-height: 16.3em; margin-block-end: .75em; }
+  .illustrated .trace-summary { display: block; padding-top: 1em; line-height: 1.48; }
+  .illustrated:not(.show-example) .trace-effect { min-height: 0; padding-top: 0; }
+  .illustrated .trace-effect { line-height: 1.4; }
+  .ranges { grid-template-columns: 5.5em minmax(0, 1fr) 2.55em; row-gap: .76em; margin-block: .9em; }
+  .ranges .endpoint-key { gap: 1.25em; }
+  .ranges .ex-head { font-size: 11px; letter-spacing: .025em; }
+  .ranges .range-plot { margin-right: 2.9em; margin-left: 2.2em; }
+}
+
+/* Sections 6 and 7. The control rows follow the lettering scale of their diagrams. */
+.symbol-trace .model-head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5em 1em;
+  color: var(--dim); font-size: .88em; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+}
+.sender-top .trace-math, .loss-options .trace-math {
+  display: block; overflow: visible; width: calc(100% - 1.5em); margin: 1.1em auto; height: auto;
+}
+.sender-model .trace-math { max-width: 36em; }
+.loss-model .trace-math { max-width: 29em; }
+.sender-top .trace-effect, .loss-options .trace-effect { min-height: 6em; }
+.sender-model .banks { display: none; position: relative; }
+.sender-model button[data-pick="micro"], .sender-model button[data-pick="macro"] {
+  display: block; color: var(--ink); background: none; border: 0; padding: 0;
+  font: inherit; letter-spacing: normal; text-transform: none; min-height: 44px;
+}
+.sender-model .trace-key { display: inline-block; }
+.sender-model .lit .trace-key { color: var(--cursor-live); border-bottom: 2px solid currentColor; padding-bottom: 1px; }
+.sender-model button:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 1px; }
+.sender-model .tf .label button { font-size: 18px; font-weight: 700; }
+.sender-model .tf .label { margin-block-end: .6em; }
+.symbol-trace .loss-options .trace-legend button { grid-template-columns: 33% 1fr; }
+.loss-options .trace-key { max-width: 95%; }
+.loss-options .trace-key svg { max-width: 100%; }
+.loss-model.with-effect .original-loss { visibility: hidden; }
+.loss-brief { display: none; }
+@container edition (max-width: 63.99rem) {
+  .sender-top, .loss-options { font-size: 15px; }
+  .sender-top .trace-legend button, .loss-options .trace-legend button { padding-block: .38em; line-height: 1.35; }
+  .symbol-trace .sender-top .trace-legend button { grid-template-columns: 5.25em 1fr; }
+  .loss-options .trace-effect { min-height: 0; padding-top: 0; }
+  .loss-summary { min-height: 6.5em; padding-top: .9em; line-height: 1.35; color: var(--muted); box-sizing: border-box; }
+  .loss-model:not(.with-effect) .loss-brief { display: block; }
+  .loss-brief b { font-weight: 500; color: var(--ink); }
+  .sender-top .trace-effect { min-height: 4.95em; }
+  .symbol-trace .loss-options .trace-legend button { grid-template-columns: 35% 1fr; }
+}
+@container edition (min-width: 64rem) {
+  .sender-model .banks { display: block; }
+  .banks > svg { width: 100%; display: block; overflow: visible; }
+  .sender-model .power-keys button[data-pick] {
+    position: absolute; left: 0; top: 5.8%; font-size: calc(31 / 1472 * 100cqi);
+    font-weight: 700; line-height: 1.1; min-height: 0;
+  }
+  .sender-model .power-keys button[data-pick="macro"] { top: 54.7%; }
+  .sender-top {
+    display: grid; grid-template-columns: 49% 46%; justify-content: space-between;
+    font-size: calc(17 / 1472 * 100cqi); margin-block-end: 1em;
+  }
+  .symbol-trace .sender-top .trace-legend button { grid-template-columns: 5.4em 1fr; }
+  .sender-top .trace-math, .loss-options .trace-math { margin-inline-start: 1em; }
+  .sender-top .trace-effect { min-height: 3em; padding-top: .1em; }
+  .loss-options { position: absolute; top: 0; left: 0; width: 54%; font-size: calc(18 / 1472 * 100cqi); }
+  .loss-options .trace-math { margin-block: 1.15em; }
+  .symbol-trace .loss-options .trace-legend button { grid-template-columns: 10em 1fr; min-height: 2.55em; }
+  .loss-options .trace-effect { min-height: 0; padding-top: 1.6em; }
+}

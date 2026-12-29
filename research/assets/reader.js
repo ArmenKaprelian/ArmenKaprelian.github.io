@@ -118,13 +118,18 @@
       let node;
       while((node=range.nextNode())&&!node.textContent.includes(label)){}
       if(!node)continue;
-      const after=node.splitText(node.textContent.indexOf(label));after.splitText(label.length);
-      const b=document.createElement('button');b.type='button';b.className='marked-link';b.textContent=label;
-      b.setAttribute('aria-label',label+'; highlight its estimate in the chart');after.replaceWith(b);
+      let b=node.parentElement.closest('a.src[data-src]');
+      if(!b){
+        const after=node.splitText(node.textContent.indexOf(label));after.splitText(label.length);
+        b=document.createElement('button');b.type='button';b.textContent=label;
+        b.setAttribute('aria-label',label+'; highlight its estimate in the chart');after.replaceWith(b);
+      }
+      b.classList.add('marked-link');
       const row=fig.querySelector('[data-k="'+group+'"]');
       const marker=(yes)=>{row.toggleAttribute('data-source-on',yes);b.toggleAttribute('data-source-on',yes);};
       function focus(){if(view)fig.querySelector(view)?.click();marker(true);}
-      b.addEventListener('mouseenter',focus);b.addEventListener('mouseleave',()=>marker(document.activeElement===b));
+      // Switch chart views before core handles pointerover and shows the source note.
+      b.addEventListener(b.matches('a.src')?'pointerover':'mouseenter',focus);b.addEventListener('mouseleave',()=>marker(document.activeElement===b));
       b.addEventListener('focus',focus);b.addEventListener('blur',()=>marker(false));b.addEventListener('click',focus);
       row.addEventListener('pointerenter',()=>marker(true));row.addEventListener('pointerleave',()=>marker(document.activeElement===b));
     }

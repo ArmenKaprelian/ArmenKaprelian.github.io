@@ -92,7 +92,8 @@
   const ALL = ['head', 'stack', 'nums', 'plan', 'zero'];      // round 8: 'course', the word along the pipe, is gone
 
   function mount(layout, D) {
-    const NUM = t => '<strong>' + t + '</strong>';
+    // These three fixed results in WHAT IT MEANS share a single printed passage.
+    const NUM = t => '<strong><a class="src" data-src="In the dissertation: Section 3.5.2, p. 134" href="/research/dissertation.pdf#page=149">' + t + '</a></strong>';
     layout.classList.add('nothing-to-declare-headed', 'nothing-to-declare-alt');
     if (!document.getElementById('nothing-to-declare-css')) { const st = document.createElement('style'); st.id = 'nothing-to-declare-css'; st.textContent = CSS; document.head.appendChild(st); }
     const HEAD = '<div class="nothing-to-declare-line"><div class="nothing-to-declare-head"><span class="th-title">Nothing to Declare</span></div></div>';

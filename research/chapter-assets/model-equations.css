@@ -1,0 +1,66 @@
+/* Trace the two HTML equations. Reserve the explanation's space before the first selection. */
+.model-equation .eq {
+  display: grid; gap: .65rem 1.5rem; grid-template-areas: "math" "legend" "effect";
+  font-size: 14px; line-height: 1.35;
+}
+.model-equation .equation-lines { grid-area: math; padding-left: 1.125rem; }
+.model-equation .trace-effect { grid-area: effect; min-height: 5.4em; color: var(--ink); text-wrap: pretty; }
+.model-equation .trace-legend {
+  grid-area: legend; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: .75rem;
+}
+.model-equation .trace-legend button {
+  display: grid; grid-template-columns: 2rem auto; place-items: center start;
+  min-height: 44px; padding: .2rem 0; border: 0; margin: 0; background: none;
+  color: var(--muted); font: inherit; text-align: left;
+}
+.model-equation .trace-legend button:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 0; }
+.model-equation .trace-key {
+  color: var(--ink); font-size: 1.13em; line-height: 1.25;
+  text-decoration: underline dotted var(--dim) 1px; text-underline-offset: 4px;
+}
+.model-equation [data-pick] { cursor: pointer; touch-action: manipulation; }
+.model-equation .lit .trace-key, .model-equation [data-pick].traced,
+.model-equation [data-expression].traced, .model-equation [data-expression].traced var {
+  color: var(--cursor-live); text-decoration: underline solid currentColor 2px;
+  text-underline-offset: 4px; text-decoration-skip-ink: none;
+}
+.model-equation [data-pick^="k"] .trace-key, .model-equation var[data-pick^="k"].traced {
+  text-underline-offset: .48em;
+}
+.model-equation [data-word] {
+  padding: .06em 4px; margin-inline: -4px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.model-equation [data-word].traced { background: var(--corners); background-size: 6px; }
+.ed .model-equation table.words td:first-child { padding-left: 4px; }
+
+/* Keep the arrows outside the text flow and give the two interior arrows room. */
+.model-equation [data-expression] > :is([data-pick="b"], [data-pick="c"]) { margin-left: .56em; }
+.model-equation [data-direction] { position: relative; }
+.model-equation [data-direction]::before {
+  content: ""; position: absolute; right: calc(100% + .24em); top: .12em; width: .5em; height: .95em;
+  background: var(--cursor-live); pointer-events: none;
+  clip-path: polygon(50% 0,100% 30%,86% 37%,60% 21%,60% 100%,40% 100%,40% 21%,14% 37%,0 30%);
+}
+.model-equation [data-direction="down"]::before { transform: rotate(180deg); }
+
+/* Both chart renderers recreate their paths. Follow the live curve, excluding the dashed comparison. */
+.model-equation[data-tracing="Lambda"] .plot svg > g:first-child > path,
+.model-equation[data-tracing="boundary"] .plot path[fill="none"]:not([stroke-dasharray]) {
+  stroke-width: 3.5px; filter: drop-shadow(0 4px 0 var(--cursor-live));
+}
+@container figure (min-width: 43rem) {
+  .model-equation .eq {
+    grid-template-columns: 24rem 1fr; grid-template-rows: auto 1fr;
+    grid-template-areas: "math legend" "effect legend";
+  }
+  .model-equation .trace-effect { padding-top: .4rem; }
+}
+@container figure (min-width: 33rem) and (max-width: 42.99rem) {
+  .model-equation .trace-effect { min-height: 4.05em; }
+}
+@container figure (max-width: 19rem) {
+  .model-equation .equation-lines { word-spacing: -.14em; }
+  .model-equation .trace-legend { grid-template-columns: 1fr; }
+  .model-equation .trace-effect { min-height: 6.75em; }
+}

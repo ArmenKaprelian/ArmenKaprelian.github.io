@@ -31,3 +31,12 @@
 @container edition (max-width: 73.99rem) {
   .ed .figure-layout > .interpretation { margin-block-start: var(--reading-gap); }
 }
+
+/* More room where two sections meet, above a quotation that stands between sections or closes a page, and between the
+   landing page's blocks. Spacing inside a section is unchanged: the three properties above keep their values. */
+.ed { --room: 1.5; }
+.ed > section.finding + section.finding { margin-block-start: calc(var(--room) * var(--section-gap)); padding-block-start: calc(var(--room) * var(--spread-gap)); }
+/* A quotation between two sections introduces the one under it, so it takes the whole break above it and stays near its section. */
+.ed > figure.pq.mid, .ed > figure.pq.closes { margin-block-start: calc(var(--room) * (var(--section-gap) + var(--spread-gap))); }
+.ed > .forecast-spread + section.finding, .ed > .next { margin-block-start: calc(var(--room) * var(--section-gap)); }
+.ed > .findings, .ed > .chapter-start.ways, .ed > .cards, .ed > .cards + .body { margin-block-start: calc(var(--room) * var(--spread-gap)); }

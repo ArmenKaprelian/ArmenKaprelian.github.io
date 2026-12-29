@@ -34,7 +34,13 @@ window.WIM = (() => {
   function applyFit({ block, c1, w, room }) {
     if (!c1.dataset.one) c1.dataset.one = c1.textContent.trim();
     const one0 = c1.dataset.one, n = one0.length, WORDS = one0.split(' ').filter(Boolean), ENDS = (c1.dataset.ends || '').split(',').filter(Boolean).map(Number);
-    c1.classList.remove('stacked'); c1.textContent = one0; c1.style.fontSize = '';
+    // Each source link in a fitted heading occupies one unique word.
+    const links = new Map([...c1.querySelectorAll('a.src[data-src]')].map(a => [a.textContent, a.outerHTML]));
+    const marked = words => words.map(word => links.get(word) || word).join(' ');
+    c1.classList.remove('stacked');
+    if (links.size) c1.innerHTML = marked(WORDS);
+    else c1.textContent = one0;
+    c1.style.fontSize = '';
     const one = Math.floor(10 * room / (0.6 * n)) / 10;
     // The first sentence of Nothing to Declare is the model for the size. REF is its length, and ref is the size at which it fills this block on
     // one line. Where that is 26 px or more (a wide block), no other block's sentence is set larger than that line would be, and a
@@ -66,7 +72,7 @@ window.WIM = (() => {
     // On a phone, a sentence too long for six lines at 15 px, the size of the text under a head, keeps 15 px and takes the browser's own line breaks.
     if (small && pick.s < 15) { c1.style.fontSize = '15px'; return { lines: 0, size: 15, room: Math.round(room) }; }
     c1.classList.add('stacked'); c1.style.fontSize = pick.s + 'px';
-    c1.innerHTML = pick.lines.map(ws => { const m = len(ws), extra = (room - 0.6 * pick.s * m) / m; return '<span class="ln"' + (extra > 0.05 && extra <= 0.09 * pick.s ? ' style="letter-spacing:' + extra.toFixed(2) + 'px"' : '') + '>' + ws.join(' ') + '</span>'; }).join(' ');
+    c1.innerHTML = pick.lines.map(ws => { const m = len(ws), extra = (room - 0.6 * pick.s * m) / m; return '<span class="ln"' + (extra > 0.05 && extra <= 0.09 * pick.s ? ' style="letter-spacing:' + extra.toFixed(2) + 'px"' : '') + '>' + marked(ws) + '</span>'; }).join(' ');
     return { lines: pick.lines.length, size: pick.s, room: Math.round(room) };
   }
   function fit(block) {

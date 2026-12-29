@@ -200,7 +200,7 @@
     el.setAttribute('aria-describedby', note.id);
     noteFor = el;
   }
-  function numAt(t) { return t && t.closest ? t.closest('data.num[data-src]') : null; }
+  function numAt(t) { return t && t.closest ? t.closest('data.num[data-src], a.src[data-src]') : null; }
   Array.prototype.forEach.call(document.querySelectorAll('data.num[data-src]'), function (el) { el.tabIndex = 0; });
   document.addEventListener('focusin', function (e) { var n = numAt(e.target); if (n) showNote(n); });
   document.addEventListener('focusout', function (e) { if (numAt(e.target) === noteFor) hideNote(); });
@@ -217,14 +217,6 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideNote(); });
   window.addEventListener('scroll', hideNote, { passive: true });
   window.addEventListener('resize', hideNote);
-
-  // Every finding has a native deep link that can be copied or opened independently.
-  Array.prototype.forEach.call(document.querySelectorAll('section.finding[id] > h2'), function (heading) {
-    var link = document.createElement('a');
-    link.className = 'section-link'; link.href = '#' + heading.parentNode.id;
-    link.setAttribute('aria-label', labels.lPermalink); link.title = labels.lPermalink; link.textContent = '#';
-    heading.appendChild(link);
-  });
 
   // The contents: a column beside the page on a wide window, a panel behind a button on a narrow one. The
   // section in view is marked in it.

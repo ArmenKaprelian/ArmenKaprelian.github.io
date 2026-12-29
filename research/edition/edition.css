@@ -67,9 +67,6 @@
 .preview-banner strong { padding: .35rem .65rem; border: 2px solid var(--context); color: var(--context); font-size: 13px; letter-spacing: .14em; }
 .ed .chapter-start { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin: 1.25rem 0 0; font-size: 13px; }
 .ed .chapter-start a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cursor); }
-.ed h2 .section-link { display: inline-block; margin-inline-start: .5em; font-size: .65em; font-weight: 400; vertical-align: .1em; text-decoration: none; color: var(--dim); }
-.ed h2 .section-link:hover, .ed h2 .section-link:focus-visible { color: var(--cursor-live); }
-.ed h2 .section-link:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 3px; }
 
 /* The button at the foot of a page that leads to the next one. */
 .ed .next { margin: 40px 0 8px; }
