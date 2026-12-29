@@ -93,7 +93,7 @@
 
   function mount(layout, D) {
     // These three fixed results in WHAT IT MEANS share a single printed passage.
-    const NUM = t => '<strong><a class="src" data-src="In the dissertation: Section 3.5.2, p. 134" href="/research/dissertation.pdf#page=149">' + t + '</a></strong>';
+    const NUM = t => '<strong><a class="src" data-src="In the working manuscript: Section 3.5.2, p. 134" href="/research/dissertation.pdf#page=147">' + t + '</a></strong>';
     layout.classList.add('nothing-to-declare-headed', 'nothing-to-declare-alt');
     if (!document.getElementById('nothing-to-declare-css')) { const st = document.createElement('style'); st.id = 'nothing-to-declare-css'; st.textContent = CSS; document.head.appendChild(st); }
     const HEAD = '<div class="nothing-to-declare-line"><div class="nothing-to-declare-head"><span class="th-title">Nothing to Declare</span></div></div>';
@@ -109,7 +109,7 @@
       </figure>
       <div class="interpretation nothing-to-declare-read">
         <ol class="tstages">${[1, 2, 3, 4].map(k => '<li><button type="button" class="tstage" data-stage="' + k + '" aria-pressed="false">' + MARK + '<b></b><span></span></button></li>').join('')}</ol>
-        <p class="ref">In the dissertation: <a class="cornered" href="/research/dissertation.pdf#page=149">Section 3.5.2</a>, Section 3.5.6, Table 3.5, Figure 3.7</p>
+        <p class="ref">In the working manuscript: <a class="cornered" href="/research/dissertation.pdf#page=147">Section 3.5.2</a>, Section 3.5.6, Table 3.5, Figure 3.7</p>
       </div>`;
     {  // Fit the claim to the available width.
       const cb = layout.querySelector('.nothing-to-declare-claim'), c1 = cb.querySelector('.c1'), n = c1.textContent.length; let last = 0;
