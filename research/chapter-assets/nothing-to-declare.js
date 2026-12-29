@@ -27,7 +27,6 @@
   .nothing-to-declare .tplay { margin-left: auto; }
   /* The four stages: a list of buttons. The bullet is the site's mark. A line in focus is at full strength and the others at
      a little over half. A held stage has the mark's dot. */
-  .nothing-to-declare-read .t-lead, .ed section.finding .nothing-to-declare-read p.t-lead { margin: 0 0 14px; color: var(--ink); font-weight: 500; }
   .nothing-to-declare-read .tstages { list-style: none; margin: 0; padding: 0; }
   .nothing-to-declare-read .tstage { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 13px; row-gap: 3px; width: 100%; margin: 0; padding: 9px 0 10px; border: 0; border-radius: 0; background: none; font: inherit; text-align: left; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .22s linear; }
   .nothing-to-declare-read .tstage .tmark { grid-row: 1 / span 2; width: 18px; height: 18px; margin-top: 1px; }
@@ -57,7 +56,6 @@
   .ed section.finding .nothing-to-declare-claim p.c2, .nothing-to-declare-claim p.c2 { padding-top: clamp(6px, .7cqi, 12px); padding-bottom: clamp(12px, 1.4cqi, 22px); font-size: clamp(15px, 1.35cqi, 21px); line-height: 1.4; font-weight: 500; color: var(--muted); }
   .nothing-to-declare-claim p.c2 span { display: inline-block; }      /* each sentence is a unit: a break falls between the sentences before it falls inside one */
   .nothing-to-declare-claim p em { font-style: normal; color: var(--fall, #F39523); }
-  .nothing-to-declare-alt .nothing-to-declare-read .t-lead { display: none; }
   /* ---- the typecraft trials of 3 December (craft=...) */
   .nothing-to-declare-claim p.c2 strong { font-weight: 700; color: var(--context, #9CC466); }
   .nothing-to-declare-claim p.c1.stacked .ln { display: block; white-space: normal; overflow-wrap: anywhere; }
@@ -109,7 +107,6 @@
         </div>
       </figure>
       <div class="interpretation nothing-to-declare-read">
-        <p class="t-lead">Appraising the drop by reported sales alone may overstate it.</p>
         <ol class="tstages">${[1, 2, 3, 4].map(k => '<li><button type="button" class="tstage" data-stage="' + k + '" aria-pressed="false">' + MARK + '<b></b><span></span></button></li>').join('')}</ol>
         <p class="ref">In the dissertation: <a class="cornered" href="/research/dissertation.pdf#page=149">Section 3.5.2</a>, Section 3.5.6, Table 3.5, Figure 3.7</p>
       </div>`;

@@ -123,7 +123,7 @@ main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minm
 .lhead { display: flex; align-items: center; gap: 6px; }
 .lhead .ltitle { flex: 1 1 auto; min-width: 0; }
 .toggle { background: transparent; color: var(--muted); border: 3px solid var(--context); border-radius: 0; width: 26px; height: 24px; padding: 0; cursor: pointer; font-size: 12px; line-height: 1; flex: 0 0 auto; position: relative; display: grid; place-items: center; }
-.toggle::before { content: ""; display: block; width: 12px; height: 8px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }   /* the triangle drawn, not set in type (the author's request of 25 October 2026): 12 by 8 px inside the 20 by 18 px box, the same on every device; collapsed, it points right */
+.toggle[aria-expanded]::before { content: ""; display: block; width: 12px; height: 8px; background: currentColor; clip-path: polygon(0 0, 100% 0, 50% 100%); }   /* the triangle drawn, not set in type (the author's request of 25 October 2026): 12 by 8 px inside the 20 by 18 px box, the same on every device; collapsed, it points right */
 .toggle[aria-expanded="false"]::before { width: 8px; height: 12px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .toggle:hover { border-color: var(--context-live); color: var(--ink); }
 .maplegend .sw { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 6px; border-radius: 0; }

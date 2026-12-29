@@ -42,8 +42,6 @@ aside { grid-area: side; display: flex; flex-direction: column; gap: 10px; min-h
 .card p:last-child { margin-bottom: 0; }
 .card p b { color: var(--ink); font-weight: 700; }
 .card .q { color: var(--ink); }
-.card.off { opacity: .4; }
-.card.done .body, .card.fold .body { display: none; }
 .card small { display: block; font-size: 12px; line-height: 1.45; color: var(--dim); }
 
 .btn { font: inherit; font-size: 12px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; min-height: 40px; padding: 7px 10px; color: var(--ink); background: transparent; border: 3px solid var(--cursor); border-radius: 0; cursor: pointer; touch-action: manipulation; user-select: none; }
