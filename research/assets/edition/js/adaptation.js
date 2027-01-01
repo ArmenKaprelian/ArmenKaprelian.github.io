@@ -81,7 +81,7 @@
       positiveReadout(g.pos, i);
     }
     var ch = C.make(plot, {
-      label: plot.getAttribute('aria-label'), pick: L.lPick, year: st.year, yearLabel: label, runs: runs,
+      label: plot.dataset.plotLabel, pick: L.lPick, year: st.year, yearLabel: label, runs: runs,
       height: function (w) { return Math.round(E.clamp(w * 0.44, 250, 390)); },
       margins: function () { return { l: 44, r: 16, t: 16, b: 28 }; },
       draw: function (f, gA, gD, year) {
@@ -136,7 +136,7 @@
       if (test) test.textContent = zeroTest(s.lo[i], s.hi[i]);
     }
     var ch = C.make(plot, {
-      label: plot.getAttribute('aria-label'), pick: L.lPick, year: key0, yearLabel: label, runs: runs, gap: 30,
+      label: plot.dataset.plotLabel, pick: L.lPick, year: key0, yearLabel: label, runs: runs, gap: 30,
       height: function (w) { return Math.round(E.clamp(w * 0.4, 240, 360)); },
       margins: function () { return { l: 52, r: 12, t: 26, b: 28 }; },
       draw: function (f, gA, gD, key) {
@@ -287,7 +287,7 @@
     var out = { q: fig.querySelector('.oq'), k0: fig.querySelector('.ok0'), k1: fig.querySelector('.ok1'), r: fig.querySelector('.orr'), s: fig.querySelector('.oss'),
       b: fig.querySelector('.obd'), pay: fig.querySelector('.opay') };
     var st = { q: base.q, k0: base.k0, k1: base.k1, r: 0.6, s: 0.6 }, W = 0, H = 0, m = { l: 44, r: 16, t: 14, b: 30 }, sx, sy, drag = false;
-    var svg = E.svg('svg', { role: 'group', 'aria-label': plot.getAttribute('aria-label') || '' }, plot);
+    var svg = E.svg('svg', { role: 'group', 'aria-label': plot.dataset.plotLabel || '' }, plot);
     var gS = E.svg('g', {}, svg), gD = E.svg('g', {}, svg);
     var controls = E.svg('g', {}, svg);
     var zone = E.svg('rect', { 'class': 'zone', fill: 'transparent' }, controls);
@@ -390,7 +390,7 @@
   // changes are in percent of the industry's opening sales, on an inverse hyperbolic sine scale of a tenth of the value.
   E.figs.a2 = function (fig, d) {
     var L = fig.dataset, plot = fig.querySelector('.plot'), st = { w: 'w2021', view: 'match', t: 1, hot: -1 }, W = 0, H = 0, m = { l: 50, r: 16, t: 14, b: 32 }, raf = 0;
-    var svg = E.svg('svg', { role: 'group', 'aria-label': plot.getAttribute('aria-label') || '' }, plot);
+    var svg = E.svg('svg', { role: 'group', 'aria-label': plot.dataset.plotLabel || '' }, plot);
     var gS = E.svg('g', {}, svg), gC = E.svg('g', {}, svg), ring = E.svg('circle', { fill: 'none', stroke: FUCHSIA, 'stroke-width': 2, 'pointer-events': 'none' }, svg);
     var zone = E.svg('rect', { 'class': 'hit', fill: 'transparent', tabindex: 0, role: 'slider', 'aria-label': L.lPick, 'aria-valuemin': 1 }, svg);
     var nodes = [], triangles = [], pos = [];

@@ -144,7 +144,7 @@
   // control), year (the year selected at the start), height(w), margins(w), gap, runs(), yearLabel(year),
   // draw(frame, gAxes, gData, year), onYear(year).
   C.make = function (plot, o) {
-    var svg = E.svg('svg', { role: 'img', 'aria-label': o.label || '' }, plot);
+    var svg = E.svg('svg', { role: 'group', 'aria-label': o.label || '' }, plot);
     var gA = E.svg('g', {}, svg), gD = E.svg('g', {}, svg);
     var guide = E.svg('line', { stroke: DIM, 'stroke-width': 1, 'stroke-dasharray': '2 3' }, svg);
     var hit = E.svg('rect', { 'class': 'hit', fill: 'transparent', tabindex: 0, role: 'slider', 'aria-label': o.pick || '' }, svg);

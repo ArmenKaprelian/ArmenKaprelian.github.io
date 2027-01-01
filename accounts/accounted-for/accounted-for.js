@@ -79,8 +79,8 @@
       col = null;
       const cols = Math.ceil(it.tot / rows); let lead = x === 0 ? 0 : 1;
       if (x + lead + p - 1 > W) { s++; x = 0; lead = 0; }
-      x += lead; const segs = []; let c0 = 0;
-      while (c0 < cols) { const n = Math.max(1, Math.min(cols - c0, Math.floor((W - x + 1) / p))); segs.push({ s, x, c0, n }); x += n * p; c0 += n; if (c0 < cols) { s++; x = 0; } }
+      x += lead; const segs = out ? [] : null; let c0 = 0;
+      while (c0 < cols) { const n = Math.max(1, Math.min(cols - c0, Math.floor((W - x + 1) / p))); if (out) segs.push({ s, x, c0, n }); x += n * p; c0 += n; if (c0 < cols) { s++; x = 0; } }
       if (out) out.push({ it, segs });
     }
     return s + 1;
@@ -117,10 +117,14 @@
         let fit = null;
         for (let r = Math.round(190 / pp); r >= Math.max(6, Math.round(60 / pp)); r--) {       // strips between 60 and 190 px tall
           const S = Math.max(1, Math.floor((fieldH + GAPS) / (r * pp + GAPS))), over = fieldH - (S * r * pp + (S - 1) * GAPS), waste = Math.max(0, over - 10 * (S - 1));
+          if (over < 0 || (fit && waste > fit.waste)) continue;      // keep ties for the width comparison
+          // Even with no gaps between blocks, each column holds at most S * r marks across the strips.
+          const least = groups.reduce((n, g) => n + Math.max(minW, Math.ceil(g.mass / (S * r)) * pp - 1), 0);
+          if (least > avail) continue;
           // the narrowest each group can be and still stand in S strips
           const need = groups.map(g => { if (!g.items.length) return minW; let lo = minW, hi = avail; if (place(g.items, r, pp, hi, null) > S) return Infinity; while (hi - lo > 2) { const m = (lo + hi) / 2; if (place(g.items, r, pp, Math.floor(m), null) <= S) hi = m; else lo = m; } return Math.ceil(hi); });
           const sum = need.reduce((s, v) => s + v, 0);
-          if (over >= 0 && sum <= avail && (!fit || waste < fit.waste || (waste === fit.waste && sum > fit.sum))) fit = { p: pp, R: r, S, need, sum, over, waste };
+          if (sum <= avail && (!fit || waste < fit.waste || (waste === fit.waste && sum > fit.sum))) fit = { p: pp, R: r, S, need, sum, over, waste };
         }
         if (fit) { best = fit; break; }
       }
@@ -296,7 +300,9 @@
     const next = () => { if (run !== warmer) return; const k = todo.shift(); if (!k) return; const L = lay(k[0], k[1]); if (FIELD) FIELD.buffer(L); if (todo.length) idle(next); };
     idle(next);
   }
+  let yearBuffer;
   function resize(st) {
+    yearBuffer = undefined;
     // Measure the available viewport independently of the extra height used for scrolling.
     const stacked = st.W < 660 || window.innerWidth <= 760;
     const height = stacked ? st.H : $('stage').clientHeight;
@@ -419,12 +425,46 @@
     if (key === 'c' && s > 0.5) { const t = Math.max(1, Math.round(ms / 3)), o = Math.floor((ms - t) / 2); ctx.globalAlpha = alpha; ctx.fillStyle = T.dim; ctx.fillRect(x + o, y + o, t, t); return; }
     ctx.globalAlpha = alpha; ctx.fillStyle = key === 'u' ? T.below : K.mix(T.muted, TONE[key] || T.muted, s); ctx.fillRect(x, y, ms, ms);
   }
+  // During a Year change, opaque squares stay on the same pixels. Paint them together before the
+  // translucent marks. putImageData ignores the canvas clip and transform, so leave any clipped
+  // squares, scaling and overlapping moves to the usual drawing.
+  const pixel = (r, g, b) => new Uint32Array(Uint8Array.of(r, g, b, 255).buffer)[0];
+  function yearSquares(st, points, ms, s) {
+    const { ctx, canvas } = st, W = canvas.width, H = canvas.height;
+    if (st.dpr !== 1 || W * H > 2500000) return false;
+    if (yearBuffer === undefined) {                          // at most one 10 MB image until the stage changes size
+      try {
+        const image = ctx.createImageData(W, H);
+        yearBuffer = { image, pixels: new Uint32Array(image.data.buffer) };
+      } catch { yearBuffer = null; }
+    }
+    if (!yearBuffer) return false;
+    const { image, pixels } = yearBuffer;
+    pixels.fill(pixel(...T.stage.slice(1).match(/../g).map(n => parseInt(n, 16))));
+    for (const key of ['a', 'b', 'x', 'p']) {
+      const fill = pixel(...K.mix(T.muted, TONE[key], s).match(/\d+/g).map(Number)), xy = points[key];
+      for (let j = 0; j < xy.length; j += 2) {
+        const x = Math.round(xy[j]), y = Math.round(xy[j + 1]);
+        // The canvas rounds up, but its CSS clip can end on a fraction of the last pixel.
+        if (x < 0 || y < 0 || x + ms > st.W || y + ms > st.H) return false;
+        for (let row = y; row < y + ms; row++) {
+          const start = row * W + x;
+          for (let i = start; i < start + ms; i++) pixels[i] = fill;
+        }
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    return true;
+  }
   function marks(ctx, st, L, alpha, s, u, su, skip) {          // the field on a 2D canvas: the rule the GPU engine follows
     if (alpha <= 0.003) return;
     const ms = Math.max(1, lerp(L.p, L.q, u) - 1), snap = u === 0 || u === 1 ? Math.round : (v => v), sweeping = su < 1;
     const each = (key, f) => { const A = L.ptsA[key], B = L.ptsB[key], s0 = skip ? 2 * skip.idx[key][0] : -1, s1 = skip ? s0 + 2 * skip.idx[key][1] : -1; for (let i = 0; i < A.length; i += 2) { if (i >= s0 && i < s1) continue; const wx = A[i] + (B[i] - A[i]) * u, wy = A[i + 1] + (B[i + 1] - A[i + 1]) * u; f(snap(wx), snap(wy), wx); } };
     const sOf = wx => (sweeping ? clamp((su * 1.3 - (wx - box.x) / box.w) / 0.16, 0, 1) * s : s);
-    for (const key of ['a', 'b', 'x', 'p', 'u']) {
+    const painted = ctx === st.ctx && alpha === 1 && !skip && !sweeping && (u === 0 || u === 1) &&
+      s > 0 && s < 1 && step.moving && !ANIMS.some(a => a !== step && a.moving) &&
+      yearSquares(st, u ? L.ptsB : L.ptsA, ms, s);
+    for (const key of painted ? ['u'] : ['a', 'b', 'x', 'p', 'u']) {
       if (key === 'u') { ctx.globalAlpha = alpha * 0.8; ctx.fillStyle = T.below; each(key, (x, y) => ctx.fillRect(x, y, ms, ms)); continue; }
       const end = TONE[key]; if (!sweeping) { ctx.globalAlpha = alpha; ctx.fillStyle = K.mix(T.muted, end, s); each(key, (x, y) => ctx.fillRect(x, y, ms, ms)); continue; }
       ctx.globalAlpha = alpha; each(key, (x, y, wx) => { const q = sOf(wx); ctx.fillStyle = q <= 0 ? T.muted : q >= 1 ? end : K.mix(T.muted, end, q); ctx.fillRect(x, y, ms, ms); });
@@ -657,6 +697,7 @@
   }
   // The search box: the shared one, in the form of the Atlas's FIND. Its list is the industries of the window on screen, so the
   // field and its list are made again when the window changes (K.combo keeps the items it was given).
+  $('back').setAttribute('aria-describedby', 'i-name');
   let finder = null;
   function buildFind() {
     const oldI = $('findinput'), oldL = $('findlist'), input = oldI.cloneNode(false), listEl = oldL.cloneNode(false);
@@ -678,9 +719,10 @@
     $('g0').setAttribute('aria-pressed', state.by === 'share'); $('g1').setAttribute('aria-pressed', state.by === 'status');
     $('unit-note').textContent = 'Click a block to open its industry.';
     const number = K.n0.format(tally(w, 'firms').marks);
-    $('field-label').textContent = state.unit === 'firms'
+    const fieldLabel = state.unit === 'firms'
       ? number + ' firms across five statuses · industry accounts · one mark each'
       : K.n1.format(D.national[w].fj_open) + ' trillion rubles of ' + y0 + ' sales · about one billion 2021 rubles per cell';
+    if ($('field-label').textContent !== fieldLabel) $('field-label').textContent = fieldLabel;
     if (!finder || finder.window !== w) buildFind();
     const L = tally(w, state.unit), share = {}; for (const k of ORDER) if (L.count[k]) { const v = 100 * L.count[k] / L.marks; share[k] = v < 0.05 ? 'under 0.1%' : pct(v, 1); }
     const sw = { a: 'solid-rise', b: 'tone2', d: 'hollow', c: 'trace', x: 'deep', p: 'zero', u: 'below' };
@@ -727,8 +769,10 @@
     });
   }
   function unfocus(d) {
+    const returnToFind = $('back').matches(':focus-visible');
     state.focus = null; open.jump(0); if (finder) finder.clear(); sync();
     if ($('stage').scrollTop) $('stage').scrollTop = state.anchor;
+    if (returnToFind) finder.restore();
     K.touch();
   }
   $('s0').addEventListener('click', () => setStep(0)); $('s1').addEventListener('click', () => setStep(1));

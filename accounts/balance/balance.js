@@ -15,7 +15,7 @@
   // colors"), takes it to 0.25 under the amber, and sets the deeper gain tone at the ramp's third step, 0.23 under the pale one
   // (it was the fourth, 0.15 under). ?colour=who is the other reading he raised: the hue
   // says whose sales on both pans (amber for the first group, cyan for all other firms), and the pan alone says lost or gained.
-  const DEEPLOSS = T.fallDeep || '#BC4C20', DEEPGAIN = T.rise3 || '#50B5AA';
+  const DEEPLOSS = T.fallDeep || '#D05827', DEEPGAIN = T.rise3 || '#50B5AA';
   const TONE = { f: [T.fall1, T.rise6], o: [DEEPLOSS, DEEPGAIN] };      // for each group: lost, gained
 
   const LAYERS = [
@@ -354,11 +354,14 @@
   // The lettering of a frame is collected by its type setting and drawn after the blocks, so the canvas changes its font a few
   // times in a frame and not once for every line.
   const typed = new Map();
-  function blockLabel(ctx, name, amount, x, y, w, h, ink, a, code) {
+  // Small text on the darker loss blocks needs full contrast, including codes and units.
+  const labelAlpha = (layer, q) => layer.tone === DEEPLOSS ? 1 : q.a;
+  function blockLabel(ctx, name, amount, x, y, w, h, layer, a, code) {
     if (a < 0.5 || w < 30 || h < 13) return;
     const L = lay(ctx, name, code, amount, w, h); if (!L) return;
+    const ink = layer.hollow ? layer.tone : T.stage;
     lettered[L.kind === 2 ? 1 : 0]++;
-    for (const q of L.items) { let list = typed.get(q.key); if (!list) typed.set(q.key, (list = [])); list.push(q.t, x + q.x, y + q.y, ink, a * q.a); }
+    for (const q of L.items) { let list = typed.get(q.key); if (!list) typed.set(q.key, (list = [])); list.push(q.t, x + q.x, y + q.y, ink, a * labelAlpha(layer, q)); }
   }
   function letter(ctx) {
     ctx.save(); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
@@ -411,8 +414,9 @@
     if (barLaid.size > 4000) barLaid.clear();
     barLaid.set(key, items); return items;
   }
-  function barLabel(ctx, group, name, amount, firms, x, y, w, h, ink, a) {
-    for (const q of layBar(ctx, group, name, amount, firms, w, h)) K.text(ctx, q.t, x + q.x, y + q.y, { size: q.size, weight: q.weight, caps: !!q.caps, color: ink, align: q.right ? 'right' : 'left', alpha: a * q.a });
+  function barLabel(ctx, group, name, amount, firms, x, y, w, h, layer, a) {
+    const ink = layer.hollow ? layer.tone : T.stage;
+    for (const q of layBar(ctx, group, name, amount, firms, w, h)) K.text(ctx, q.t, x + q.x, y + q.y, { size: q.size, weight: q.weight, caps: !!q.caps, color: ink, align: q.right ? 'right' : 'left', alpha: a * labelAlpha(layer, q) });
   }
   let boxes = [], lettered = [0, 0];                         // what is under the pointer: every drawn block. And how many blocks carry a name, and how many a code
   function piles(ctx, w, P, alpha, liftU) {
@@ -430,7 +434,7 @@
           else { ctx.globalAlpha = alpha * 0.32; ctx.fillRect(x, y, r.w, Math.max(0.5, h)); }
         } else { ctx.globalAlpha = alpha; ctx.fillStyle = L.tone; ctx.fillRect(x + g / 2, y + g / 2, r.w - g, h - g); }
         ctx.globalAlpha = 1;
-        blockLabel(ctx, K.title(r.c), L.hollow && !SETS[w].own[L.who].has(r.c) ? '' : K.n2.format(r.v * sc) + ' trillion', x, y, r.w, h, L.hollow ? L.tone : T.stage, alpha, r.c);      // a no-statement line that is not a line of its own prints no amount
+        blockLabel(ctx, K.title(r.c), L.hollow && !SETS[w].own[L.who].has(r.c) ? '' : K.n2.format(r.v * sc) + ' trillion', x, y, r.w, h, L, alpha, r.c);      // a no-statement line that is not a line of its own prints no amount
         if (alpha > 0.5 && h >= 1) boxes.push({ x, y, w: r.w, h, c: r.c, L, v: r.v, win: w });
       }
     }
@@ -505,7 +509,7 @@
           ctx.globalAlpha = a; ctx.strokeStyle = r.tone; ctx.lineWidth = 1.5; if (hh >= 4) ctx.strokeRect(x + 0.75, top + g / 2 + 0.75, G.Pw - 1.5, hh - g - 1.5); else { ctx.globalAlpha = a * 0.4; ctx.fillRect(x, top, G.Pw, hh); }
         } else { ctx.globalAlpha = a; ctx.fillStyle = r.tone; ctx.fillRect(x, top + g / 2, G.Pw, hh - g); }
         ctx.globalAlpha = 1;
-        if (grow > 0.6) barLabel(ctx, WHO(YEARS[w])[r.who], r.bar || r.name, K.rub(r.v, true), firmsOf(r), x, top, G.Pw, hh, r.hollow ? r.tone : T.stage, a);
+        if (grow > 0.6) barLabel(ctx, WHO(YEARS[w])[r.who], r.bar || r.name, K.rub(r.v, true), firmsOf(r), x, top, G.Pw, hh, r, a);
         if (grow > 0.6) boxes.push({ x, y: top - (hh < 8 ? (8 - hh) / 2 : 0), w: G.Pw, h: Math.max(hh, 8), band: r, c: code, win: w });
         y -= h;
       }
@@ -670,6 +674,8 @@
     });
   }
   // The Window control shows the years. Only the sales change varies in the caption.
+  $('back').setAttribute('aria-describedby', 'o-name');
+  $('result').setAttribute('role', 'status');
   let captionPeriod;
   function sync() {
     const S = SETS[state.period], [y0, y1] = YEARS[state.period], k = state.keep, rule = ruleOf(k), u = unitAt(S, k), lv = levelAt(S), n = D.national[state.period];
@@ -685,8 +691,9 @@
     $('q1').innerHTML = (lv > 0 ? 'With those sales counted as lost, losses outweigh gains. ' : 'Even with those sales counted as lost, gains outweigh losses in this window. ') + 'With those firms left out, gains are about ' + times + ' the losses. <b>Drag the anvil or the slider to set the share of those sales you assume the firms maintained.</b>';
     $('keep').value = Math.round(100 * k); $('kv').textContent = Math.round(100 * k) + '%';
     $('result').hidden = !state.revealed;
-    $('result').innerHTML = lv > 0 && lv < 1 ? 'The scale is level at ' + Math.round(100 * lv) + '%. That is the share of their ' + y0 + ' sales those firms would need to have kept for recorded gains to equal recorded losses.'
+    const result = lv > 0 && lv < 1 ? 'The scale is level at ' + Math.round(100 * lv) + '%. That is the share of their ' + y0 + ' sales those firms would need to have kept for recorded gains to equal recorded losses.'
       : 'In this period, gains exceed losses at every slider setting.';
+    if (state.revealed && $('result').textContent !== result) $('result').textContent = result;
     $('rz').setAttribute('aria-pressed', k <= 0.004); $('ro').setAttribute('aria-pressed', k >= 0.996);
     $('mr').setAttribute('aria-pressed', state.mode === 'r'); $('mi').setAttribute('aria-pressed', state.mode === 'i');
     $('w1').setAttribute('aria-pressed', state.period === 'w2021'); $('w0').setAttribute('aria-pressed', state.period === 'w2015');
@@ -734,9 +741,9 @@
     tile.hide(); sync(); K.touch();
   }
   const close = () => {
-    const ledgerFocused = $('o-lines').contains(document.activeElement);
+    const returnToFind = $('back').matches(':focus-visible') || $('o-lines').contains(document.activeElement);
     if (state.sel) select(null);
-    if (ledgerFocused) $('findinput').focus();
+    if (returnToFind) find.box().restore();
   };
   $('keep').addEventListener('input', e => setKeep(+e.target.value / 100));
   $('rz').addEventListener('click', () => setKeep(0, 0.9)); $('ro').addEventListener('click', () => setKeep(1, 0.9));
@@ -748,7 +755,11 @@
   const find = (() => {
     let box = null;
     const items = () => SETS[state.period].rows.map(r => ({ id: r.c, name: K.title(r.c), meta: r.c + ' · ' + K.division(r.d) })).sort((a, b) => a.name.localeCompare(b.name));
-    const make = () => { const old = $('findinput'), input = old.cloneNode(true); old.replaceWith(input); box = K.combo({ input, list: $('findlist'), items: items(), onPick: id => select(id), empty: 'No industry by that name' }); };
+    const make = () => {
+      const old = $('findinput'), input = old.cloneNode(false), oldList = $('findlist'), list = oldList.cloneNode(false);
+      old.replaceWith(input); oldList.replaceWith(list);
+      box = K.combo({ input, list, items: items(), onPick: id => select(id), empty: 'No industry by that name' });
+    };
     make(); return { rebuild: make, clear: () => box.clear(), box: () => box };
   })();
 

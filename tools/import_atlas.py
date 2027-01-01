@@ -142,7 +142,7 @@ def import_atlas(source, site=SITE, write=False, backup_dir=None):
     dest = site / 'atlas'
     if dest.is_symlink() or (dest.exists() and not dest.is_dir()):
         raise ValueError('atlas destination must be a directory, not a link or file')
-    page = (source / 'explorer.html').read_text(encoding='utf-8')
+    page = within(source, 'explorer.html').read_text(encoding='utf-8')
     if page.lstrip().lower().startswith('<!doctype'):
         raise ValueError('publish-set page already has a document skeleton')
     description = re.search(r'<meta name="description"[^>]*>', page)

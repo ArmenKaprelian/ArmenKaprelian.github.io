@@ -1097,7 +1097,8 @@ void main() {
     const P = pixelParams(c, L), view = { cx: c.cx, cy: c.cy, k: c.k, ox: c.ox, oy: c.oy, W: P.W, H: P.H };
     f.sums = PixelField.cpuSums(d, view, P.code, i0, i1, POW, f.sums);
     f.classes = PixelField.cpuClassify(f.sums, P.code, P.breaks, f.classes);
-    const colourOf = cls => [P.pal[3 * cls] * 255, P.pal[3 * cls + 1] * 255, P.pal[3 * cls + 2] * 255, P.alpha[cls] * PixelField.LAYER_ALPHA];
+    const colours = [];
+    const colourOf = cls => colours[cls] ||= [P.pal[3 * cls] * 255, P.pal[3 * cls + 1] * 255, P.pal[3 * cls + 2] * 255, P.alpha[cls] * PixelField.LAYER_ALPHA];
     // Convert premultiplied bytes in place. putImageData copies the completed image into the canvas.
     const pm = PixelField.cpuCompose(f.classes, P.W, P.H, colourOf, P.back.map(v => v * 255), P.lit, P.code, f.image?.data);
     if (pm !== f.image?.data || f.image.width !== P.W) f.image = new ImageData(pm, P.W, P.H);
@@ -2882,14 +2883,14 @@ void main() {
   const MM_SHORT = { 'Rostov-on-Don': 'Rostov' };
   // Fixed label-box origins in the SVG viewBox. Their type size and padding stay constant.
   const MM_LAYOUT = {
-    'Kaliningrad': [65, 6], 'St Petersburg': [167, 12], 'Moscow': [105, 24],
-    'Murmansk': [173, 28], 'Voronezh': [61, 58], 'Volgograd': [129, 68],
-    'Nizhny Novgorod': [197, 70], 'Rostov-on-Don': [61, 76], 'Perm': [163, 88],
-    'Yekaterinburg': [201, 90], 'Tyumen': [179, 112], 'Krasnodar': [67, 114],
-    'Samara': [91, 130], 'Krasnoyarsk': [235, 132], 'Omsk': [163, 136],
-    'Kazan': [107, 146], 'Khabarovsk': [301, 150], 'Novosibirsk': [163, 152],
-    'Irkutsk': [245, 160], 'Ufa': [125, 162], 'Chelyabinsk': [159, 168],
-    'Vladivostok': [265, 178]
+    'Kaliningrad': [65, 3], 'St Petersburg': [181, 6], 'Moscow': [105, 25],
+    'Murmansk': [173, 28], 'Voronezh': [61, 54], 'Volgograd': [129, 68],
+    'Nizhny Novgorod': [197, 68], 'Rostov-on-Don': [61, 76], 'Perm': [163, 90],
+    'Yekaterinburg': [201, 90], 'Tyumen': [179, 112], 'Krasnodar': [62, 114],
+    'Samara': [91, 136], 'Krasnoyarsk': [235, 128], 'Omsk': [163, 136],
+    'Kazan': [107, 158], 'Khabarovsk': [301, 150], 'Novosibirsk': [163, 158],
+    'Irkutsk': [245, 160], 'Ufa': [125, 180], 'Chelyabinsk': [159, 180],
+    'Vladivostok': [265, 182]
   };
   // The graticule in the basemap's projection (spherical Lambert azimuthal equal-area at 60 N, 100 E, as data/basemap.json and the M passes), at the basemap's
   // spacing: meridians every 20 degrees, parallels every 10, from 50 S (the lines stop short of the antipode) to the pole. Polylines in km, made once.
@@ -2948,6 +2949,8 @@ void main() {
       if (MM_FACTS[city.label]) el('title', {}, g).textContent = MM_FACTS[city.label];   // the native tooltip (item 3)
       el('line', { class: 'ld', x1: dx.toFixed(1), y1: dy.toFixed(1), x2: end[0].toFixed(1), y2: end[1].toFixed(1), pathLength: 1 }, g);
       el('circle', { class: 'dot', cx: dx.toFixed(1), cy: dy.toFixed(1), r: MM_R }, g);
+      // The extra five units above and below give each label a 25 CSS pixel hit area.
+      el('rect', { class: 'hit', x: left, y: top - 5, width: w, height: MM_BOX_H + 10, fill: 'transparent' }, g);
       labelBox(g, txt, left, top);
       const p = PRESETS.find(p => p.label === city.label); p.node = g; const go = () => flyTo(p.target()); g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
       MMAP.cities.push({ label: city.label, dot: [dx, dy], box, leader: [dx, dy, end[0], end[1]] });
@@ -3064,12 +3067,13 @@ void main() {
     hits.sort((u, v) => u[0] - v[0] || u[1] - v[1] || TRN.name[u[2]].localeCompare(TRN.name[v[2]]) || u[2] - v[2]);
     return hits.slice(0, FIND_MAX).map(h => h[2]);
   }
-  const findInput = $('findinput'), findList = $('findlist'); let findItems = [], findActive = -1;
+  const findInput = $('findinput'), findList = $('findlist'), findEmpty = $('findempty'); let findItems = [], findActive = -1;
   let findOpen = false;   // the list shows only while the field is being typed in: a choice, Escape or leaving the field closes it
   function renderFind() {
     const q = findOpen ? normName(findInput.value) : '';
     findList.innerHTML = findOpen && findItems.length ? findItems.map((i, j) => { const rg = TRN.regions && TRN.reg ? TRN.regions[TRN.reg[i]] : ''; return `<button type="button" tabindex="-1" role="option" class="fo${j === findActive ? ' on' : ''}" id="fo-${j}" data-i="${i}" aria-selected="${j === findActive}">${listedGlyph(i, state.year)}${listedName(i)}<span class="fm">${listedYear(i)}${rg ? ' · ' + esc(rg) : ''}</span></button>`; }).join('')
-      : q.length >= 2 ? '<div class="none">No matching name on the five lists</div>' : '';
+      : '';
+    findEmpty.hidden = q.length < 2 || findItems.length > 0;
     const open = !!findList.innerHTML; findList.hidden = !open; findInput.setAttribute('aria-expanded', String(open));
     if (open && findActive >= 0) { findInput.setAttribute('aria-activedescendant', 'fo-' + findActive); const el = $('fo-' + findActive); if (el) {
       if (el.offsetTop < findList.scrollTop) findList.scrollTop = el.offsetTop;
@@ -3099,9 +3103,9 @@ void main() {
         findActive = findActive < 0 ? (down ? 0 : findItems.length - 1) : (findActive + (down ? 1 : -1) + findItems.length) % findItems.length;
         renderFind(); }
       else if (ev.key === 'Enter') { ev.preventDefault(); if (findActive >= 0 && findItems[findActive] != null) chooseFind(findItems[findActive]); }
-      else if (ev.key === 'Escape') { if (!findList.hidden) { ev.preventDefault(); closeFind(); } else if (findInput.value) { ev.preventDefault(); findInput.value = ''; } }   // the list first, then the text
+      else if (ev.key === 'Escape') { if (!findList.hidden || !findEmpty.hidden) { ev.preventDefault(); closeFind(); } else if (findInput.value) { ev.preventDefault(); findInput.value = ''; } }   // the list first, then the text
     });
-    findList.addEventListener('pointerdown', ev => ev.preventDefault());   // the field keeps the focus, so the list stays until the choice lands
+    for (const panel of [findList, findEmpty]) panel.addEventListener('pointerdown', ev => ev.preventDefault());   // the field keeps the focus, so the list stays until the choice lands
     findList.addEventListener('click', ev => { const b = ev.target.closest('.fo[data-i]'); if (b) chooseFind(+b.dataset.i); });
     findInput.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== findInput) closeFind(); }, 0));
   }
@@ -3144,7 +3148,7 @@ void main() {
   // The footer line (round 10, the author's item 16): the name with the mark, the email as selectable text with a copy button (no mail link), the link to the author's site (28 October 2026),
   // two square buttons to the author's X profile and an X share intent with a prepared text; then the licence line (item 17).
   const SHARE_HREF = 'https://x.com/intent/post?text=' + encodeURIComponent('Visibility Atlas: which Russian firms stay visible under sanctions?') + '&url=' + encodeURIComponent(ATLAS_URL) + '&via=ArmenKaprelian';   // the share intent: text, link and handle as separate fields (the round-10 string quoted the call into the address; the author's report of 25 October 2026)
-  $('footer').insertAdjacentHTML('afterbegin', `<div class="byfoot"><span><svg class="mk" aria-hidden="true" focusable="false"><use href="#mark"/></svg>Armen Kaprelian, PhD</span><span>·</span><span><code id="mail">armenkaprelian@gmail.com</code> <button class="btn sq" id="copymail" type="button" aria-label="Copy the email address" title="COPY THE EMAIL ADDRESS"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 5V3h8v8h-2M3 5h8v8H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button> <button class="btn" id="teachagent" type="button" aria-label="Copy a guide to this atlas for your AI agent" title="COPY A GUIDE TO THIS ATLAS FOR YOUR AI AGENT">Teach your agent</button> <span class="copied" id="copied" aria-live="polite"></span></span><span>·</span><span><a class="site" id="sitelink" href="${SITE_URL}" target="_blank" rel="noopener">armenkaprelian.com</a></span><span>·</span><a class="btn sq" href="https://x.com/ArmenKaprelian" target="_blank" rel="noopener" aria-label="Profile on X" title="PROFILE ON X"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a class="btn sq" href="${SHARE_HREF}" target="_blank" rel="noopener" aria-label="Share on X" title="SHARE ON X"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5l7 7M10 5L3 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 3h4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>`);
+  $('footer').insertAdjacentHTML('afterbegin', `<div class="byfoot"><span><svg class="mk" aria-hidden="true" focusable="false"><use href="#mark"/></svg>Armen Kaprelian, PhD</span><span>·</span><span><code id="mail">armenkaprelian@gmail.com</code> <button class="btn sq" id="copymail" type="button" aria-label="Copy the email address" title="COPY THE EMAIL ADDRESS"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 5V3h8v8h-2M3 5h8v8H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button> <button class="btn" id="teachagent" type="button" aria-label="Teach your agent by copying the Atlas guide" title="COPY A GUIDE TO THIS ATLAS FOR YOUR AI AGENT">Teach your agent</button> <span class="copied" id="copied" aria-live="polite"></span></span><span>·</span><span><a class="site" id="sitelink" href="${SITE_URL}" target="_blank" rel="noopener">armenkaprelian.com</a></span><span>·</span><a class="btn sq" href="https://x.com/ArmenKaprelian" target="_blank" rel="noopener" aria-label="Profile on X" title="PROFILE ON X"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a><a class="btn sq" href="${SHARE_HREF}" target="_blank" rel="noopener" aria-label="Share on X" title="SHARE ON X"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 5l7 7M10 5L3 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 3h4v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>`);
   // The way home (28 October 2026): the footer's site link opens the author's site in a new tab, and in this one where the atlas is served from the site's
   // atlas/ folder, whose home is one level up. The header's lock-up was a second way home until 6 December 2026: HOME in the header took its place.
   if (/\/atlas\/(index\.html)?$/.test(location.pathname)) { const a = $('sitelink'); a.href = '../'; a.removeAttribute('target'); }
@@ -3194,7 +3198,7 @@ void main() {
       `<b>DejaVu Sans Mono</b>, Bitstream Vera licence with DejaVu's changes in the public domain, for the Armenian letters.`,
       `<b>The data passes</b>: R 4.5.2 and DuckDB 1.5.6, with Python 3 for the shared locations, the insights and the definitions. The page draws with the browser's canvas and WebGL and loads no outside library.`]]);
     S.push(['links', 'Links', [
-      `<b>EMAIL</b> armenkaprelian@gmail.com <button class="btn sq" type="button" id="refscopy" aria-label="Copy the email address" title="COPY THE EMAIL ADDRESS"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 5V3h8v8h-2M3 5h8v8H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><span class="copied" id="refscopied" hidden>&gt;text copied</span>`,
+      `<b>EMAIL</b> armenkaprelian@gmail.com <button class="btn sq" type="button" id="refscopy" aria-label="Copy the email address" title="COPY THE EMAIL ADDRESS"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 5V3h8v8h-2M3 5h8v8H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button><span class="copied" id="refscopied" role="status"></span>`,
       `<b>FILM</b> ${lnk('https://armenkaprelian.com/film/', 'Sight Unseen')} (9 min 20 s)`,
       `<b>RESEARCH</b> ${lnk('https://armenkaprelian.com/research/', 'Dissertation chapters')}`,
       `<b>WEBSITE</b> ${lnk(SITE_URL, 'armenkaprelian.com')}`,
@@ -3211,7 +3215,7 @@ void main() {
     nav.innerHTML = '';
     for (const sec of body.querySelectorAll('section')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = sec.dataset.name; b.dataset.target = sec.id;
       b.addEventListener('click', () => refsShow(sec.id)); nav.appendChild(b); }
-    const cp = $('refscopy'); if (cp) cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText('armenkaprelian@gmail.com'); const t = $('refscopied'); t.hidden = false; setTimeout(() => { t.hidden = true; }, 1600); } catch (e) {} });
+    const cp = $('refscopy'); if (cp) cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText('armenkaprelian@gmail.com'); const t = $('refscopied'); t.textContent = '>text copied'; setTimeout(() => { t.textContent = ''; }, 1600); } catch (e) {} });
   }
   function refsShow(id) {   // a shortcut scrolls its section to the top of the body
     const body = $('refsbody'); if (id) { const sec = $(id); body.scrollTop = sec.offsetTop - body.offsetTop - 2; }
@@ -3294,9 +3298,9 @@ void main() {
   // agent-guide.md beside the page) to the clipboard by the email copy's path, then a short notice in a semi-transparent box above the button; where the clipboard
   // is refused, the link in a read-only field at the same place, selected. No download, no new window, no request, no data: or blob: URL; Escape or a click elsewhere closes the field.
   { const btn = $('teachagent'), toast = $('agenttoast'), box = $('agentbox'), field = $('agenttext'), url = window.AGENT_GUIDE_URL || ''; let tt = 0;
-    if (url) { toast.textContent = '>link copied'; btn.title = 'COPY A LINK TO A GUIDE TO THIS ATLAS FOR YOUR AI AGENT'; btn.setAttribute('aria-label', 'Copy a link to a guide to this atlas for your AI agent'); box.classList.add('url'); field.setAttribute('aria-label', 'A link to the guide to this atlas for your AI agent, selected to copy'); }   // round 17 (the author's request of 27 October 2026): with a link set by tools/agent_guide.py the button copies it, for the reader to paste to their agent; without one, the text as before
+    if (url) { btn.title = 'COPY A LINK TO A GUIDE TO THIS ATLAS FOR YOUR AI AGENT'; btn.setAttribute('aria-label', 'Teach your agent by copying a link to the Atlas guide'); box.classList.add('url'); field.setAttribute('aria-label', 'A link to the guide to this atlas for your AI agent, selected to copy'); }   // round 17 (the author's request of 27 October 2026): with a link set by tools/agent_guide.py the button copies it, for the reader to paste to their agent; without one, the text as before
     const above = (el, w, h) => { const r = btn.getBoundingClientRect(); el.style.left = Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.left))) + 'px'; el.style.top = Math.round(Math.max(12, r.top - h - 8)) + 'px'; };
-    const notice = () => { clearTimeout(tt); toast.classList.remove('out'); toast.hidden = false; above(toast, toast.offsetWidth, toast.offsetHeight); tt = setTimeout(() => { toast.classList.add('out'); tt = setTimeout(() => { toast.hidden = true; toast.classList.remove('out'); }, reduceMotion() ? 0 : 220); }, 1600); };
+    const notice = () => { clearTimeout(tt); toast.classList.remove('out'); toast.hidden = false; toast.textContent = url ? '>link copied' : '>text copied'; above(toast, toast.offsetWidth, toast.offsetHeight); tt = setTimeout(() => { toast.classList.add('out'); tt = setTimeout(() => { toast.hidden = true; toast.textContent = ''; toast.classList.remove('out'); }, reduceMotion() ? 0 : 220); }, 1600); };
     const showField = () => { field.value = url; box.hidden = false; above(box, box.offsetWidth, box.offsetHeight); field.focus(); field.select(); field.scrollTop = 0; };
     const closeField = () => { box.hidden = true; };
     btn.addEventListener('click', e => { e.stopPropagation(); const t = url; if (!t) return; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(notice, showField); else showField(); });

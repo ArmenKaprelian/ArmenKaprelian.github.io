@@ -54,11 +54,25 @@
 
   // A figure's script and data, each fetched once. In a single-file copy both are already in the page.
   var scripts = {}, datas = {};
+  function scriptURL(name) {
+    return new URL(name + '.js' + (V ? '?v=' + V : ''), BASE).href;
+  }
+  // Fetch the renderer alongside its prerequisite. Only execute it after the
+  // prerequisite succeeds, so a failed chart.js still leaves a working Retry.
+  function preloadScript(name) {
+    if (!BASE || E.have[name] || scripts[name]) return;
+    var href = scriptURL(name);
+    var links = document.head.querySelectorAll('link[rel="preload"][as="script"]');
+    for (var i = 0; i < links.length; i++) if (links[i].href === href) return;
+    var link = document.createElement('link');
+    link.rel = 'preload'; link.as = 'script'; link.href = href;
+    document.head.appendChild(link);
+  }
   E.script = function (name) {
     if (E.have[name]) return Promise.resolve();
     return scripts[name] || (scripts[name] = new Promise(function (ok, no) {
       var s = document.createElement('script');
-      s.src = new URL(name + '.js' + (V ? '?v=' + V : ''), BASE).href;
+      s.src = scriptURL(name);
       s.onload = function () { ok(); };
       s.onerror = function () { delete scripts[name]; s.remove(); no(new Error('script ' + name)); };
       document.head.appendChild(s);
@@ -123,7 +137,9 @@
       var failure = fig.querySelector('.chart-error');
       if (failure) failure.remove();
       fig.setAttribute('aria-busy', 'true');
-      var need = fig.dataset.script.split(' ').reduce(function (p, n) { return p.then(function () { return E.script(n); }); }, Promise.resolve());
+      var names = fig.dataset.script.split(' ');
+      names.slice(1).forEach(preloadScript);
+      var need = names.reduce(function (p, n) { return p.then(function () { return E.script(n); }); }, Promise.resolve());
       fig.__mount = Promise.all([need, E.data(fig.dataset.json)]).then(function (r) {
         fig.__api = E.figs[fig.dataset.fig](fig, r[1]);
         fig.dataset.ready = '1';

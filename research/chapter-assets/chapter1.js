@@ -21,6 +21,8 @@
       done = true; ex.classList.add('done'); sec.classList.add('revealed');
       var tree = sec.querySelector('svg[data-revealed-label]');
       tree.setAttribute('aria-label', tree.dataset.revealedLabel);
+      // The full text includes the second branch. Expose it only with the drawing.
+      tree.setAttribute('aria-describedby', 'target-choices');
       o.setAttribute('aria-selected', 'true'); lab.textContent = a.term; btn.setAttribute('aria-disabled', 'true');
     } else {
       o.classList.add('wrong'); o.setAttribute('aria-disabled', 'true'); lab.textContent = 'Choose again';
@@ -82,7 +84,15 @@
     el.setAttribute('aria-describedby', note.id); cur = el;
   }
   document.addEventListener('pointerover', function (e) { var n = at(e.target); if (n && e.pointerType !== 'touch') show(n); });
-  document.addEventListener('pointerout', function (e) { var n = at(e.target); if (n && n !== document.activeElement && !n.contains(e.relatedTarget)) timer = setTimeout(hide, 180); });
+  function leave(e) {
+    if (!cur || e.pointerType === 'touch' || cur === document.activeElement ||
+        cur.contains(e.relatedTarget) || note.contains(e.relatedTarget)) return;
+    clearTimeout(timer);
+    timer = setTimeout(hide, 180);
+  }
+  document.addEventListener('pointerout', function (e) { if (cur && at(e.target) === cur) leave(e); });
+  note.addEventListener('pointerenter', function () { clearTimeout(timer); });
+  note.addEventListener('pointerleave', leave);
   document.addEventListener('focusin', function (e) { var n = at(e.target); if (n) show(n); });
   document.addEventListener('focusout', function (e) { if (at(e.target) === cur) hide(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });

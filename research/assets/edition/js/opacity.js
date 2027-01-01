@@ -64,7 +64,7 @@
       var set = SETS[panel.dataset.panel], plot = panel.querySelector('.plot');
       set.forEach(function (s) { panel.querySelector('[data-k=' + s[0] + ']').querySelector('i').style.background = s[1]; });
       var ch = C.make(plot, {
-        label: plot.getAttribute('aria-label'), pick: L.lPick, year: st.year, gap: 14, runs: runs, yearLabel: label,
+        label: plot.dataset.plotLabel, pick: L.lPick, year: st.year, gap: 14, runs: runs, yearLabel: label,
         height: function (w) { return Math.round(E.clamp(w * 0.6, 220, 300)); },
         margins: function () { return { l: 40, r: 12, t: 26, b: 28 }; },
         draw: function (f, gA, gD, year) {
@@ -190,7 +190,7 @@
     var sb = fig.querySelector('[data-in=b]'), sc = fig.querySelector('[data-in=c]'), bEx = fig.querySelector('[data-act=example]');
     var oB = fig.querySelector('.ob'), oC = fig.querySelector('.oc'), oW = fig.querySelector('.om'), oP = fig.querySelector('.pr'), exline = fig.querySelector('.exline');
     var st = { b: +sb.value, c: +sc.value, ex: false }, W = 0, H = 0, m = { l: 44, r: 18, t: 16, b: 28 }, sx, sy;
-    var svg = E.svg('svg', { role: 'img', 'aria-label': plot.getAttribute('aria-label') || '' }, plot);
+    var svg = E.svg('svg', { role: 'img', 'aria-label': plot.dataset.plotLabel || '' }, plot);
     var gS = E.svg('g', {}, svg), gD = E.svg('g', {}, svg);
     var i22 = d.years.indexOf(2022), low = d.fifths[0], high = d.fifths[d.fifths.length - 1];
     var X1 = Math.log(low.share[i22] / (100 - low.share[i22])), X2 = X1 + Math.log(high.or[i22]);
@@ -304,7 +304,7 @@
       whens(fig, st.show);
     }
     var ch = C.make(plot, {
-      label: plot.getAttribute('aria-label'), pick: L.lPick, year: st.year, yearLabel: label,
+      label: plot.dataset.plotLabel, pick: L.lPick, year: st.year, yearLabel: label,
       runs: function () { return runs; },
       height: function (w) { return Math.round(E.clamp(w * 0.44, 250, 400)); },
       margins: function () { return { l: 44, r: 12, t: 26, b: 28 }; },
@@ -445,7 +445,7 @@
       }
     }
     var ch = C.make(plot, {
-      label: plot.getAttribute('aria-label'), pick: L.lPick, year: st.year, yearLabel: label,
+      label: plot.dataset.plotLabel, pick: L.lPick, year: st.year, yearLabel: label,
       runs: function () { return runs; },
       height: function (w) { return Math.round(E.clamp(w * 0.46, 260, 410)); },
       margins: function () { return { l: 44, r: 12, t: 26, b: 28 }; },
@@ -455,8 +455,8 @@
         C.axes(gA, f, { ticks: [0.25, 0.5, 1, 2, 4, 8], base: 1, fmt: String, label: label, sel: year, titles: [L.lRosstat, L.lFns] });
         E.svg('text', { x: p0.x0 + 5, y: f.y(1) - 7, 'class': 'era' }, gA, (L.lMore || '').toUpperCase());
         E.svg('text', { x: p0.x0 + 5, y: f.y(1) + 15, 'class': 'era' }, gA, (L.lLess || '').toUpperCase());
-        C.bars(gD, f, d.years, s.lo, s.hi, { stroke: RED, 'stroke-width': 2, opacity: 0.6 });
-        C.line(gD, f, d.years, s.or, { stroke: RED, 'stroke-width': 1.5, opacity: 0.6 });
+        C.bars(gD, f, d.years, s.lo, s.hi, { stroke: RED, 'stroke-width': 2, opacity: 0.85 });
+        C.line(gD, f, d.years, s.or, { stroke: RED, 'stroke-width': 1.5, opacity: 0.85 });
         C.marks(gD, f, d.years, s.or, 7, { fill: RED });
         C.marks(gD, f, d.years, s.or, 11, { fill: RED, stroke: STAGE, 'stroke-width': 2 }, 0, year);
       },

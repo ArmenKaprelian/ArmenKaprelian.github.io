@@ -100,14 +100,16 @@
   };
   // The field's statistic sets colour. Only code 3 (a count field) can
   // change its tint or opacity with the number of firms in the screen cell.
-  function markColour(rgb, count, coverage, lit, code, missing) {
+  function markColour(rgb, count, coverage, lit, code, missing, out = []) {
     const band = countClass(count);
     let alpha = 1, tint = 0;
     if (missing) alpha = 0.22;
     else if (code === 2) { alpha = 0.90; tint = 0.12 * lit; }
     else if (code === 3) { alpha = PF.countAlpha[band] + lit * (filmAlpha[band] - PF.countAlpha[band]); tint = 0.35 * lit * band / 7; }
     alpha *= coverage;
-    return [0,1,2].map(i => (rgb[i] + (255 - rgb[i]) * tint) * alpha).concat(alpha);
+    for (let i = 0; i < 3; i++) out[i] = (rgb[i] + (255 - rgb[i]) * tint) * alpha;
+    out[3] = alpha;
+    return out;
   }
   PF.keyColour = function(rgb, count, lit, code) {
     const mark = markColour(rgb, count, 1, lit, code, false), alpha = mark[3];
@@ -117,7 +119,7 @@
   // The composed image at cell resolution (premultiplied RGBA bytes): palette(cls) -> [r, g, b, alpha] in 0..255 and 0..1.
   PF.cpuCompose = function (C, W, H, colourOf, backRGB, lit = 0, code = 3, previous) {
     const img = cleared(previous, Uint8ClampedArray, W * H * 4), la = PF.LAYER_ALPHA, ba = PF.BACKDROP_ALPHA;
-    const n = C.n, stride = C.W;
+    const n = C.n, stride = C.W, scratch = [0, 0, 0, 0];
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       // A mark or its backdrop can extend one pixel in any direction, including from the margin.
       const j = (y + 1) * stride + x + 1;
@@ -128,8 +130,8 @@
         const r = PF.lightAt(C, x, y, lit);
         if (r.j < 0 && !r.back) continue;
         const mark = r.j >= 0
-          ? markColour(colourOf(r.cls), C.w[r.j], r.coverage, lit, code, false)
-          : markColour(backRGB, C.w[r.backOwner], r.backCoverage, lit, code, true);
+          ? markColour(colourOf(r.cls), C.w[r.j], r.coverage, lit, code, false, scratch)
+          : markColour(backRGB, C.w[r.backOwner], r.backCoverage, lit, code, true, scratch);
         const o = 4 * (y * W + x);
         for (let i = 0; i < 4; i++) img[o+i] = mark[i] * (i === 3 ? 255 : 1);
         continue;

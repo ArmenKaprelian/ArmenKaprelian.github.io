@@ -11,7 +11,7 @@
     const startX=Math.log(startP/(1-startP));
     const endX=startX+Math.log(facts.or_q5_2022.v);
     const logistic=x=>100/(1+Math.exp(-x));
-    const svg=E.svg('svg',{role:'img','aria-label':plot.getAttribute('aria-label')},plot);
+    const svg=E.svg('svg',{role:'img','aria-label':plot.dataset.plotLabel},plot);
     const axes=E.svg('g',{},svg),marks=E.svg('g',{},svg);
     let width=0,height=0,x,y,frame=0,current=startX,active=false;
     function point(group,cx,cy,side,fill){
@@ -58,7 +58,7 @@
     function select(next,animate){
       cancelAnimationFrame(frame);active=next;
       button.setAttribute('aria-pressed',String(next));explanation.hidden=!next;
-      svg.setAttribute('aria-label',next?explanation.textContent:plot.getAttribute('aria-label')+' Starting probability '+facts.share_q1_2022.s+'.');
+      svg.setAttribute('aria-label',next?explanation.textContent:plot.dataset.plotLabel+' Starting probability '+facts.share_q1_2022.s+'.');
       const from=current,to=next?endX:startX,start=performance.now();
       function step(now){
         const t=animate&&!E.reduced()?E.clamp((now-start)/380,0,1):1;

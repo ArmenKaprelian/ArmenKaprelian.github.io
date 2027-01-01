@@ -4,9 +4,9 @@
    the site's display style. */
 @font-face { font-family: "Geist Mono"; src: url(../fonts/GeistMono-Variable.woff2) format("woff2"); font-weight: 100 900; font-display: block; }
 :root {
-  --stage: #03060E; --bar: #020307; --panel: #091023; --panel-2: #0D162B; --border: #495669; --line: #2E333D; --below: #3C4852;
+  --stage: #03060E; --bar: #020307; --panel: #091023; --panel-2: #0D162B; --border: #495669; --line: #2E333D; --below: #5F7687;
   --ink: #ECEEF1; --muted: #B4C0D0; --dim: #7D889C; --ice: #CFE6FF;
-  --fall-1: #FFB000; --fall: #F39523; --fall-3: #EA7719; --fall-deep: #BC4C20; --rise-3: #50B5AA; --rise: #79CDBF; --rise-5: #A1E4D3; --rise-6: #C7F8E7; --deep: #1C8383; --zero: #6B7482;
+  --fall-1: #FFB000; --fall: #F39523; --fall-3: #EA7719; --fall-deep: #D05827; --rise-3: #50B5AA; --rise: #79CDBF; --rise-5: #A1E4D3; --rise-6: #C7F8E7; --deep: #1C8383; --zero: #6B7482;
   --cursor: #DB78B1; --cursor-live: #EB9AC6; --context: #9CC466; --context-live: #B9DC8D; --control: #172A45; --grid: #0D162B;
   --font: "Geist Mono", "DejaVu Sans Mono", "Liberation Mono", Menlo, Consolas, monospace;
   --side: clamp(300px, 21vw, 420px);
@@ -53,8 +53,8 @@ aside { grid-area: side; display: flex; flex-direction: column; gap: 10px; min-h
 .seg { display: flex; } .seg .btn + .btn { margin-left: -3px; }
 
 input[type=range] { -webkit-appearance: none; appearance: none; flex: 1 1 120px; min-width: 0; height: 40px; margin: 0; background: transparent; cursor: pointer; }
-input[type=range]::-webkit-slider-runnable-track { height: 3px; background: var(--below); }
-input[type=range]::-moz-range-track { height: 3px; background: var(--below); }
+input[type=range]::-webkit-slider-runnable-track { height: 3px; background: var(--zero); }
+input[type=range]::-moz-range-track { height: 3px; background: var(--zero); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -8px; background: var(--stage); border: 3px solid var(--cursor); border-radius: 0; }
 input[type=range]::-moz-range-thumb { width: 12px; height: 12px; box-sizing: content-box; background: var(--stage); border: 3px solid var(--cursor); border-radius: 0; }
 input[type=range]:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
@@ -111,12 +111,13 @@ footer .r { margin-left: auto; flex: none; }
 .fbox input::placeholder { color: var(--dim); opacity: 1; text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
 .fbox input:focus { outline: none; border-color: var(--cursor-live); }
 .btn:focus-visible, .fbox input:focus-visible { outline: 2px solid var(--cursor-live); outline-offset: 2px; }
-.flist { position: absolute; left: 0; right: 0; top: calc(100% - 3px); z-index: 8; background: var(--panel); border: 3px solid var(--cursor); max-height: 360px; overflow-y: auto; }
+.flist, .find-note { position: absolute; left: 0; right: 0; top: calc(100% - 3px); z-index: 8; background: var(--panel); max-height: 360px; overflow-y: auto; }
+.flist, .find-note:not(:empty) { border: 3px solid var(--cursor); }
 .flist .fo { display: block; width: 100%; text-align: left; background: transparent; color: var(--ink); border: 0; border-radius: 0; padding: 5px 8px; font: 13px/1.3 var(--font); cursor: pointer; }
 .flist .fo + .fo { border-top: 1px solid var(--grid); }
 .flist .fo.on, .flist .fo:hover { background: var(--control); }
 .flist .fo .fm { display: block; margin-left: 16px; color: var(--muted); font-size: 12px; }
-.flist .none { padding: 6px 8px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
+.find-note:not(:empty) { padding: 6px 8px; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 500; }
 @media (pointer: coarse) { .fbox input { height: 40px; } .flist .fo { padding: 9px 8px; } }
 .name-pick { color: var(--cursor); }                       /* the name of the industry that is open */
 

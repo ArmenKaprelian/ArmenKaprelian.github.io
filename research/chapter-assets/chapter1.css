@@ -8,6 +8,8 @@
 .ed .talkfig > svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ed .talkfig.narrow { max-width: 56rem; }      /* a drawing 1,050 units wide, at the lettering size of the 1,472-unit drawings */
 .ed .talkfig .tf { display: none; }
+.target-choice button[data-pick], .symbol-trace .trace-legend button { position: relative; }
+.talkfig .spoken-symbol { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ed section.finding > .figcap { margin: var(--spread-gap) 0 var(--reading-gap); }      /* the line over a section's second drawing */
 .ed section.finding > .second { margin-block-start: var(--spread-gap); }      /* a second drawing that carries its own title */
 @container edition (max-width: 63.99rem) {

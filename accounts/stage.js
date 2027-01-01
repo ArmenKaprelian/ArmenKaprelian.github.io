@@ -150,6 +150,11 @@
   // move, Enter picks, Escape closes the list and then clears the text. o: { input, list, items: [{ id, name, meta }], onPick, empty }.
   function combo(o) {
     const input = o.input, list = o.list; let shown = [], active = -1, open = false;
+    // A search with no matches has a status message and a closed listbox.
+    const notice = input.parentElement.querySelector('.find-note') || document.createElement('div');
+    notice.className = 'find-note';
+    notice.setAttribute('role', 'status');
+    list.after(notice);
     const norm = s => String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const keyed = o.items.map(it => ({ it, n: norm(it.name), m: norm(it.meta || '') }));
@@ -161,7 +166,9 @@
     }
     function render() {
       list.innerHTML = open && shown.length ? shown.map((it, j) => '<button type="button" tabindex="-1" role="option" class="fo' + (j === active ? ' on' : '') + '" id="' + list.id + '-' + j + '" data-j="' + j + '" aria-selected="' + (j === active) + '">' + esc(it.name) + (it.meta ? '<span class="fm">' + esc(it.meta) + '</span>' : '') + '</button>').join('')
-        : open && input.value.trim().length >= 2 ? '<div class="none">' + esc(o.empty || 'Nothing by that name') + '</div>' : '';
+        : '';
+      const message = open && !shown.length && input.value.trim().length >= 2 ? o.empty || 'Nothing by that name' : '';
+      if (notice.textContent !== message) notice.textContent = message;
       const on = !!list.innerHTML; list.hidden = !on; input.setAttribute('aria-expanded', String(on));
       if (on && active >= 0) {
         input.setAttribute('aria-activedescendant', list.id + '-' + active); const el = document.getElementById(list.id + '-' + active);
@@ -169,18 +176,30 @@
       } else input.removeAttribute('aria-activedescendant');
     }
     const close = () => { open = false; shown = []; active = -1; render(); };
+    close();
     const show = () => { open = true; shown = match(input.value); active = input.value.trim() && shown.length ? 0 : -1; render(); };
-    const pick = it => { input.value = it.name; close(); input.blur(); o.onPick(it.id); };
+    // The keyboard follows the selected industry to Back. Returning to Find leaves the list closed.
+    function pick(it, keyboard = false) {
+      input.value = it.name; close();
+      if (!keyboard) input.blur();
+      o.onPick(it.id);
+      if (keyboard) document.getElementById('back').focus();
+    }
+    function restore() {
+      input.removeEventListener('focus', show);
+      input.focus();
+      input.addEventListener('focus', show);
+    }
     input.addEventListener('input', show); input.addEventListener('focus', show); input.addEventListener('click', () => { if (!open) show(); });
     input.addEventListener('keydown', ev => {
       if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { if (!open) show(); const n = shown.length; if (!n) return; ev.preventDefault(); active = active < 0 ? (ev.key === 'ArrowDown' ? 0 : n - 1) : (active + (ev.key === 'ArrowDown' ? 1 : n - 1)) % n; render(); }
-      else if (ev.key === 'Enter') { ev.preventDefault(); if (active >= 0 && shown[active]) pick(shown[active]); }
-      else if (ev.key === 'Escape') { if (!list.hidden) { ev.preventDefault(); close(); } else if (input.value) { ev.preventDefault(); input.value = ''; } }      // the list first, then the text
+      else if (ev.key === 'Enter') { ev.preventDefault(); if (active >= 0 && shown[active]) pick(shown[active], true); }
+      else if (ev.key === 'Escape') { if (open) { ev.preventDefault(); close(); } else if (input.value) { ev.preventDefault(); input.value = ''; } }      // the list first, then the text
     });
     list.addEventListener('pointerdown', ev => ev.preventDefault());      // the field keeps the focus, so the list stays until the choice lands
     list.addEventListener('click', ev => { const b = ev.target.closest('.fo[data-j]'); if (b) pick(shown[+b.dataset.j]); });
     input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) close(); }, 0));
-    return { close, clear() { input.value = ''; close(); }, open: () => { input.focus(); show(); }, count: () => shown.length, pick: id => { const k = keyed.find(q => q.it.id === id); if (k) pick(k.it); } };
+    return { close, restore, clear() { input.value = ''; close(); }, open: () => { input.focus(); show(); }, count: () => shown.length, pick: id => { const k = keyed.find(q => q.it.id === id); if (k) pick(k.it); } };
   }
 
   // What a capture may do: read the state, set it, move the clock, finish every move.
